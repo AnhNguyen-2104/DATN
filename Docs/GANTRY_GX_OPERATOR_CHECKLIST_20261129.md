@@ -64,19 +64,23 @@ Mở `00A0:QD62D > Switch Setting`, nhập đúng 5 giá trị, `OK`.
 
 ---
 
-## 2. Bước 2 — Thêm 2 POU `Track_Encoder`, `Track_Geometry`
+## 2. Bước 2 — Thêm 3 POU `Track_Queue`, `Track_Encoder`, `Track_Geometry`
 
-Với từng tên trong `Track_Encoder`, `Track_Geometry`:
+> ĐÍNH CHÍNH 2026-11-29 16:0x: bản checklist cũ ghi 2 POU, số dòng 49/46, nhãn 9/8 — nay đã lệch so với nguồn đã merge vào `main`. Số dòng/nhãn dưới đây đọc lại từ file thật (`wc -l`, `grep -c .`).
+
+Với từng tên trong `Track_Queue`, `Track_Encoder`, `Track_Geometry`:
 
 1. Right-click `POU > Program` → `Add New Data...`; Data Type `Program`, Name đúng tên, Language `ST`; `OK`.
 2. Mở POU mới, click vùng soạn ST, `Ctrl+A`, `Ctrl+V` nội dung:
-   - `Track_Encoder` ← `PLC/Mitsubishi/Track_Encoder.st` (49 dòng)
-   - `Track_Geometry` ← `PLC/Mitsubishi/Track_Geometry.st` (46 dòng)
+   - `Track_Queue` ← `PLC/Mitsubishi/Track_Queue.st` (**206 dòng**)
+   - `Track_Encoder` ← `PLC/Mitsubishi/Track_Encoder.st` (**81 dòng**)
+   - `Track_Geometry` ← `PLC/Mitsubishi/Track_Geometry.st` (**59 dòng**)
 3. Double-click `Local Label` dưới POU → `Read from CSV File` → chọn `PLC/Mitsubishi/<name>_labels.csv` → xác nhận thay thế.
-   - `Track_Encoder_labels.csv`: 9 nhãn
-   - `Track_Geometry_labels.csv`: 8 nhãn
+   - `Track_Queue_labels.csv`: **5 nhãn** (7 dòng − 2 header)
+   - `Track_Encoder_labels.csv`: **11 nhãn** (13 dòng − 2 header)
+   - `Track_Geometry_labels.csv`: **11 nhãn** (13 dòng − 2 header)
 
-**Bằng chứng:** ảnh cây có 2 POU; ảnh editor dòng đầu + dòng cuối; ảnh label list đúng số nhãn; readback editor (WM_GETTEXT) trùng `.st` từng byte.
+**Bằng chứng:** ảnh cây có 3 POU; ảnh editor dòng đầu + dòng cuối; ảnh label list đúng số nhãn; readback editor (WM_GETTEXT) trùng `.st` từng byte.
 
 **Dừng ngay nếu:** `Add New Data` không mở, hoặc CSV import **append** thay vì thay thế (đếm nhãn sai).
 
@@ -84,12 +88,12 @@ Với từng tên trong `Track_Encoder`, `Track_Geometry`:
 
 ## 3. Bước 3 — Thay body `Tracking` + import nhãn, xóa 16 nhãn cũ
 
-1. Mở `Tracking [PRG] Program [ST]`, click editor, `Ctrl+A`, `Ctrl+V` toàn bộ `PLC/Mitsubishi/Tracking_4V_QD62.st` (**296 dòng**).
+1. Mở `Tracking [PRG] Program [ST]`, click editor, `Ctrl+A`, `Ctrl+V` toàn bộ `PLC/Mitsubishi/Tracking_4V_QD62.st` (**303 dòng**, đọc lại 2026-11-29 16:0x; bản cũ 296 dòng).
 2. `Tracking > Local Label` → `Read from CSV File` → `PLC/Mitsubishi/Tracking_4V_QD62_labels.csv` → thay thế. Kỳ vọng **42 nhãn** (44 dòng CSV − 2 header).
 3. Xóa tay đủ **16 nhãn cũ** (nếu GX append thay vì thay thế):
    `Target_X`, `Target_Y`, `Target_Z_Down`, `Target_Z_Safe`, `Speed_Approach`, `Speed_Sync`, `DeltaX_Sync`, `Vertex_Index`, `dTarget_X_Sync`, `Cmd_Start_Vertex`, `Ack_Vertex_Done`, `Robot_Busy`, `Robot_In_Position`, `Robot_Alarm`, `Cmd_Cycle_Reset`, `Valve_Output`.
 
-**Bằng chứng:** readback editor `Tracking` = **296 dòng**, byte-identical với `Tracking_4V_QD62.st` (dùng `WM_GETTEXT` trên `RichEdit20W`, lưu ra `.txt`); ảnh label list 42 nhãn, không còn 16 tên trên; hash `_hdb` sau Save.
+**Bằng chứng:** readback editor `Tracking` = **303 dòng**, byte-identical với `Tracking_4V_QD62.st` (dùng `WM_GETTEXT` trên `RichEdit20W`, lưu ra `.txt`); ảnh label list 42 nhãn, không còn 16 tên trên; hash `_hdb` sau Save.
 
 **Dừng ngay nếu:** readback khác file quá 0 dòng (không chấp nhận "giống trên màn hình"), hoặc còn sót nhãn cũ.
 
@@ -124,11 +128,12 @@ Giữ nguyên `Y11` / `Y12` (`M100` → `ANI XD/XE` → `OUT Y11/Y12`); **không
 `Parameter > PLC Parameter > Program` tab (không double-click node `Program Setting` trên cây — bản GX này chỉ expand):
 
 - Chuyển `Tracking` khỏi `No Execution Type` vào `Scan Program`.
-- Thêm `Track_Encoder`, `Track_Geometry`.
-- Thứ tự cuối: `MAIN` → `Track_Encoder` → `Track_Geometry` → `Tracking`, tất cả execution = `Scan`.
+- Thêm `Track_Queue`, `Track_Encoder`, `Track_Geometry`.
+- Thứ tự cuối: `MAIN` → `Track_Queue` → `Track_Encoder` → `Track_Geometry` → `Tracking`, tất cả execution = `Scan`.
+- `Track_Queue` phải chạy trước `Track_Geometry`/`Tracking` vì nó ghi job `D280..D287` mà hai POU kia đọc; `Track_Encoder` ghi `D140/D142` mà `Tracking` đọc.
 - `No Execution Type` phải **rỗng**. `OK`.
 
-**Bằng chứng:** ảnh tab `Program` đủ 4 dòng đúng thứ tự + `Scan`; readback `_hdb` stream 21 chứa cả 4 tên (`MAIN`, `Track_Encoder`, `Track_Geometry`, `Tracking`); hash stream 21 mới khác `5BE10CD8196D1DB2...`.
+**Bằng chứng:** ảnh tab `Program` đủ 5 dòng đúng thứ tự + `Scan`; readback `_hdb` stream 21 chứa cả 5 tên (`MAIN`, `Track_Queue`, `Track_Encoder`, `Track_Geometry`, `Tracking`); hash stream 21 mới khác `5BE10CD8196D1DB2...`.
 
 **Dừng ngay nếu:** không chuyển được `Tracking` khỏi `No Execution Type`, hoặc thứ tự không lưu sau `OK` + Save.
 
