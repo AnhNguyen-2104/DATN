@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,7 +12,6 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using OpenCvSharp;
 using OpenCvSharp.WpfExtensions;
-using PlateVision50.TwinCAT;
 using PlateVision50.Trigger;
 using PlateVision50.Vision;
 using WpfYolo_DotNet.Devices;
@@ -26,7 +24,6 @@ public partial class MainWindow : System.Windows.Window
     private readonly UnifiedCameraService _discovery=new();
     private readonly List<CameraSession> _sessions=new();
     private readonly DispatcherTimer _timer=new() {Interval=TimeSpan.FromMilliseconds(75)};
-    private readonly DispatcherTimer _adsTimer=new() {Interval=TimeSpan.FromMilliseconds(600)};
     private readonly VisionOptions _options=new();
     private readonly Dictionary<string,MidlineTracker> _trackers=new();
     private readonly List<string> _events=new();
@@ -37,21 +34,11 @@ public partial class MainWindow : System.Windows.Window
     private HikDirectIpCamera? _directHik;
     private long _lastHikFrame;
     private bool _trackingEnabled;
-    private bool _offlineSimulationEnabled;
-    private readonly AdsPreview _ads=new();
-    private readonly AdsFifoBenchBridge _bridge=new();
-    private readonly CameraPipelineSimulator _offlineQueue=new();
     private readonly string _csvPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PlateVision50_V2","detections.csv");
     private readonly string _triggerCsv=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PlateVision50_V2","trigger-events.csv");
     private readonly Dictionary<string,DateTime> _lastCsvBySource=new();
     private VideoCapture? _video;
     private bool _paused;
-    private bool _bridgeRunning;
-    private readonly Queue<(TriggerEvent Event,BeltCoordinate Pose)> _pendingBench=new();
-    private bool _adsPolling;
-    private bool _benchArmed;
-    private CancellationTokenSource? _benchCts;
-    private CancellationTokenSource? _singleBenchCts;
     private bool _closing;
     private int _frameNumber;
     private int _triggersTotal;
@@ -59,7 +46,6 @@ public partial class MainWindow : System.Windows.Window
     private double _lineFraction=.5;
     private PlateResult _last=PlateResult.None("No image");
     private BeltCoordinate _lastBelt=new(0,0,0);
-    private FifoSnapshot? _lastSnapshot;
     private readonly VisionLabelOverlay.LabelPlacementTracker _labelPlacements=new();
     private string _overlaySourceKey="VIDEO";
     private IReadOnlyList<PlateResult> _overlayDetections=Array.Empty<PlateResult>();
@@ -80,14 +66,12 @@ public partial class MainWindow : System.Windows.Window
         PipelineTable.ItemsSource=_auditRows;
         PipelineHistoryTable.ItemsSource=_auditRows;
         _timer.Tick+=OnTick;
-        _adsTimer.Tick+=OnAdsTick;
-        _adsTimer.Start();
         InitDashboard();
         InitStationOverview();
         RefreshVideos();
         ResetDetectionHud();
         RefreshCaptureMode();
-        StatusText.Text="Select a camera and CONNECT IP for LIVE VIEW; START enables detection | ADS read-only.";
+        StatusText.Text="Select a camera and CONNECT IP for LIVE VIEW; START enables detection | TWINCAT REMOVED.";
         if(Environment.GetCommandLineArgs().Any(a=>a.Equals("--demo",StringComparison.OrdinalIgnoreCase)))
             Dispatcher.BeginInvoke(new Action(()=>OpenVideo(@"C:\Users\aml\Desktop\DEMO\1.avi")));
     }
@@ -105,16 +89,7 @@ public partial class MainWindow : System.Windows.Window
 
     private void UpdateControlSafetyBanner()
     {
-        if(_dashControlArmed)
-        {
-            ControlSafetyBanner.Text="HMI: CONVEYOR CONTROL ARMED | GANTRY/SCARA CONTROL DISABLED";
-            return;
-        }
-        // Distinguish data permission from motion authorization. A live PLC
-        // state alone never confers permission to operate the robot.
-        ControlSafetyBanner.Text=_benchArmed
-            ?"ADS: SUPERVISED POSE BENCH ONLY | ROBOT MOTION DISABLED"
-            :"ADS: READ ONLY BY DEFAULT | ROBOT MOTION DISABLED";
+        ControlSafetyBanner.Text="TWINCAT REMOVED: NO LIVE TELEMETRY | ROBOT MOTION DISABLED";
     }
     private void RefreshCaptureMode()
     {
@@ -143,74 +118,12 @@ public partial class MainWindow : System.Windows.Window
         }
         catch(Exception ex){StatusText.Text="Theme error: "+ex.Message;}
     }
-    private void OfflinePipelineChanged(object sender,RoutedEventArgs e)
-    {
-        if(!IsLoaded)return; // WPF may raise unchecked during InitializeComponent
-        _offlineSimulationEnabled=OfflinePipelineBox.IsChecked==true;
-        _offlineQueue.Reset();
-        PipelineMockStatus.Text=_offlineSimulationEnabled
-            ?"VIRTUAL FIFO ENABLED • NO ADS WRITE, each Track ID is counted once."
-            :"FIFO ẢO ĐÃ OFF • TwinCAT ADS vẫn chỉ đọc.";
-        if(_offlineSimulationEnabled && BenchQueueBox.IsChecked==true)
-        {
-            BenchQueueBox.IsChecked=false;
-            DisarmBench();
-        }
-    }
-    private async void CheckLiveReadiness_Click(object sender,RoutedEventArgs e)
-    {
-        ReadinessStatus.Text="Checking TwinCAT symbols (READ ONLY)...";
-        try {
-            var plc=await Task.Run(()=>_bridge.InspectLiveReadiness());
-            bool frameReady=_directHik?.IsOpen==true && _directHik.FrameNumber>_lastHikFrame-1;
-            bool scaleReady=_options.FixedMmPerPixel>0;
-            ReadinessStatus.Text=plc+" | Camera="+(frameReady?"LIVE":"UNVERIFIED")+
-               " | Scale mm/px="+(scaleReady?"ENTERED (NOT COMMISSIONED)":"MISSING")+
-               " | TRẠNG THÁI: LIVE PLC WRITES NOT AUTHORIZED.";
-        }
-        catch(Exception ex) {ReadinessStatus.Text="NOT READY: "+ex.Message;}
-    }
-    private void TestOfflinePipeline_Click(object sender,RoutedEventArgs e)
-    {
-        try {
-            var test=new CameraPipelineSimulator(200,0,85,0,40,40);
-            var r=test.Accept("SELFTEST/1",0,0,0,100);
-            if(r.ProductId!=1 || r.QueueCount!=1 || r.Corners.Length!=4 ||
-               Math.Abs(r.Corners[0].X-(-180))>1e-7 ||
-               Math.Abs(r.Corners[0].Y-105)>1e-7)
-                throw new InvalidOperationException("Invalid PLC corner transform.");
-            var next=test.GetHead(125);
-            if(next is null || Math.Abs(next.RobotX-(-175))>1e-7 ||
-               Math.Abs(next.Corners[0].X-(-155))>1e-7)
-                throw new InvalidOperationException("Encoder propagation mismatch.");
-            bool duplicateRejected=false;
-            try {test.Accept("SELFTEST/1",0,0,0,100);}
-            catch(InvalidOperationException){duplicateRejected=true;}
-            if(!duplicateRejected)throw new InvalidOperationException("Duplicate Track ID accepted.");
-            PipelineMockStatus.Text="PASS: FIFO ACK #1, four corners ±20 mm, encoder +25 mm, duplicate Track ID blocked; PC memory only.";
-            StatusText.Text="SIM PASS: Camera pose → virtual FIFO → four moving points; no PLC writes.";
-        }
-        catch(Exception ex){PipelineMockStatus.Text="FAIL: "+ex.Message;}
-    }
 
-    private void DisarmBench()
-    {
-        // An image START/STOP event must NEVER authorize a PLC write.
-        _benchArmed=false;
-        UpdateControlSafetyBanner();
-        _singleBenchCts?.Cancel(); // Stop/source switch cancels the one-shot too.
-        _benchCts?.Cancel();
-        _benchCts?.Dispose();
-        _benchCts=null;
-        _pendingBench.Clear();
-        BenchQueueBox.IsChecked=false;
-    }
 
     private void StopTrackingForSourceChange()
     {
         _trackingEnabled=false;
         _trackers.Clear();
-        DisarmBench();
         _labelPlacements.Reset();
         _overlayDetections=Array.Empty<PlateResult>();
         PlateOverlay.Children.Clear();
@@ -232,25 +145,20 @@ public partial class MainWindow : System.Windows.Window
         _auditRows.Clear();
         _auditByTrack.Clear();
         _events.Clear();
-        _offlineQueue.Reset();
-        PipelineMockStatus.Text=_offlineSimulationEnabled?"Virtual FIFO is ready for new tracks.":"Virtual FIFO is disabled.";
         _triggersTotal=0;
         TriggerCounter.Text="0";
         TriggerLog.Text="Detection started: tracks trigger when centers cross the 50% FOV line.";
-        DisarmBench(); // image processing only; TwinCAT ADS stays read-only
         _trackingEnabled=true;
         _paused=false;
         ResetDetectionHud();
         RefreshCaptureMode();
-        StatusText.Text="START: camera/video đang nhận dạng, tracking và trigger 50% FOV | ADS READ ONLY.";
+        StatusText.Text="START: camera/video đang nhận dạng, tracking và trigger 50% FOV | TWINCAT REMOVED.";
     }
 
     private void StopTracking_Click(object sender,RoutedEventArgs e)
     {
         _trackingEnabled=false;
         _trackers.Clear();
-        DisarmBench();
-        _offlineQueue.Reset();
         _labelPlacements.Reset();
         _overlayDetections=Array.Empty<PlateResult>();
         PlateOverlay.Children.Clear();
@@ -292,11 +200,9 @@ public partial class MainWindow : System.Windows.Window
     {
         // A video loop reuses Track ID #1, #2, ...; never reuse their pending
         // PLC handshakes or local FIFO queue from the previous playback.
-        DisarmBench();
         if(_trackers.TryGetValue("DEMO",out var tracker))tracker.Reset();
         _lastCsvBySource.Remove("DEMO");
         _auditByTrack.Clear();
-        _offlineQueue.Reset();
         _labelPlacements.Reset();
         _overlayDetections=Array.Empty<PlateResult>();
         PlateOverlay.Children.Clear();
@@ -649,96 +555,23 @@ public partial class MainWindow : System.Windows.Window
             Timestamp=DateTime.Now, Source=trigger.Source,TrackId=trigger.ProductId,
             PreviousPx=trigger.PreviousProjectedPx,CurrentPx=trigger.CurrentProjectedPx,
             MidlinePx=trigger.MidlinePx,Xmm=pose.Xmm,Ymm=pose.Ymm,Theta=pose.ThetaDeg,
-            Delivery=_benchArmed?"TRIGGER → FIFO BENCH":"TRIGGER → NOT SENT",
-            Plc=_benchArmed?"WAITING FOR SAFETY / ACK":"ADS READ ONLY"
+            Delivery="TRIGGER → NOT SENT (TWINCAT REMOVED)",
+            Plc="NO LIVE TELEMETRY"
         };
         _auditRows.Insert(0,row);
         _auditByTrack[rowKey]=row;
         if(_auditRows.Count>250)_auditRows.RemoveAt(_auditRows.Count-1);
-        AppendPipelineCsv(row,"MIDLINE_TRIGGER",_benchArmed?"BENCH REQUESTED":"NO ADS WRITE");
+        AppendPipelineCsv(row,"MIDLINE_TRIGGER","NO LIVE TELEMETRY");
         _events.Insert(0,DateTime.Now.ToString("HH:mm:ss")+" | "+line);
         if(_events.Count>4)_events.RemoveAt(_events.Count-1);
         TriggerLog.Text=string.Join("\n",_events);
-        if(_offlineSimulationEnabled)
-        {
-            try {
-                // This is in-memory PLC contract simulation, NEVER an ADS transaction.
-                var virtualAck=_offlineQueue.Accept(rowKey,pose.Xmm,pose.Ymm,pose.ThetaDeg,0);
-                row.Delivery="VIRTUAL FIFO ACK #"+virtualAck.ProductId;
-                row.Plc="SIMULATED 4 POINTS - NO PLC WRITE";
-                PipelineMockStatus.Text=$"VIRTUAL ACK #{virtualAck.ProductId} | FIFO={virtualAck.QueueCount}/8 | 4 points: "+
-                    string.Join(" ; ",virtualAck.Corners.Select((p,i)=>$"P{i+1}=({p.X:F1},{p.Y:F1})"));
-                AppendPipelineCsv(row,"SIMULATED_FIFO_ACK",PipelineMockStatus.Text);
-            }
-            catch(Exception ex)
-            {
-                row.Delivery="SIMULATION REJECTED";
-                row.Plc=ex.Message;
-                PipelineMockStatus.Text="SIM REJECTED: "+ex.Message;
-                AppendPipelineCsv(row,"SIMULATED_FIFO_REFUSED",ex.Message);
-            }
-        }
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_triggerCsv)!);
             if(!File.Exists(_triggerCsv))File.WriteAllText(_triggerCsv,"utc,source,track_id,x_mm,y_mm,theta_deg\n");
             File.AppendAllText(_triggerCsv,FormattableString.Invariant($"{trigger.UtcAtCrossing:O},{trigger.Source},{trigger.ProductId},{pose.Xmm:F4},{pose.Ymm:F4},{pose.ThetaDeg:F4}\n"));
         }catch(Exception ex){StatusText.Text="Trigger log: "+ex.Message;}
-        StatusText.Text="MIDLINE CROSS: "+line+(_benchArmed?" | FIFO BENCH pending":" | NO ADS WRITE");
-        if(_benchArmed)
-        {
-            if(_pendingBench.Count>=8) {
-                row.Delivery="DROPPED: BENCH FIFO FULL";row.Plc="NOT SENT";
-                AppendPipelineCsv(row,"BENCH_REJECT","FIFO pending full");
-                AdsStatus.Text="BENCH backlog 8/8; trigger dropped, not written to PLC";return;
-            }
-            row.Delivery="QUEUED IN C#";
-            AppendPipelineCsv(row,"C_SHARP_PENDING","Awaiting guarded ADS handshake");
-            _pendingBench.Enqueue((trigger,pose));
-            _=PumpBenchQueue();
-        }
-    }
-    private async Task PumpBenchQueue()
-    {
-        if(_bridgeRunning)return;
-        _bridgeRunning=true;
-        try
-        {
-            while(_benchArmed&&_pendingBench.Count>0)
-            {
-                var item=_pendingBench.Dequeue();
-                var evt=item.Event;
-                try
-                {
-                    var rowKey=evt.Source+"/"+evt.ProductId;
-                    if(_auditByTrack.TryGetValue(rowKey,out var before)){
-                        before.Delivery="ADS BENCH SENT → WAITING FOR PLC ACK";
-                        AppendPipelineCsv(before,"ADS_HANDSHAKE_START","Bench simulation only");
-                    }
-                    var token=_benchCts?.Token??CancellationToken.None;
-                    var s=await _bridge.EnqueueBenchAsync(item.Pose.Xmm,item.Pose.Ymm,item.Pose.ThetaDeg,token);
-                    AdsStatus.Text=s;
-                    if(_auditByTrack.TryGetValue(rowKey,out var okRow)){
-                        var snap=await Task.Run(()=>_bridge.ReadStatus());
-                        okRow.Delivery="PLC ACK RECEIVED";
-                        okRow.Plc=$"Accepted={snap.Accepted}; Queue={snap.Count}; Head={snap.HeadProduct}";
-                        AppendPipelineCsv(okRow,"PLC_ACK",okRow.Plc);
-                    }
-                }
-                catch(Exception ex)
-                {
-                    AdsStatus.Text="FIFO REFUSED for #"+evt.ProductId+": "+ex.Message;
-                    if(_auditByTrack.TryGetValue(evt.Source+"/"+evt.ProductId,out var failRow)){
-                        failRow.Delivery="ADS NOT ACKNOWLEDGED";
-                        failRow.Plc=ex.Message;
-                        AppendPipelineCsv(failRow,"ADS_REFUSED",ex.Message);
-                    }
-                    DisarmBench();
-                    break;
-                }
-            }
-        }
-        finally{_pendingBench.Clear();_bridgeRunning=false;}
+        StatusText.Text="MIDLINE CROSS: "+line+" | NOT SENT (TWINCAT REMOVED)";
     }
     private void LineDirection_Changed(object sender,SelectionChangedEventArgs e)
     {
@@ -751,7 +584,6 @@ public partial class MainWindow : System.Windows.Window
         {1=>BeltDirection.XMinus,2=>BeltDirection.YPlus,3=>BeltDirection.YMinus,_=>BeltDirection.XPlus};
         // Disarm the write path when direction/trigger geometry changes:
         // previously detected poses must never be sent with a new mapping.
-        DisarmBench();
         foreach(var tracker in _trackers.Values){tracker.Direction=_beltDirection;tracker.LineFraction=_lineFraction;tracker.Reset();}
         _labelPlacements.Reset();
         _overlayDetections=Array.Empty<PlateResult>();
@@ -773,127 +605,7 @@ public partial class MainWindow : System.Windows.Window
         }
         catch(Exception ex){StatusText.Text="Trigger line: "+ex.Message;}
     }
-    private async void OnAdsTick(object? sender,EventArgs e)
-    {
-        if(_adsPolling)return;
-        _adsPolling=true;
-        try
-        {
-            var s=await Task.Run(()=>_bridge.ReadStatus());
-            _lastSnapshot=s;
-            FifoCount.Text=s.Count.ToString();
-            FifoProduct.Text=s.HeadProduct>0?s.HeadProduct.ToString():"—";
-            FifoProgress.Text=$"Encoder: {s.EncoderTravelMm:F1} mm | Speed: {s.EncoderMmPerSec:F2} mm/s\nHead: X={s.HeadXmm:F1}, Y={s.HeadYmm:F1}, remaining={s.DistanceToWorkMm:F1} mm\nState={s.HeadState}, window={(s.Inside?"INSIDE":"WAIT")}, missed={s.Missed}, accepted={s.Accepted}";
-            FifoGluePoints.Text=s.Count>0?string.Join("\n",s.GluePoints.Select((p,i)=>$"P{i+1}  X={p.X,8:F2}  Y={p.Y,8:F2} mm")):"No active product";
-            if(!_benchArmed)AdsStatus.Text=$"ADS port 851 • {(s.SafeMode?"SAFE BENCH":"READ ONLY")} • error={s.ErrorCode}";
-        }
-        catch(Exception ex)
-        {
-            _lastSnapshot=null;
-            FifoCount.Text="—";FifoProduct.Text="—";
-            FifoProgress.Text="PLC not available";
-            FifoGluePoints.Text="No PLC tracking";
-            if(!_benchArmed)AdsStatus.Text="ADS: "+ex.Message;
-        }
-        finally{_adsPolling=false;}
-    }
-    private async void SendPausedVideoFrame_Click(object sender,RoutedEventArgs e)
-    {
-        // Deliberately separate from START and automatic midline triggers.
-        // One frozen VIDEO pose -> safety-gated TwinCAT BENCH FIFO only.
-        if(_closing)return;
-        if(_singleBenchCts!=null){
-            AdsStatus.Text="One frame is being sent; wait before trying again.";
-            return;
-        }
-        _singleBenchCts=new CancellationTokenSource();
-        var oneShotToken=_singleBenchCts.Token;
-        try
-        {
-            if(_bridgeRunning || _benchArmed)
-                throw new InvalidOperationException("Disable automatic transfers and wait for the current ADS request.");
-            if(_video==null || !_paused)
-                throw new InvalidOperationException("Load video, START detection and PAUSE on a frame containing a product.");
-            if(!_trackingEnabled || !_last.Found)
-                throw new InvalidOperationException("No valid product is detected in the paused frame.");
-            if(_options.FixedMmPerPixel<=0)
-                throw new InvalidOperationException("Enter a measured mm/pixel scale; do not use auto-estimated video scale for PLC transfer.");
-            // Never block WPF UI with ~30 synchronous ADS symbol reads.
-            // Safety is rechecked INSIDE EnqueueBenchAsync before any write.
-            var state=await Task.Run(()=>_bridge.ReadStatus());
-            oneShotToken.ThrowIfCancellationRequested();
-            if(!state.SafeMode || state.ErrorCode!=0 || state.Count>=8
-                || Math.Abs(state.EncoderMmPerSec)>0.5)
-                throw new InvalidOperationException("PLC is not in safe FIFO BENCH simulation mode; encoder must be stationary and robot permits OFF.");
-            var message=(
-                $"Send one paused VIDEO product to TwinCAT BENCH?\nX={_lastBelt.Xmm:F2}mm, Y={_lastBelt.Ymm:F2}mm, θ={_lastBelt.ThetaDeg:F2}°\n"+
-                "TwinCAT computes P1–P4; no Gantry motion command is sent.");
-            if(MessageBox.Show(message,"Confirm one-shot coordinate transfer",
-                MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)
-                return;
-            SendPausedVideoFrameButton.IsEnabled=false;
-            var pose=_lastBelt;
-            var reply=await _bridge.EnqueueBenchAsync(pose.Xmm,pose.Ymm,pose.ThetaDeg,oneShotToken);
-            oneShotToken.ThrowIfCancellationRequested();
-            var after=await Task.Run(()=>_bridge.ReadStatus());
-            oneShotToken.ThrowIfCancellationRequested();
-            var row=new TriggerAuditRow{
-                Timestamp=DateTime.Now, Source="VIDEO_ONE_SHOT",TrackId=0,
-                PreviousPx=0,CurrentPx=0,MidlinePx=0,
-                Xmm=pose.Xmm,Ymm=pose.Ymm,Theta=pose.ThetaDeg,
-                Delivery="PLC BENCH ACK (1 FRAME)",
-                Plc=$"Accepted={after.Accepted}; Queue={after.Count}; Head={after.HeadProduct}"
-            };
-            _auditRows.Insert(0,row);
-            if(_auditRows.Count>250)_auditRows.RemoveAt(_auditRows.Count-1);
-            AppendPipelineCsv(row,"PLC_ONE_SHOT_ACK",row.Plc);
-            AdsStatus.Text=reply+" | "+row.Plc;
-            StatusText.Text="ADS FIFO BENCH acknowledged (no robot command).";
-        }
-        catch(Exception ex)
-        {
-            AdsStatus.Text="VIDEO → TWINCAT NOT SENT: "+ex.Message;
-            StatusText.Text=AdsStatus.Text;
-        }
-        finally
-        {
-            _singleBenchCts?.Dispose();
-            _singleBenchCts=null;
-            if(!_closing)SendPausedVideoFrameButton.IsEnabled=true;
-        }
-    }
 
-    private void BenchQueue_Click(object sender,RoutedEventArgs e)
-    {
-        if(!IsLoaded)return;
-        if(BenchQueueBox.IsChecked!=true){DisarmBench();AdsStatus.Text="Bench auto queue DISARMED";return;}
-        try
-        {
-            if(_offlineSimulationEnabled)
-                throw new InvalidOperationException("Disable the virtual FIFO before testing PLC BENCH; do not run them together.");
-            if(!_trackingEnabled || !HasActiveSource)
-                throw new InvalidOperationException("Connect a video/camera and start detection before arming BENCH.");
-            if(_directHik!=null && _lastHikFrame<=0)
-                throw new InvalidOperationException("No valid live Hikrobot camera frame. BENCH denied.");
-            if(_options.FixedMmPerPixel<=0)throw new InvalidOperationException("Set CALIBRATED mm/px (nonzero) first; 50mm auto estimate cannot drive FIFO");
-            var st=_bridge.ReadStatus();
-            if(!st.SafeMode || st.ErrorCode!=0 || st.Count>=8)
-                throw new InvalidOperationException("TwinCAT must have bQueueSimMode TRUE, Robot motion permits OFF, no fault and FIFO < 8");
-            if(Math.Abs(st.EncoderMmPerSec)>0.5)
-                throw new InvalidOperationException("BENCH requires a stationary physical encoder in both directions; FrameID is not synchronized.");
-            var answer=MessageBox.Show(
-                "BENCH TEST ONLY: camera/video image crossing the 50% FOV line will send COORDINATES to PLC FIFO simulation on port 851.\n" +
-                "Do NOT run conveyor/robots. FrameID, exposure and encoder are NOT synchronized!\n" +
-                "Continue only when the workpiece is secured and an operator supervises. Confirm?","Enable supervised bench FIFO",MessageBoxButton.YesNo,MessageBoxImage.Warning);
-            if(answer!=MessageBoxResult.Yes)throw new OperationCanceledException("Operator did not approve");
-            _benchCts?.Dispose();
-            _benchCts=new CancellationTokenSource();
-            _benchArmed=true;
-            UpdateControlSafetyBanner();
-            AdsStatus.Text="BENCH ARMED: camera X/Y/θ and simulated trigger pulses only; robot motion disabled.";
-        }
-        catch(Exception ex){DisarmBench();AdsStatus.Text="BENCH DISARMED: "+ex.Message;}
-    }
     private static double GetNumber(string raw,string label)
     {
         if(double.TryParse(raw,NumberStyles.Float,CultureInfo.InvariantCulture,out double d)&&double.IsFinite(d))return d;
@@ -915,7 +627,6 @@ public partial class MainWindow : System.Windows.Window
             double offsetX=GetNumber(OffsetXBox.Text,"offsetX");
             double offsetY=GetNumber(OffsetYBox.Text,"offsetY");
             int threshold=ThresholdPicker.SelectedIndex;
-            DisarmBench();
             _trackers.Clear();
             _labelPlacements.Reset();
             _overlayDetections=Array.Empty<PlateResult>();
@@ -933,18 +644,6 @@ public partial class MainWindow : System.Windows.Window
         }
         catch(Exception ex){StatusText.Text="Calibration: "+ex.Message;}
     }
-    private void TestAds_Click(object sender,RoutedEventArgs e)
-    {
-        try{AdsStatus.Text=_ads.Check();}
-        catch(Exception ex){AdsStatus.Text="ADS: "+ex.Message;}
-    }
-    private void WritePose_Click(object sender,RoutedEventArgs e)
-    {
-        // Legacy direct write bypassed the required BENCH interlocks.
-        // Deliberately fail closed even when invoked via UI automation.
-        EnableWriteBox.IsChecked=false;
-        AdsStatus.Text="Direct ADS write is disabled. Use PLC/TwinCAT → Send one video frame in supervised BENCH mode.";
-    }
     private void OpenResults_Click(object sender,RoutedEventArgs e)
     {
         string folder=Path.GetDirectoryName(_csvPath)!;
@@ -954,9 +653,7 @@ public partial class MainWindow : System.Windows.Window
     protected override void OnClosed(EventArgs e)
     {
         _closing=true;
-        _singleBenchCts?.Cancel(); // Cancel one-shot before releasing camera / UI.
-        _timer.Stop();_adsTimer.Stop();_trackingEnabled=false;
-        DisarmBench(); // Cancel auto BENCH handshake on window close.
+        _timer.Stop();_trackingEnabled=false;
         StopVideo();
         _directHik?.Dispose();_directHik=null;
         foreach(var s in _sessions){try{s.Service.Dispose();}catch{}}

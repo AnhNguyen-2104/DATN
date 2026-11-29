@@ -1,8 +1,8 @@
 using OpenCvSharp;
 using PlateVision50.Vision;
 using PlateVision50.Trigger;
+using PlateVision50.Tests;
 using System;
-using System.IO;
 using System.Linq;
 int failed=0;
 void Check(string name,bool value){Console.WriteLine((value?"PASS ":"FAIL ")+name);if(!value)failed++;}
@@ -182,74 +182,11 @@ using(var cap=new VideoCapture(@"C:\Users\aml\Desktop\DEMO\1.avi"))
     Console.WriteLine("VIDEO1_DETECTED_SAMPLES="+recognized);
     foreach(var direction in counters.Keys)Console.WriteLine("VIDEO1_CROSS_"+direction+"="+counters[direction]);
 }
-// The same production code used by the WPF offline pipeline is tested here.
-Console.WriteLine("CAMERA → FIFO CONTRACT SIM TESTS (NO ADS WRITE):");
-var sim=new PlateVision50.TwinCAT.CameraPipelineSimulator(200,0,85,0,40,40);
-var ack=sim.Accept("HIK/169.254.113.1/1",0,0,0,100);
-Check("simulation accepted one coordinate record",ack.ProductId==1&&ack.QueueCount==1);
-Check("TwinCAT FB +20/+20 corner",Math.Abs(ack.Corners[0].X+180)<1e-9&&Math.Abs(ack.Corners[0].Y-105)<1e-9);
-Check("TwinCAT FB -20/+20 corner",Math.Abs(ack.Corners[1].X+220)<1e-9&&Math.Abs(ack.Corners[1].Y-105)<1e-9);
-Check("TwinCAT FB -20/-20 corner",Math.Abs(ack.Corners[2].X+220)<1e-9&&Math.Abs(ack.Corners[2].Y-65)<1e-9);
-Check("TwinCAT FB +20/-20 corner",Math.Abs(ack.Corners[3].X+180)<1e-9&&Math.Abs(ack.Corners[3].Y-65)<1e-9);
-var moved=sim.GetHead(125);
-Check("encoder +25 follows FIFO head X and 4 corners",moved!=null&&Math.Abs(moved.RobotX+175)<1e-9
-  &&moved.Corners.Zip(ack.Corners).All(z=>Math.Abs(z.First.X-z.Second.X-25)<1e-8&&z.First.Y==z.Second.Y));
-bool duplicate=false;try{sim.Accept("HIK/169.254.113.1/1",0,0,0,100);}catch(InvalidOperationException){duplicate=true;}
-Check("duplicate track key rejected",duplicate&&sim.Accepted==1);
-var rotated=new PlateVision50.TwinCAT.CameraPipelineSimulator(200,0,85,90,40,40)
- .Accept("TEST/ROTATED",10,0,0,0);
-Check("yaw transform maps camera X to robot Y",Math.Abs(rotated.RobotX+200)<1e-7&&Math.Abs(rotated.RobotY-95)<1e-7);
-var theta=new PlateVision50.TwinCAT.CameraPipelineSimulator().Accept("TEST/THETA",0,0,45,0);
-Check("rotated square corners maintain 40mm pitch",
-  Math.Abs(Math.Sqrt(Math.Pow(theta.Corners[0].X-theta.Corners[1].X,2)+
-  Math.Pow(theta.Corners[0].Y-theta.Corners[1].Y,2))-40)<1e-7);
-for(int i=1;i<8;i++)sim.Accept("TEST/QUEUE/"+i,0,0,0,i);
-bool full=false;try{sim.Accept("TEST/OVERFLOW",0,0,0,9);}catch(InvalidOperationException){full=true;}
-Check("queue limit 8 with refusal not overwrite",sim.QueueCount==8&&full&&sim.Accepted==8);
-sim.CompleteHead();
-Check("FIFO completion preserves order",sim.QueueCount==7&&sim.GetHead(0)?.ProductId==2);
-sim.Reset();
-Check("reset clears queue and track identity",sim.QueueCount==0&&sim.Accepted==0);
-bool nan=false;try{sim.Accept("TEST/NAN",double.NaN,0,0,0);}catch(ArgumentException){nan=true;}
-Check("nonfinite vision coordinates never accepted",nan);
-var dryRun=new PlateVision50.TwinCAT.CameraPipelineSimulator();
-int dryEvents=0;
-using(var testVideo=new VideoCapture(@"C:\Users\aml\Desktop\DEMO\1.avi"))
-{
-    var midline=new MidlineTracker{Direction=BeltDirection.YMinus};
-    var settings=new VisionOptions();
-    for(int f=0;f<1000;f++)
-    {
-        using var frame=new Mat();
-        if(!testVideo.Read(frame)||frame.Empty())break;
-        if(f%3!=0)continue;
-        var detections=PlateDetector.AnalyzeAll(frame,settings);
-        midline.Update("SIM_VIDEO_1",detections,frame.Width,frame.Height,out var events);
-        foreach(var e in events)
-        {
-            var pose=BeltCoordinates.FromDetection(e.Pose,settings,frame.Width,frame.Height,BeltDirection.YMinus);
-            // emulate consuming one product at robot station so FIFO doesn't overflow
-            var received=dryRun.Accept($"{e.Source}/{e.ProductId}",pose.Xmm,pose.Ymm,pose.ThetaDeg,0);
-            Check("video → simulated FIFO ACK " + received.ProductId,received.Corners.Length==4);
-            dryEvents++;
-            dryRun.CompleteHead();
-        }
-    }
-}
-Check("recorded multi-product video crosses -> FIFO mock end-to-end",dryEvents>=5&&dryRun.Accepted==(uint)dryEvents);
-// Safety regression: the legacy unsupervised ADS write path MUST never reach
-// PLC symbols, including when an operator bypasses a hidden WPF control.
-bool unguardedWriteRefused=false;
-try {new PlateVision50.TwinCAT.AdsPreview().WritePose(0,0,0);}
-catch(NotSupportedException){unguardedWriteRefused=true;}
-Check("legacy direct ADS pose write is fail-closed without PLC access",unguardedWriteRefused);
-Console.WriteLine("READ ONLY ADS FIFO SMOKE:");
-try
-{
-    var s=new PlateVision50.TwinCAT.AdsFifoBenchBridge().ReadStatus();
-    Console.WriteLine($"ADS QUEUE={s.Count}, HEAD_ID={s.HeadProduct}, SPEED={s.EncoderMmPerSec:F2}, MOTION_SAFE={s.SafeMode}, POINTS={s.GluePoints.Length}");
-    Check("PLC FIFO read-only ADS 4 glue points",s.GluePoints.Length==4);
-}
-catch(Exception ex){Console.WriteLine("ADS READ FAIL "+ex);failed++;}
+var mc3e=Mc3eTests.RunAll();
+Console.WriteLine($"MC3E_TESTS_PASSED={mc3e.Passed} MC3E_TESTS_FAILED={mc3e.Failed}");
+failed+=mc3e.Failed;
+var gantryPose=GantryPoseTests.RunAll();
+Console.WriteLine($"GANTRY_POSE_TESTS_PASSED={gantryPose.Passed} GANTRY_POSE_TESTS_FAILED={gantryPose.Failed}");
+failed+=gantryPose.Failed;
 Console.WriteLine("TOTAL_TEST_FAILURES="+failed);
 return failed==0?0:1;

@@ -8,7 +8,6 @@
     <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260214" />
     <PackageReference Include="OpenCvSharp4.Windows" Version="4.13.0.20260214" />
     <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.13.0.20260214" />
-    <PackageReference Include="Beckhoff.TwinCAT.Ads" Version="6.2.521" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Dependencies\BaslerCamera\NVKProject.DotNet.BaslerCamera.csproj"/>
@@ -29,5 +28,14 @@
     <Compile Remove="Vision/Camera2Pipeline.cs;Vision/OfflineTrayAllocator.cs" />
     <Compile Remove="MainWindow.OfflineEval.cs;StationDashboards.cs" />
     <Compile Remove="Vision/StationCameraController.cs" />
+  </ItemGroup>
+  <!--
+    Parked 2026-11-29: ADS mailbox removed together with TwinCAT/ADS. These types only
+    served the deleted ADS bench paths and are not reachable from the active UI.
+    Files are kept on disk for a future MC-based milestone; not deleted.
+    AppHardwareCapabilities.cs is parked because it only gates LineMailboxProtocol.
+  -->
+  <ItemGroup>
+    <Compile Remove="Vision/LineMailboxProtocol.cs;Vision/GantryMasterEnableController.cs;Vision/AppHardwareCapabilities.cs" />
   </ItemGroup>
 </Project>
