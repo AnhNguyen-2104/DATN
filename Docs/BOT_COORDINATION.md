@@ -39,6 +39,7 @@ Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → 
 
 ## 6. Xung đột thiết bị đã biết
 `Robot_SCARA` (ABS_Home) và `Robot_GANTRY` (Tracking) cùng dùng `M120..M123` với nghĩa khác nhau. Không chạy/nạp cả hai trên cùng một CPU cho tới khi xung đột được giải quyết và ghi bằng chứng (xem `Docs/ABS_HOME_DEVICE_CONFLICT_AUDIT_20261125.md`).
+**Phạm vi chức năng (chủ chốt 2026-11-29):** `SCARA` **không** tracking vật trên băng tải. SCARA chỉ gắp vật tại điểm gắp cố định (CAM2, station 02) rồi đặt vào tray; đầu vào là pose gắp tại station + ProductId, đầu ra là slot tray kế tiếp. Camera 2 là camera tĩnh tại điểm gắp, không phải camera tracking. Toàn bộ code tracking trên băng tải (`Tracking_4V_QD62.st`, `Track_Encoder.st`, `Track_Geometry.st`, MidlineTracker/encoder/4-vertex) thuộc `Robot_GANTRY` + Camera 1. `Camera2Pipeline.cs` + `OfflineTrayAllocator.cs` (đang park trong `App/Vision/PlateVision50.csproj`) là pipeline offline của SCARA, không dùng cho tracking.
 
 ## 7. Git — mỗi bot một nhánh
 - `main` = nhánh tích hợp. Chỉ `Master-DATN` merge và push `main`.
