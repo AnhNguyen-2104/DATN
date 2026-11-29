@@ -7,27 +7,16 @@ namespace PlateVision50.Vision;
 
 /// <summary>
 /// Gantry pose sink for the Mitsubishi Q-series MC 3E bus.
-/// Writes the vision input block D100..D111, pulses M1000 (enqueue), and reads
-/// M1001/M103/M104 for the result. M1000 is a pulse, not a hold: it is always
-/// released after at least one PLC scan, independently of M1001.
-/// M105 is never pulsed automatically; <see cref="ResetError"/> is the explicit
-/// operator reset.
+/// Writes D100..D105 (and D106..D111 only when the global limits changed),
+/// pulses M1000 (enqueue), then confirms the enqueue by observing D276/D202
+/// change. M143 is a one-scan pulse and is not used for confirmation.
+/// M1000 is always released after at least one PLC scan. M105 is never pulsed
+/// automatically; <see cref="ResetError"/> is the explicit operator reset.
 /// </summary>
 public sealed class Mc3eGantryPoseSink : IGantryPoseSink
 {
-    public const ushort PoseWordHead = 100;      // D100..D111
-    public const int PoseWordCount = 12;
-    public const ushort StartBitHead = 1000;     // M1000 enqueue pulse
-    public const ushort DoneBitHead = 1001;      // M1001 done pulse (one job)
-    public const ushort AtPositionBitHead = 103; // M103 at position
-    public const ushort ErrorBitHead = 104;      // M104 error
-    public const ushort ResetBitHead = 105;      // M105 software reset
-    public const ushort QueueFullBitHead = 141;  // M141 queue full
-    public const ushort QueueEmptyBitHead = 142;// M142 queue empty
-    public const ushort ErrorCodeWordHead = 120; // D120 software error code
-
     static readonly TimeSpan DefaultPollInterval = TimeSpan.FromMilliseconds(100);
-    static readonly TimeSpan DefaultObserveWindow = TimeSpan.FromMilliseconds(500);
+    static readonly TimeSpan DefaultObserveWindow = TimeSpan.FromSeconds(2);
     static readonly TimeSpan PulseHold = TimeSpan.FromMilliseconds(150);
 
     readonly IGantryPlcBus _bus;
@@ -48,12 +37,12 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
 
         try
         {
-            var queue = _bus.ReadBits(QueueFullBitHead, 2); // M141 full, M142 empty
-            if (queue[0])
+            var full = _bus.ReadBits(GantryContract.QueueFullBit, 1);
+            if (full[0])
                 return new GantryPoseResult(false,
                     "Refused: gantry queue is full (M141 set). No D block written.");
 
-            var error = _bus.ReadBits(ErrorBitHead, 1);
+            var error = _bus.ReadBits(GantryContract.ErrorBit, 1);
             if (error[0])
             {
                 ushort latched = ReadErrorCode();
@@ -61,50 +50,76 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
                     $"Refused: PLC error latched (M104 set, D120={latched}).", latched);
             }
 
-            var startNow = _bus.ReadBits(StartBitHead, 1);
+            var startNow = _bus.ReadBits(GantryContract.StartPulseBit, 1);
             if (startNow[0])
                 return new GantryPoseResult(false,
                     "Refused: M1000 is already set (previous enqueue pulse not released).");
 
-            var words = BuildPoseWords(pose, limits);
-
-            string? writeFailure = null;
             try
             {
-                _bus.WriteWords(PoseWordHead, words);
-                _bus.WriteBits(StartBitHead, new[] { true });
+                _bus.WriteWords(GantryContract.PoseWordHead, BuildPoseWords(pose));
+                var wanted = BuildGlobalWords(limits);
+                var current = _bus.ReadWords(GantryContract.GlobalWordHead, GantryContract.GlobalWordCount);
+                if (!SameWords(current, wanted))
+                    _bus.WriteWords(GantryContract.GlobalWordHead, wanted);
             }
             catch (Exception ex)
             {
-                writeFailure = ex.Message;
+                return new GantryPoseResult(false, "MC/PLC failure before enqueue: " + ex.Message);
             }
+
+            ushort tailBefore = _bus.ReadWords(GantryContract.QueueSlotsWord, 1)[0];
+            ushort mirrorBefore = _bus.ReadWords(GantryContract.QueueMirrorWord, 1)[0];
+            ushort overflowBefore = _bus.ReadWords(GantryContract.OverflowWord, 1)[0];
 
             string? releaseFailure = null;
             try
             {
-                if (writeFailure is null)
-                    Thread.Sleep(PulseHold); // hold M1000 across at least one PLC scan
-                _bus.WriteBits(StartBitHead, new[] { false });
+                _bus.WriteBits(GantryContract.StartPulseBit, new[] { true });
+                Thread.Sleep(PulseHold); // hold M1000 across at least one PLC scan
             }
             catch (Exception ex)
             {
                 releaseFailure = ex.Message;
             }
+            finally
+            {
+                try
+                {
+                    _bus.WriteBits(GantryContract.StartPulseBit, new[] { false });
+                }
+                catch (Exception ex)
+                {
+                    releaseFailure ??= ex.Message;
+                }
+            }
 
-            if (writeFailure is not null)
-                return new GantryPoseResult(false, "MC/PLC failure before enqueue: " + writeFailure);
             if (releaseFailure is not null)
                 return new GantryPoseResult(false,
                     "M1000 PULSE RELEASE UNCONFIRMED: " + releaseFailure);
 
-            // Enqueue is confirmed by the MC write acknowledgement + M1000 pulse.
-            // M1001/M103/M104 are then observed best-effort (M1001 is a pulse and
-            // can be missed by polling; the 1 s status poll reports later results).
+            // Enqueue is confirmed only by D276/D202 changing (M143 is one scan).
             var observe = completionTimeout ?? DefaultObserveWindow;
             var watch = Stopwatch.StartNew();
             while (true)
             {
-                var err = _bus.ReadBits(ErrorBitHead, 1);
+                ushort tail = _bus.ReadWords(GantryContract.QueueSlotsWord, 1)[0];
+                ushort mirror = _bus.ReadWords(GantryContract.QueueMirrorWord, 1)[0];
+                ushort overflow = _bus.ReadWords(GantryContract.OverflowWord, 1)[0];
+
+                if (tail != tailBefore || mirror != mirrorBefore)
+                    return new GantryPoseResult(true,
+                        $"Enqueued: D100..D105 written, M1000 pulsed; D276 {tailBefore}->{tail}, " +
+                        $"D202 {mirrorBefore}->{mirror}.");
+
+                var rejected = _bus.ReadBits(GantryContract.EnqueueRejectedBit, 1);
+                var stillFull = _bus.ReadBits(GantryContract.QueueFullBit, 1);
+                if (overflow != overflowBefore || rejected[0] || stillFull[0])
+                    return new GantryPoseResult(false,
+                        $"Rejected by PLC: D277 {overflowBefore}->{overflow}, " +
+                        $"M146={rejected[0]}, M141={stillFull[0]}; D276/D202 unchanged.");
+
+                var err = _bus.ReadBits(GantryContract.ErrorBit, 1);
                 if (err[0])
                 {
                     ushort code = ReadErrorCode();
@@ -112,14 +127,9 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
                         $"PLC error after enqueue (M104 set, D120={code}).", code);
                 }
 
-                var done = _bus.ReadBits(DoneBitHead, 1);
-                if (done[0])
-                    return new GantryPoseResult(true,
-                        "Enqueued: D100..D111 written, M1000 pulsed; M1001 observed.");
-
                 if (watch.Elapsed >= observe)
-                    return new GantryPoseResult(true,
-                        "Enqueued: D100..D111 written, M1000 pulsed; M1001 not observed in the observe window.");
+                    return new GantryPoseResult(false,
+                        $"Enqueue NOT confirmed: D276/D202 unchanged after {observe.TotalMilliseconds:0} ms.");
 
                 Thread.Sleep(_pollInterval);
             }
@@ -134,14 +144,14 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
     {
         try
         {
-            var latched = _bus.ReadBits(ErrorBitHead, 1);
+            var latched = _bus.ReadBits(GantryContract.ErrorBit, 1);
             if (!latched[0])
                 return new GantryPoseResult(false, "No latched PLC error (M104=0); M105 was not pulsed.");
 
-            _bus.WriteBits(ResetBitHead, new[] { true });
+            _bus.WriteBits(GantryContract.ResetBit, new[] { true });
             // Hold M105 across at least one PLC scan before dropping it.
             Thread.Sleep(200);
-            _bus.WriteBits(ResetBitHead, new[] { false });
+            _bus.WriteBits(GantryContract.ResetBit, new[] { false });
             return new GantryPoseResult(true, "M105 pulsed to reset the PLC software error.");
         }
         catch (Exception ex)
@@ -152,15 +162,22 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
 
     ushort ReadErrorCode()
     {
-        var word = _bus.ReadWords(ErrorCodeWordHead, 1);
+        var word = _bus.ReadWords(GantryContract.ErrorCodeWord, 1);
         return word[0];
     }
 
-    public static ushort[] BuildPoseWords(GantryPose pose, GantryProcessLimits limits)
+    static bool SameWords(ushort[] a, ushort[] b)
+    {
+        if (a.Length != b.Length) return false;
+        for (int i = 0; i < a.Length; i++)
+            if (a[i] != b[i]) return false;
+        return true;
+    }
+
+    /// <summary>D100..D105: Xc, Yc, Theta, reserved 0.</summary>
+    public static ushort[] BuildPoseWords(GantryPose pose)
     {
         if (pose is null) throw new ArgumentNullException(nameof(pose));
-        if (limits is null) throw new ArgumentNullException(nameof(limits));
-
         return new ushort[]
         {
             (ushort)(pose.Xc01Um & 0xFFFF),
@@ -169,6 +186,15 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
             (ushort)((uint)pose.Yc01Um >> 16),
             unchecked((ushort)pose.Theta001Deg),
             0, // D105 reserved
+        };
+    }
+
+    /// <summary>D106..D111: global Speed_Approach, Z_Down, Z_Safe.</summary>
+    public static ushort[] BuildGlobalWords(GantryProcessLimits limits)
+    {
+        if (limits is null) throw new ArgumentNullException(nameof(limits));
+        return new ushort[]
+        {
             (ushort)(limits.SpeedApproach01MmMin & 0xFFFF),
             (ushort)((uint)limits.SpeedApproach01MmMin >> 16),
             (ushort)(limits.ZDown01Um & 0xFFFF),

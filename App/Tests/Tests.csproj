@@ -18,6 +18,7 @@
     <Compile Include="..\Vision\Trigger\MidlineTracker.cs" Link="MidlineTracker.cs" />
     <Compile Include="..\Vision\Mc\Mc3eProtocol.cs" Link="Mc3eProtocol.cs" />
     <Compile Include="..\Vision\Mc\Mc3eClient.cs" Link="Mc3eClient.cs" />
+    <Compile Include="..\Vision\Vision\GantryContract.cs" Link="GantryContract.cs" />
     <Compile Include="..\Vision\Mc\IGantryPlcBus.cs" Link="IGantryPlcBus.cs" />
     <Compile Include="..\Vision\Vision\GantryPose.cs" Link="GantryPose.cs" />
     <Compile Include="..\Vision\Vision\GantryPoseSink.cs" Link="GantryPoseSink.cs" />

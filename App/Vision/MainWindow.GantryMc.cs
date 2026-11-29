@@ -346,11 +346,12 @@ public partial class MainWindow
 
         SetMcMessage(
             $"MC ONLINE — {endpoint} | M141 full={Bit(s.QueueFull)} M142 empty={Bit(s.QueueEmpty)} " +
-            $"slots={s.QueueSlots} mirror={s.QueueMirror} overflow={s.QueueOverflow} | " +
+            $"M146 rejected={Bit(s.EnqueueRejected)} slots D276={s.QueueSlots} mirror D202={s.QueueMirror} " +
+            $"overflow D277={s.QueueOverflow} | " +
             $"M102={Bit(s.Busy)} M103={Bit(s.AtPosition)} M104={Bit(s.Error)} " +
             $"M1001={Bit(s.Done)} M105={Bit(s.ResetPulse)} | Xtarget={s.XTarget01Um} (0.1 µm) | " +
             $"vertex={s.Vertex}/4 | D120={s.ErrorCode} | D200={s.FsmStep}",
-            error: s.Error || s.QueueOverflow != 0);
+            error: s.Error || s.EnqueueRejected || s.QueueOverflow != 0);
 
         DashGantryPlc.Text = $"Mitsubishi MC 3E: ONLINE ({endpoint})";
         DashGantryState.Text = "Gantry: " + state;

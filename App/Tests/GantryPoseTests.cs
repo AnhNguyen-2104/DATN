@@ -40,12 +40,13 @@ public static class GantryPoseTests
         Run("GantryPoseMapping rejects NaN", MappingRejectsNaN);
         Run("GantryPoseMapping rejects int32 overflow", MappingRejectsOverflow);
         Run("GantryPoseMapping rounds half away from zero", MappingRoundsAwayFromZero);
-        Run("Publish happy path writes D100..D111 and pulses M1000", PublishHappyPath);
+        Run("Publish happy path writes D100..D105 and pulses M1000", PublishHappyPath);
         Run("Publish refuses full queue M141 without writes", PublishQueueFullRefused);
         Run("Publish refuses stuck M1000 without writes", PublishStuckStartRefused);
         Run("Publish enqueues while M102 (robot) is busy", PublishWhileBusyAllowed);
         Run("Publish M104 + D120=501 returns error and releases M1000", PublishErrorCode);
-        Run("Publish without M1001 enqueues and releases M1000", PublishWithoutDone);
+        Run("Publish rejected at pulse (M141/M146/D277) reports rejection", PublishRejectedAtPulse);
+        Run("Publish without D276/D202 change is not confirmed", PublishUnconfirmedFails);
         Run("ResetError pulses M105 only when M104 is latched", ResetErrorPulses);
 
         return (passed, failed);
@@ -105,10 +106,10 @@ public static class GantryPoseTests
         var result = sink.Publish(pose, limits, TimeSpan.FromSeconds(2));
 
         Assert(result.Accepted, "publish was not accepted: " + result.Detail);
-        Assert(bus.WordWrites.Count == 1, $"expected one word write, got {bus.WordWrites.Count}");
+        Assert(bus.WordWrites.Count == 2, $"expected pose+globals writes, got {bus.WordWrites.Count}");
         var write = bus.WordWrites[0];
-        Assert(write.Head == 100, $"word write head was {write.Head}");
-        Assert(write.Words.Length == 12, $"expected 12 words, got {write.Words.Length}");
+        Assert(write.Head == 100, $"pose write head was {write.Head}");
+        Assert(write.Words.Length == 6, $"expected 6 pose words, got {write.Words.Length}");
 
         ushort[] expected =
         {
@@ -116,12 +117,17 @@ public static class GantryPoseTests
             unchecked((ushort)(-2000 & 0xFFFF)), unchecked((ushort)((uint)-2000 >> 16)),
             4500,
             0,
-            0xC6C0, 0x002D,
-            0x9C40, 0,
-            0, 0,
         };
         Assert(write.Words.SequenceEqual(expected),
-            "D words were " + string.Join(",", write.Words.Select(w => "0x" + w.ToString("X4"))));
+            "D100..D105 were " + string.Join(",", write.Words.Select(w => "0x" + w.ToString("X4"))));
+
+        var globals = bus.WordWrites[1];
+        Assert(globals.Head == 106, $"globals write head was {globals.Head}");
+        Assert(globals.Words.Length == 6, $"expected 6 global words, got {globals.Words.Length}");
+        Assert(globals.Words[0] == 0xC6C0 && globals.Words[1] == 0x002D, "Speed_Approach words were wrong");
+        Assert(globals.Words[2] == 0x9C40 && globals.Words[3] == 0, "Z_Down words were wrong");
+        Assert(globals.Words[4] == 0 && globals.Words[5] == 0, "Z_Safe words were wrong");
+        Assert(bus.QueueTail == 1 && bus.QueueMirror == 1, "D276/D202 were not incremented");
 
         var startWrites = bus.BitWrites.Where(b => b.Head == 1000).ToList();
         Assert(startWrites.Count == 2, $"expected M1000 true+false, got {startWrites.Count}");
@@ -163,7 +169,7 @@ public static class GantryPoseTests
         var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1), TimeSpan.FromSeconds(1));
 
         Assert(result.Accepted, "enqueue should be allowed while the robot is busy: " + result.Detail);
-        Assert(bus.WordWrites.Count == 1, "D block should be written once");
+        Assert(bus.WordWrites.Count == 2, "pose + globals blocks should be written once each");
         Assert(bus.BitWrites.Any(b => b.Head == 1000 && b.Bits[0]), "M1000 pulse was not raised");
     }
 
@@ -181,16 +187,32 @@ public static class GantryPoseTests
         Assert(!bus.BitWrites.Any(b => b.Head == 105), "M105 must never be pulsed automatically");
     }
 
-    static void PublishWithoutDone()
+    static void PublishRejectedAtPulse()
     {
-        var bus = new ScriptedBus();
+        var bus = new ScriptedBus { RejectAtPulse = true };
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1),
+            TimeSpan.FromMilliseconds(100));
+
+        Assert(!result.Accepted, "rejected enqueue must not be accepted");
+        Assert(result.Detail.Contains("Rejected by PLC"), "detail should report the rejection: " + result.Detail);
+        Assert(bus.QueueTail == 0 && bus.QueueMirror == 0, "D276/D202 must not change on rejection");
+        Assert(bus.Overflow == 1 && bus.Bit(146), "D277/M146 should show the rejection");
+        Assert(bus.BitWrites.Any(b => b.Head == 1000 && b.Bits[0]), "M1000 was never raised");
+        Assert(bus.BitWrites.Last(b => b.Head == 1000).Bits[0] == false, "M1000 was not released");
+    }
+
+    static void PublishUnconfirmedFails()
+    {
+        var bus = new ScriptedBus { SilentAtPulse = true };
         var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
 
         var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1),
             TimeSpan.FromMilliseconds(40));
 
-        Assert(result.Accepted, "enqueue is confirmed by the write ACK: " + result.Detail);
-        Assert(result.Detail.Contains("M1001 not observed"), "detail should say M1001 was not observed");
+        Assert(!result.Accepted, "enqueue without D276/D202 change must not be accepted");
+        Assert(result.Detail.Contains("NOT confirmed"), "detail should say the enqueue was not confirmed: " + result.Detail);
         Assert(bus.BitWrites.Any(b => b.Head == 1000 && b.Bits[0]), "M1000 was never raised");
         Assert(bus.BitWrites.Last(b => b.Head == 1000).Bits[0] == false, "M1000 was not released");
         Assert(!bus.BitWrites.Any(b => b.Head == 105), "M105 must not be pulsed automatically");
@@ -244,9 +266,16 @@ public static class GantryPoseTests
 
         public bool DoneAfterStart { get; init; }
         public bool ErrorAfterStart { get; init; }
+        public bool RejectAtPulse { get; init; }
+        public bool SilentAtPulse { get; init; }
         public ushort ErrorCode { get; init; }
 
+        public ushort QueueTail => ReadWords(276, 1)[0];
+        public ushort QueueMirror => ReadWords(202, 1)[0];
+        public ushort Overflow => ReadWords(277, 1)[0];
+
         public void SetBit(int address, bool value) => _m[address] = value;
+        public bool Bit(int address) => ReadBits((ushort)address, 1)[0];
 
         public ushort[] ReadWords(ushort headDevice, int count)
         {
@@ -283,7 +312,19 @@ public static class GantryPoseTests
             {
                 _m[104] = true;
                 _d[120] = ErrorCode;
+                return;
             }
+            if (RejectAtPulse)
+            {
+                _m[141] = true;
+                _m[146] = true;
+                _d[277] = (ushort)(_d.TryGetValue(277, out var o) ? o + 1 : 1);
+                return;
+            }
+            if (SilentAtPulse) return;
+            // PLC enqueues in one scan: slot, tail and count all advance.
+            _d[276] = (ushort)(_d.TryGetValue(276, out var tail) ? tail + 1 : 1);
+            _d[202] = (ushort)(_d.TryGetValue(202, out var mirror) ? mirror + 1 : 1);
         }
     }
 }
