@@ -1,4 +1,6 @@
 # ABS_Home — Lần chạy bench thật lần 2 (MR-J4 ABS read)
+> **2026-11-29 — path migration:** `Docs/GX_EVIDENCE_*` → `Docs/evidence/`. Đường dẫn bên dưới giữ nguyên bản gốc; xem `Docs/MIGRATION_20261129.md`.
+
 
 - Ngày: 2026-11-12
 - Môi trường: GX Works2 (GD2.EXE, PID 14472), project `E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_SCARA`

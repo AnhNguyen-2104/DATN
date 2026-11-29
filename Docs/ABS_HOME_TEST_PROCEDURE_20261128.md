@@ -131,3 +131,19 @@ Nếu không có cách an toàn, đã phê duyệt để làm `X0` hoặc `Y0` f
 | Fault fail-closed | Interlock false dẫn tới `M121=1`, `M120=0`, `M111..M114=0`; phục hồi + M131 trở lại ready | Start output còn ON, có chuyển động/alarm thật, hoặc không phục hồi được |
 
 **Kết luận bắt buộc:** nghiệm thu dựa trên `diQ`/`diAbsPulse` (hoặc `Position1/2` khi không monitor được mảng) và readback Md.20. Không dùng `D3018/19` hay `D3042/43` làm bằng chứng ABS: first scan đã xóa `D3000..D3095` và chỉ bốn offset cấu hình mỗi trục được ghi lại. Việc sửa nguồn/label nằm ngoài phạm vi quy trình này.
+
+## ĐÍNH CHÍNH 2026-11-29 (append-only)
+
+> Toàn bộ nội dung phía trên được giữ nguyên văn; mục này chỉ bổ sung đính chính, không sửa/xoá dòng gốc.
+
+Các số dòng trong quy trình này được viết theo bản as-built **476 dòng** (`PLC/Mitsubishi/Offline_SCARA_J1J2_review_20261128/ABS_Home.from_GX.st`, md5 `dce4e7805ddd34da21be212af5f62f52`), nên đã lệch so với repo hiện tại **486 dòng** (`PLC/Mitsubishi/ABS_Home.st`, md5 `e24cb3c87738ca8c5003c89796c20eaf`). Bảng đối chiếu đầy đủ: `Docs/ABS_HOME_SOURCE_VS_TEST_20261129.md` mục B.1.
+
+| # | Điểm trong bản gốc | Thực tế theo repo 486 dòng | Căn cứ |
+|---|---|---|---|
+| 1 | Dòng 9, 44, 59 nói `D3034..D3037` (ZeroPulse/HomeValue) đều 0 | Chỉ đúng với as-built 476 dòng. Repo ghi `awCfg[34]=-1`, `awCfg[35]=-1` (`ABS_Home.st:32`) → `D3034/D3035 = HFFFF` (DINT −1), **không phải 0**. Chỉ `D3036/D3037` (HomeValue) còn 0. | `ABS_Home.st:32`; `ABS_Home.from_GX.st:31` |
+| 2 | Dòng 73-74, 98-99, 111, 127-128, 133 dùng `diQ[2] = diAbsPulse[2] × 36` (kể cả `Position2×36`) | Sai với repo. Ngoài deadband (`\|diDelta\| > 10`), `diQ[2] = (raw + 1) × 36` vì `diZero = -1`; trong deadband (`\|diDelta\| ≤ 10`) mới về 0. As-built (zero = 0, không deadband) là `raw × 36`. Tại home `raw = -1`: repo → 0; as-built → −36, và −36 < Pr.13 = 0 nên chính as-built sẽ trip 904. | `ABS_Home.st:154-155,165-168,173,196`; `ABS_Home.from_GX.st:163-164` |
+| 3 | Dòng 22 yêu cầu `X8..XF=0` và ngụ ý "bỏ qua XA/XB" | Với repo `AxisMax=2`, XA/XB/XE/XF bị gate và bỏ qua (`ABS_Home.st:103-106,211-212,229-230,246,261`); as-built kiểm `X8..XF` vô điều kiện (`ABS_Home.from_GX.st:102-104,206,223,239,254`). Vậy "bỏ qua XA/XB" là đặc tính **repo-only**, còn "`X8..XF=0`" **không phải** yêu cầu của repo (repo chỉ bắt buộc X8/X9/XC/XD khi `AxisMax=2`). | như trên |
+| 4 | Dòng 34 gọi đích preset là `Da.6` | Code ghi `wBfm+6`; với start 9003, `wBfm = 1500 + 100*(n-1)` nên `wBfm+6` = G1506/1606 = **Cd.9**, không phải Da.6. Da.6 là G2006/G8006. | `ABS_Home.st:221-222`; `Docs/ABS_RS422_TEST_STATION1_20261121.md:592-593` |
+| 5 | Toàn bộ số dòng tham chiếu trong quy trình | Viết theo as-built 476 dòng, đã cũ cho repo 486 dòng; tra `Docs/ABS_HOME_SOURCE_VS_TEST_20261129.md` mục B.1 khi đối chiếu. | — |
+
+Bản build thực tế đang chạy trên CPU `Q06UDEH`: **CHƯA XÁC MINH**.

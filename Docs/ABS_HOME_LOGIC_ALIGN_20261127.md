@@ -1,4 +1,6 @@
 # ABS_Home — Đối chiếu logic & trạng thái drive (2026-11-27)
+> **2026-11-29 — path migration:** `Docs/_backup_*` → `Docs/backups/`. Đường dẫn bên dưới giữ nguyên bản gốc; xem `Docs/MIGRATION_20261129.md`.
+
 
 Phạm vi: tài liệu hoá, **không sửa code**, không thao tác GX Works2 / MR Configurator2 / PLC.
 Bản sao phục hồi: `PLC/Mitsubishi/_backup_20261127_pre_logic_align/ABS_Home.st`.

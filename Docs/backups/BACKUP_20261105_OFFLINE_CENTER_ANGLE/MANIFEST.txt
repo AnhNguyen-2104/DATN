@@ -1,0 +1,4 @@
+7562542011eb8c371d8d139ffbeb064a90473aa66710cebe4a50f36704cf3b62  MainWindow.xaml
+839a3a0d694f546c7bb518716d7df486e6bfc54890af4bf7561dde01e211077b  Program.cs
+96d5fdebe3a363fdec049c672c359310c72f38cf78fdf70077a9ae5d2e319810  Tests.csproj
+6b20faf065ada09abd2f928871fe908948ee01618a736ae448dd148d1ec48243  PlateVision50.csproj (pre-edit snapshot; not modified in source)

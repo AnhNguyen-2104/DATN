@@ -1,4 +1,6 @@
 # ABS_Home: AxisMax + wBfm refactor (2026-11-25)
+> **2026-11-29 — path migration:** `Docs/_backup_*` → `Docs/backups/`. Đường dẫn bên dưới giữ nguyên bản gốc; xem `Docs/MIGRATION_20261129.md`.
+
 
 File: `PLC/Mitsubishi/ABS_Home.st` (GX Works2, POU `ABS_Home`, project `DATN_LINE\Robot_SCARA`).
 

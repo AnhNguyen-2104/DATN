@@ -1,4 +1,6 @@
 # Đọc ABS liên tục trên GX Works2 — 2026-11-14/15
+> **2026-11-29 — path migration:** `Docs/BACKUP_*` → `Docs/backups/`, `Docs/*_EVIDENCE*`, `Docs/*_shots`, `Docs/GX_TRACKING_REWRITE_20261106` → `Docs/evidence/`, script `.ps1|.py|.cmd` → `Tools/scripts/`. Đường dẫn bên dưới giữ nguyên bản gốc; xem `Docs/MIGRATION_20261129.md`.
+
 
 Mục tiêu: thêm chế độ polling có giới hạn cho `ABS_Home` để quan sát vị trí encoder MR-J4-A **liên tục ngay trong GX Works2**, chỉ qua đường PLC:
 

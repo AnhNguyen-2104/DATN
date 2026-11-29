@@ -228,3 +228,11 @@ Nếu `Md.20` đứng yên, kết luận đúng là: `Md.20` chỉ được cậ
 - `Md.20` có bám theo quay tay khi servo OFF hay không: chưa đo.
 - `Md.31` bit9 (`0x0200`) không có tài liệu trong repo; bit3 = M-code ON theo `ABS_RS422_TEST_STATION1_20261121.md:647`.
 - Hành vi `FROM/TO` với tham số `n2` là biến word: GX Works2 chưa được kiểm (kế thừa từ refactor `AxisMax`).
+
+## ĐÍNH CHÍNH 2026-11-29 (append-only)
+
+> Toàn bộ nội dung phía trên được giữ nguyên văn; mục này chỉ bổ sung đính chính, không sửa/xoá dòng gốc, kể cả bảng gốc ở dòng 149 và 153.
+
+Dòng 149 và 153 định nghĩa `Da.6 = Cd.3 + 6 = 1506 + 100*(n-1)`. Địa chỉ đó thực tế là **Cd.9** (target current value) cho start `9003`; **Da.6 = G2006/G8006**. Bảng gốc được giữ nguyên, không sửa.
+
+Căn cứ: `ABS_Home.st:221-222` ghi `wBfm + 6` với `wBfm = 1500 + 100*(n-1)`; `Docs/ABS_RS422_TEST_STATION1_20261121.md:592-593` xác nhận `Da.6` là `U0\G2006-7`/`G8006-7` và `9003` dùng `Cd.9` (1506/1606/1706/1806).

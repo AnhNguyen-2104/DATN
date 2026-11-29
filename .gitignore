@@ -104,3 +104,9 @@ secrets.*
 /Docs/*_RELOCATION_*.json
 # Local scratch/quarantine (see _scratch/README.md); never tracked
 /_scratch/
+# Local archive of superseded docs/evidence (not published)
+/Docs/archive/
+# Large generated artifacts kept local only
+/Docs/evidence/GX_EVIDENCE_20261112/help/
+/Docs/evidence/GX_EVIDENCE_20261112/help_html/
+/Docs/evidence/ADS_ARRAY_READ_FIX_20261107/app_bin/

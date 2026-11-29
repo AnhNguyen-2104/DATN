@@ -128,3 +128,14 @@ Tất cả identifier local đều nằm trong `_scratch/20261125/work/labels_af
 - Bằng chứng ảnh: `_scratch/20261128_main1_deploy/01_preflight.png`, `_scratch/20261128_main1_deploy/02_stopped.png`, `_scratch/20261128_main1_deploy/03_write_complete.png`, `_scratch/20261128_main1_deploy/04_verify.png`, `_scratch/20261128_main1_deploy/05_running.png`.
 - Nguồn compact có `476` dòng, MD5 `aaf668d3998f495fa214f2e93af0756f`; kiểm tra embedded xác nhận normalized match và build hoàn tất với `Error: 0, Warning: 0`.
 - Kết quả runtime của chu kỳ đồng bộ ABS vẫn **chưa được kiểm thử/giám sát**. Chưa có bằng chứng runtime để kết luận trạng thái `M120`, `AbsError` hoặc các tín hiệu acceptance khác.
+
+## ĐÍNH CHÍNH 2026-11-29 (append-only)
+
+> Toàn bộ nội dung phía trên được giữ nguyên văn; mục này chỉ bổ sung đính chính, không sửa/xoá dòng gốc.
+
+| # | Điểm trong bản gốc | Thực tế | Căn cứ |
+|---|---|---|---|
+| a | Dòng 22 và 58 gọi `wBfm+6` (G1506/1606) là `Da.6` | Với start `9003`, `wBfm+6` = **Cd.9** (target current value), không phải Da.6. **Da.6 = G2006/G8006**. | `ABS_Home.st:221-222`; `Docs/ABS_RS422_TEST_STATION1_20261121.md:592-593` |
+| b | Dòng 32 (bảng) ghi J2 ZeroPulse = 0 | Repo: `awCfg[34]=-1`, `awCfg[35]=-1` (`ABS_Home.st:31-32`) → `HFFFF`/−1; as-built 476 dòng: 0 (`ABS_Home.from_GX.st:31`). | `ABS_Home.st:31-32`; `ABS_Home.from_GX.st:31` |
+| c | Dòng 129 ghi nguồn compact 476 dòng, md5 `aaf668d3998f495fa214f2e93af0756f` | Repo hiện tại **486 dòng**, md5 `e24cb3c87738ca8c5003c89796c20eaf`; các commit `d0c5616` + `00a980e` nằm sau lần deploy đã ghi nhận. | `wc -l`, `md5sum`; `git log` |
+| d | "PLC đang chạy bản nào" | **CHƯA XÁC MINH** — không có readback xác nhận build đang chạy trên CPU `Q06UDEH`. | — |

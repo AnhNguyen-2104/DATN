@@ -1,0 +1,16 @@
+# Pre-Edit Backup Checkpoint: REFINEMENT_GUARD_COVERAGE
+**Date:** 2026-11-06  
+**Scope:** Refinement guard regression coverage for elongated coarse candidates, body support, and min area contracts.
+
+## Backup File Manifest & SHA256 Hashes (Order of Capture)
+1. `App/Tests/Program.cs`  
+   SHA256: `69BBD0D1B42E77FF4037215603C324B47569ED888F14459BAFD75408B7920F52`  
+   Destination: `Docs/BACKUP_20261106_REFINEMENT_GUARD_COVERAGE/Program.cs`
+
+2. `App/Vision/Vision/PlateDetector.cs`  
+   SHA256: `771122FCC1C21D1B247A934BD1F46ADBE319440C34D5DD399EFE75E3F4EB8360`  
+   Destination: `Docs/BACKUP_20261106_REFINEMENT_GUARD_COVERAGE/PlateDetector.cs`
+
+3. `Docs/REFLECTION_SEGMENTATION_20261106/README.md`  
+   SHA256: `8B76BB93484340AA3AEDA7EA946418C4629BCFA0B80B58FF03FBC3F80F77B5C0`  
+   Destination: `Docs/BACKUP_20261106_REFINEMENT_GUARD_COVERAGE/README.md`

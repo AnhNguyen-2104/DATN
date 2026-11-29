@@ -1,0 +1,119 @@
+BACKUP ARCHIVE PROVENANCE & MANIFEST
+Archive Directory: Docs/BACKUP_20261105_CAM2_OFFLINE_PIPELINE/
+Creation Date: 2026-11-05
+Subsystem: Station 02 (CAM2 / SCARA) Offline Vision Processing & Tray Simulator
+Classification: Post-Edit Working Tree Snapshot (Pure Offline / Zero PLC Writes)
+
+1. TIMING & POLICY DISCLOSURE
+- The CAM2 offline feature was already implemented in the working tree prior to the creation of this backup directory.
+- Under AGENTS repository directives, a restorable backup is required before editing source code.
+- This post-edit snapshot and checkpoint CANNOT and DO NOT retroactively satisfy that pre-edit requirement.
+- They serve as an honest, restorable snapshot of the working tree state as of 2026-11-05.
+
+2. SUBDIRECTORY ORGANISATION (14 FILES TOTAL)
+- current/ (9 files):
+  Exact copies of all 9 files modified or created for the CAM2 offline pipeline in the working tree.
+  Newly created files (OfflineTrayAllocator.cs, Camera2Pipeline.cs, Docs/CAM2_OFFLINE_TRAY_PIPELINE_20261105.md,
+  and Docs/CAM2_OFFLINE_TRAY_PIPELINE_CHECKPOINT_20261105.md) are included ONLY in current/ because they
+  did not exist in git HEAD.
+
+- tracked-baseline/ (5 files):
+  Copies of tracked files extracted directly from git HEAD (commit 9db873b).
+  Diffs between tracked-baseline/ and current/ reflect both CAM2 offline pipeline changes and prior
+  working-tree changes (e.g. Conveyor Calibration Mode, Camera Vendor Station Remap).
+
+3. SCARA SAFETY BOUNDARY & PLC INTEGRITY
+- Station 02 SCARA robot hardware is software RESERVED/UNCOMMISSIONED.
+- No mapped telemetry or command writer exists, and zero writes have been observed.
+- Physical and electrical isolation of the SCARA robot is NOT VERIFIED.
+- Implementation and offline/synthetic verification complete; CAM2 production live-camera acceptance not verified.
+- Zero PLC/TwinCAT or Mitsubishi GX Works files were modified by the CAM2 offline task.
+- PLC/TwinCAT/DATN/DATN.tsproj contains a pre-existing working-tree adapter diff that was preserved untouched.
+
+4. BUILD AND TEST EVIDENCE OBSERVED
+- Tests Project (Debug): dotnet build App/Tests/Tests.csproj -c Debug (0 warnings, 0 errors).
+- Tests Execution (Debug no-build): dotnet run --project App/Tests/Tests.csproj -c Debug --no-build.
+  * TDD Red Round 1: TOTAL_TEST_FAILURES=10.
+  * TDD Red Round 2: TOTAL_TEST_FAILURES=2.
+  * Final Green Run: TOTAL_TEST_FAILURES=0.
+  * Red totals were NOT 0 (progressed from 10 to 2 to 0 across TDD rounds).
+  * Suite Scope: Custom regression suite in App/Tests/Program.cs covering midline tracking, coordinate mapping,
+    interlock rules, camera transport policies, MVS loader discovery, conveyor calibration reset logic,
+    Station 02 offline tray allocator edge cases, Station 02 fail-closed calibration validation, and zero PLC write boundary assertions.
+- PlateVision WPF Application (Release with PylonRoot):
+  dotnet build App/Vision/PlateVision50.csproj -c Release -p:PylonRoot="C:\Program Files\Basler\pylon" (0 warnings, 0 errors).
+- Solution Build (Debug with PylonRoot):
+  dotnet build App/DATN_WPF.sln -c Debug -p:PylonRoot="C:\Program Files\Basler\pylon" (0 warnings, 0 errors).
+- Zero build errors across Solution, App, and Tests.
+
+5. HASH & INTEGRITY MANIFEST (14 FILES)
+
+current/App/Vision/Vision/OfflineTrayAllocator.cs
+  Size: 10937 bytes
+  Git Blob: bbac9cd05674e76e5893bc36cde1610715642b34
+  SHA-256:  a211216b1764b1c95f34e7cb1aacd05d803a5e2176467f7a5fe16ca19f278898
+
+current/App/Vision/Vision/Camera2Pipeline.cs
+  Size: 10577 bytes
+  Git Blob: f2113abb649acbdb90aec73c5781e498bd1d602c
+  SHA-256:  c327551916d767d20cec83451aad4fa4a6e47b67f41e6ce92d8f38bb4fc89aca
+
+current/App/Vision/MainWindow.xaml
+  Size: 187832 bytes
+  Git Blob: fb760f82c8dcf98e620ef064bb858df9f76b624c
+  SHA-256:  7562542011eb8c371d8d139ffbeb064a90473aa66710cebe4a50f36704cf3b62
+
+current/App/Vision/MainWindow.xaml.cs
+  Size: 83842 bytes
+  Git Blob: 93e6aa98f6075d64f970c3ead21c02baf1b5d415
+  SHA-256:  aba8aaad02fbdd13a217916cf2dcf83906acc5d64cd96f5e37338f37e0871bbc
+
+current/App/Vision/StationDashboards.cs
+  Size: 25904 bytes
+  Git Blob: a672eb37fddc40aca7a43d60555ce1ad3f6c952e
+  SHA-256:  448050994b8968960fdcd2504567989fada33c7d859d6a648dad9ece061f6396
+
+current/App/Tests/Tests.csproj
+  Size: 1960 bytes
+  Git Blob: e02bd34e88920675b93c2edd0e465c127766699c
+  SHA-256:  96d5fdebe3a363fdec049c672c359310c72f38cf78fdf70077a9ae5d2e319810
+
+current/App/Tests/Program.cs
+  Size: 221215 bytes
+  Git Blob: a7edbc04ac875a146e97c4f052d8374ea40b297e
+  SHA-256:  839a3a0d694f546c7bb518716d7df486e6bfc54890af4bf7561dde01e211077b
+
+current/Docs/CAM2_OFFLINE_TRAY_PIPELINE_20261105.md
+  Size: 8446 bytes
+  Git Blob: 426661f404b91ff938dd44062170207770de70fb
+  SHA-256:  26ff7ca0db2f3a3502b884867868fcf9c9345f0d81039ea471f5e837f5b2bfe7
+
+current/Docs/CAM2_OFFLINE_TRAY_PIPELINE_CHECKPOINT_20261105.md
+  Size: 17343 bytes
+  Git Blob: e2038884f7b97c57e939626f7f5d317539a5d28f
+  SHA-256:  96bfd97bc836dd9c552fed75e6611e09f256c7151acd0e5d68639398d965b4ff
+
+tracked-baseline/App/Vision/MainWindow.xaml
+  Size: 170755 bytes
+  Git Blob: 548d10ec4bf22a451907aa1d8c7d327948ac8208
+  SHA-256:  81ef2c5e36285ee83f233f59c6f8c1a1ee3af21a4df2fb0e68f18f5bb751d2b5
+
+tracked-baseline/App/Vision/MainWindow.xaml.cs
+  Size: 69245 bytes
+  Git Blob: 11660264ad5e07e7702cb0cbf045a94bf74cced8
+  SHA-256:  696183bd3e1c7ebae490af8dcacd990e2df47bb008ae869a4699e2d6e592f920
+
+tracked-baseline/App/Vision/StationDashboards.cs
+  Size: 24443 bytes
+  Git Blob: f6cd3cd1c6b21718d8720eaae30948a5c8a39471
+  SHA-256:  42decffa130570b2308b8fb91ca9157d280b3fb71f3e2dc900574020bb76e416
+
+tracked-baseline/App/Tests/Tests.csproj
+  Size: 1682 bytes
+  Git Blob: 9f785c1a9d08f883eba1b70fc39e94837fc6ac30
+  SHA-256:  f016ae15dd1ff3886e28ad7b7332d7d7490980a095cd934c06fa000d5d58667b
+
+tracked-baseline/App/Tests/Program.cs
+  Size: 166152 bytes
+  Git Blob: ae097cfcebb05e70385d4306ba56caf2b600beb8
+  SHA-256:  6c1e7a5a77965d3585fadd29904986fc41f4bfea296a77443009814bf55aa422

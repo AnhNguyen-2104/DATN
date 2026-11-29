@@ -90,11 +90,18 @@ GitHub: https://github.com/AnhNguyen-2104/DATN
 - PLC/TwinCAT_Original_20261015 and PLC/Backups were archived to D; do not blindly activate or deploy the Git version.
 
 ## ACTIVE SOURCE LOCATION / 2026-10-20
-Use C:\Users\aml\orca\DATN for current source editing and Orca session. This Git checkout is source-only; build the camera/I-O English preview locally with installed .NET SDK, do not assume historical Desktop runtime paths exist here. Previous source location Desktop\DATN is archived context, not the active working tree.
+Canonical checkout is `E:\Orca\DATN` (Git `main`, updated 2026-11-29). This Git checkout is source-only; build the camera/I-O English preview locally with the installed .NET SDK, do not assume historical Desktop runtime paths exist here. `C:\Users\aml\orca\DATN` and `Desktop\DATN` are historical copies, not the active working tree.
 
 ## CAMERA-FIRST ENGLISH OVERVIEW / AML 2026-10-20
-- Current source and Orca workspace: `C:\Users\aml\orca\DATN`.
+- Current source and Orca workspace: `E:\Orca\DATN`.
 - Run newest validated camera-first English preview with `START_DATN_OVERVIEW_EN.cmd`; this builds/runs separately from the older Release/START_DATN.cmd.
 - Dual camera panels and I/O are read-only by default. SCARA/Cam2 remains NOT COMMISSIONED.
 - Global START/STOP buttons are NOT connected to PLC; the E-STOP / Safety Info button is NOT a hardware emergency-stop control.
 - See `Docs\CAMERA_IO_ENGLISH_OVERVIEW_CHECKPOINT_20261020.md` for safety limits, build and Orca audit state.
+
+## REPOSITORY LAYOUT / 2026-11-29
+- Canonical checkout: `E:\Orca\DATN` (Git `main`). `C:\Users\aml\orca\DATN` is a historical copy; do not edit it.
+- Active docs stay in `Docs/`; start at `Docs/README.md` (index) and `Docs/MIGRATION_20261129.md` (old → new paths).
+- `Docs/backups/` recovery copies, `Docs/evidence/` screenshots/logs/hashes, `Docs/archive/` superseded files.
+- One-off scripts live in `Tools/scripts/`; keep scripts and binaries out of `Docs/`.
+- `_scratch/` is local-only (gitignored).

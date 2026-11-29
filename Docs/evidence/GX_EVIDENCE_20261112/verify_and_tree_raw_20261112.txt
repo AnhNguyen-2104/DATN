@@ -1,0 +1,75 @@
+GX Works2 (GD2.EXE pid 14472) - raw UI Automation excerpts, 2026-11-12
+Captured with computer.window(...).ax() on window 985126; no values edited.
+
+=== A. Status bar of main frame ===
+statictext "English"
+statictext "Structured"
+statictext "Q06UDEH"
+statictext "Host-192.168.3.40"
+statictext "Line: 1"
+statictext "Insert"
+statictext "NUM"
+
+=== B. Online > Verify with PLC... -> dialog "Online Data Operation" ===
+textfield "Connection Channel List": "Ethernet Board Communication PLC Module Connection"
+radiobutton "Read" / "Write" / "Verify" (AutomationId 208) / "Delete"
+
+Table "Module Name/Data Name | Title | CPU | Valid | Target | Detail | Last Change | Target Memory Setting | Size"
+
+Row 1  : Q06UDEHCPU
+Row 2  : PLC Data                       Target Memory Setting: "Program Memory/Device Memory"
+Row 3  : Program(Program File)
+Row 4  : MAIN1        Last Change: 2026/11/12 15:38:54   Size: 6380 Bytes
+Row 5  : MAIN         Last Change: 2026/11/12 17:13:12   Size: 2152 Bytes
+Row 6  : TRACKING     Last Change: 2026/10/09 14:33:12   Size: 8580 Bytes
+Row 7  : ABS_HOME     Last Change: 2026/11/12 17:13:12   Size: 6380 Bytes
+Row 8  : CONVEYOR     Last Change: 2026/11/12 17:13:12   Size: 4132 Bytes
+Row 9  : Parameter
+Row 10 : PLC/Network/Remote Password/Switch Setting   Last Change: 2026/11/12 17:13:12  Size: 1656 Bytes
+Row 11 : Device Memory   Detail: "Detail"
+Row 12 : Device Data
+
+Selection counters stayed: "Execution Target Data(" + "No" + "/" + "Yes" + ")" and Writing Size "0Bytes"
+=> Execute never could run ("No target data has been selected."), so NO Verify comparison rows
+   (Match / Dest. Only / Source only) exist. Dialog closed with Close; nothing was read or written.
+
+=== C. Navigation tree -> Program Setting (after clicking node + Right arrow) ===
+treeitem "Program Setting"
+  treeitem "Initial Program"          (no children)
+  treeitem "Scan Program"
+    treeitem "MAIN1"
+    treeitem "MAIN"
+  treeitem "Standby Program"          (no children; Right arrow did not expand)
+  treeitem "Fixed Scan Program"       (no children)
+  treeitem "No Execution Type"        (no children)
+
+=== D. Navigation tree -> POU ===
+treeitem "POU"
+  treeitem "Program"
+    treeitem "ABS_Home"   -> Program, Local Label
+    treeitem "Conveyor"   -> Program, Local Label
+    treeitem "POU_01"     -> Program, Local Label
+  treeitem "FB/FUN"
+  treeitem "Structured Data Types"
+  treeitem "Local Device Comment"
+
+=== E. Mechanism notes ===
+- Menu "Online" was opened by left-clicking the menuitem bounds (AX bounds 284,51,51,21);
+  menu items became visible as window "Online" (menu class); "Verify with PLC..." invoked by
+  clicking its menuitem element. A UIA Invoke press on that item raised
+  "SetWindowsHookEx() succeeded but hooked target is not responding" but the dialog still opened.
+- Child HWNDs of dialog enumerated with PowerShell user32 EnumChildWindows:
+  VSFlexGrid8N (COM grid) at 535,424,361,212 (target tree) and 897,424,415,212 (detail);
+  Button "&Parameter+Program" (715,396), "Select &All" (844,396), "Ca&ncel All Selections" (922,396),
+  "&Execute" (1166,734), "Close" (1257,734). Checkboxes live inside VSFlexGrid8N and are not
+  exposed to UIA; BM_CLICK on Select All / Parameter+Program did not change the 0 selection.
+- Tree nodes were expanded/collapsed only by click + Right arrow. No keyboard text entry to the
+  controller was ever sent.
+
+=== F. End of session state ===
+No Write to PLC, no Read from PLC, no Download, no Delete/Format, no Force, no RUN/STOP,
+no servo/motion, no safety change, no Modify Value, no value written anywhere.
+GX window 985126 stopped being reachable by the automation desktop after the last tree read
+(computer.windows() then showed only Explorer/Orca/e-Manual); GD2.exe pid 14472 still existed
+and Responding=True with a GXW2FrameWnd, so the GUI moved to a desktop this session can no
+longer address (RDP session changed from #56 to #58 during the run).

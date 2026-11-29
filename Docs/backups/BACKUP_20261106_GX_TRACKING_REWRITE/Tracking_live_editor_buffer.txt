@@ -1,0 +1,149 @@
+(***************************************************************************************************)
+(* PROGRAM: Tracking (ST) - BẢN FIX 0 CẢNH BÁO, 0 DOUBLE-COIL                                      *)
+(***************************************************************************************************)
+
+(* 1. KHỞI TẠO NỘI BỘ *)
+IF SM402 OR NOT bInit THEN
+    iState := 0;
+    dErrCode := 0;
+    dTarget_X_Sync := 0;
+    bReq_Start_Y10 := FALSE;
+    bMCode_Handled := FALSE;
+    bInit := TRUE;
+END_IF;
+
+bQd75Ready := X0;
+
+(* 2. DỪNG KHẨN CẤP / RESET *)
+IF Cmd_Cycle_Reset THEN
+    iState := 0;
+    bReq_Start_Y10 := FALSE;
+    bMCode_Handled := FALSE;
+END_IF;
+
+(* 3. ĐỌC MÃ LỖI MODULE QD75 *)
+FROM(TRUE, H0, 806, 1, wAxis1_Err);
+FROM(TRUE, H0, 906, 1, wAxis2_Err);
+FROM(TRUE, H0, 1006, 1, wAxis3_Err);
+
+IF Cmd_Cycle_Reset AND (X8 OR X9 OR XA) THEN
+    TO(TRUE, 1, H0, 1502, 1);
+    TO(TRUE, 1, H0, 1602, 1);
+    TO(TRUE, 1, H0, 1702, 1);
+    dErrCode := 0;
+END_IF;
+
+(* 4. MÁY TRẠNG THÁI FSM *)
+CASE iState OF
+
+    0: (* IDLE *)
+        bReq_Start_Y10 := FALSE;
+        IF Cmd_Start_Vertex AND NOT bM100_Old THEN
+            IF X0 AND NOT XC AND NOT XD AND NOT XE AND NOT X8 AND NOT X9 AND NOT XA AND NOT Cmd_Cycle_Reset THEN
+                iState := 10;
+                dErrCode := 0;
+            ELSE
+                dErrCode := 901;
+            END_IF;
+        END_IF;
+
+    10: (* PRE-CHECK & NẠP BUFFER *)
+        dTarget_X_Sync := Target_X + DeltaX_Sync;
+        
+        IF (Target_X < 0) OR (Target_X > 1800000) OR (dTarget_X_Sync < 0) OR (dTarget_X_Sync > 1800000) THEN
+            dErrCode := 501;
+            iState := 0;
+        ELSIF (Target_Y < 0) OR (Target_Y > 1700000) THEN
+            dErrCode := 502;
+            iState := 0;
+        ELSIF (Target_Z_Down < 0) OR (Target_Z_Down > 520000) OR (Target_Z_Safe < 0) OR (Target_Z_Safe > 520000) OR (Target_Z_Down < Target_Z_Safe) THEN
+            dErrCode := 503;
+            iState := 0;
+        ELSE
+            (* POINT 1 *)
+            TO(TRUE, 16#1503, H0, 2000, 1);
+            TO(TRUE, 0, H0, 2001, 1);
+            DTO(TRUE, 0, H0, 2002, 1);
+            DTO(TRUE, Speed_Approach, H0, 2004, 1);
+            DTO(TRUE, Target_X, H0, 2006, 1);
+            DTO(TRUE, Target_Y, H0, 8006, 1);
+            DTO(TRUE, Target_Z_Down, H0, 14006, 1);
+
+            (* POINT 2 *)
+            TO(TRUE, 16#1503, H0, 2010, 1);
+            TO(TRUE, 1, H0, 2011, 1);
+            DTO(TRUE, 0, H0, 2012, 1);
+            DTO(TRUE, Speed_Sync, H0, 2014, 1);
+            DTO(TRUE, dTarget_X_Sync, H0, 2016, 1);
+            DTO(TRUE, Target_Y, H0, 8016, 1);
+            DTO(TRUE, Target_Z_Down, H0, 14016, 1);
+
+            (* POINT 3 *)
+            TO(TRUE, 16#1500, H0, 2020, 1);
+            TO(TRUE, 0, H0, 2021, 1);
+            DTO(TRUE, 0, H0, 2022, 1);
+            DTO(TRUE, Speed_Approach, H0, 2024, 1);
+            DTO(TRUE, dTarget_X_Sync, H0, 2026, 1);
+            DTO(TRUE, Target_Y, H0, 8026, 1);
+            DTO(TRUE, Target_Z_Safe, H0, 14026, 1);
+
+            TO(TRUE, 1, H0, 1500, 1); (* Cd.3 = 1 *)
+            iState := 20;
+        END_IF;
+
+    20: (* YÊU CẦU START *)
+        bReq_Start_Y10 := TRUE;
+        IF X10 THEN
+            bReq_Start_Y10 := FALSE;
+            iState := 30;
+        END_IF;
+
+    30: (* CHẠY & BƠM KEO *)
+        IF X4 AND NOT bMCode_Handled THEN
+            bMCode_Handled := TRUE;
+            TO(TRUE, 1, H0, 1504, 1); (* Cd.7 = 1 xóa cờ X4 *)
+        END_IF;
+        
+        IF NOT X4 THEN
+            TO(TRUE, 0, H0, 1504, 1);
+        END_IF;
+        
+        IF X14 AND NOT XC AND NOT XD AND NOT XE THEN
+            bMCode_Handled := FALSE;
+            iState := 40;
+        END_IF;
+
+    40: (* HOÀN THÀNH ĐỈNH *)
+        iState := 50;
+
+    50: (* CHỜ MASTER HẠ M100 *)
+        IF NOT Cmd_Start_Vertex THEN
+            iState := 0;
+        END_IF;
+
+END_CASE;
+
+(* 5. ĐỊNH THÌ VAN KEO 30MS TỐC ĐỘ CAO *)
+bValve_Timer_Run := (iState = 30) AND bMCode_Handled AND NOT TS0;
+TIMER_H_M(bValve_Timer_Run, TC0, 3);
+
+(***************************************************************************************************)
+(* 6. TẦNG XUẤT COIL DUY NHẤT (MỖI COIL CHỈ XUẤT ĐÚNG 1 LẦN -> TRIỆT TIÊU 100% CẢNH BÁO)            *)
+(***************************************************************************************************)
+Robot_Busy := (iState >= 10) AND (iState <= 30) AND NOT Cmd_Cycle_Reset;
+Robot_In_Position := (iState = 40) OR (iState = 50);
+Ack_Vertex_Done := (iState = 40) OR (iState = 50);
+Robot_Alarm := X8 OR X9 OR XA OR (dErrCode <> 0);
+
+(* Lệnh dừng trục hãm khẩn: gán duy nhất 1 lần *)
+Y4 := Cmd_Cycle_Reset;
+Y5 := Cmd_Cycle_Reset;
+Y6 := Cmd_Cycle_Reset;
+
+(* Lệnh Start Trục 1: Xuất ra bit trung gian M110 để không đè cuộn Y10 của MAIN *)
+M110 := bReq_Start_Y10 AND NOT Cmd_Cycle_Reset;
+
+(* Van keo vật lý Y20: gán duy nhất 1 lần *)
+Valve_Output := bValve_Timer_Run AND NOT Cmd_Cycle_Reset;
+
+bM100_Old := Cmd_Start_Vertex;

@@ -1,4 +1,6 @@
 # Trạng thái triển khai ABS_Home — 2026-11-25
+> **2026-11-29 — path migration:** `Docs/_backup_*` → `Docs/backups/`, `Docs/*_EVIDENCE*` → `Docs/evidence/`. Đường dẫn bên dưới giữ nguyên bản gốc; xem `Docs/MIGRATION_20261129.md`.
+
 
 Phạm vi: refactor `ABS_Home` (AxisMax/wBfm) cho project `DATN_LINE\Robot_SCARA`, PLC `Q06UDEH @ 192.168.3.40`.
 Tài liệu này chỉ tổng hợp dữ kiện đã đọc; không có thao tác GUI/PLC nào được thực hiện khi viết.

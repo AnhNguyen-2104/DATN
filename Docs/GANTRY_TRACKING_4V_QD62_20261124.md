@@ -1,4 +1,6 @@
 # GANTRY TRACKING 4 ĐỈNH + QD62D — Nhật ký sao lưu và bằng chứng
+> **2026-11-29 — path migration:** `Docs/BACKUP_*` → `Docs/backups/`, `Docs/*_EVIDENCE*`, `Docs/*_shots`, `Docs/GX_TRACKING_REWRITE_20261106` → `Docs/evidence/`. Đường dẫn bên dưới giữ nguyên bản gốc; xem `Docs/MIGRATION_20261129.md`.
+
 
 - Ngày: 2026-11-24 (giờ máy ghi nhận: 2026-11-25 01:58 +07:00)
 - Repo root: `E:\Orca\DATN`

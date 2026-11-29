@@ -1,0 +1,169 @@
+================================================================================
+GANTRY SERVO MASTER ENABLE: READ-ONLY INVESTIGATION & SOURCE GUARD TRACE
+Date: 2026-11-07
+Scope: Read-only diagnostic investigation explaining why ON/OFF buttons are disabled
+       under [ADS CONNECTED (RUN) | CONTRACT UNAVAILABLE | CLIENT GATE LOCKED].
+================================================================================
+
+1. EXACT BUTTON DISPATCH & ENABLED EXPRESSIONS
+--------------------------------------------------------------------------------
+File: App/Vision/MainWindow.OfflineEval.cs
+Lines 436-447:
+  bool canDispatch = clientApproved
+      && status.Diagnostics.AdsTransport == GantryAdsTransportObservedState.ConnectedRun
+      && !cacheStale
+      && status.RequiredSymbolsAvailable
+      && status.SnapshotValid
+      && status.Permit
+      && status.IdleVerified
+      && !status.Busy
+      && !_isGantryMasterBusy;
+
+  GantryMasterOnBtn.IsEnabled = canDispatch;
+  GantryMasterOffBtn.IsEnabled = canDispatch;
+
+Lines 538-543 & 597-602 (Click handlers):
+  if (!ClientGantryMasterCommissioningApproved || !AppHardwareCapabilities.AllowAdsWrites)
+  {
+      _lastGantryMasterError = "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified.";
+      RenderGantryMasterUi();
+      return;
+  }
+
+2. THE 13 REQUIRED MAILBOX SYMBOLS (EXACT TYPED LIST)
+--------------------------------------------------------------------------------
+Source declarations in App/Vision/Vision/GantryMasterEnableController.cs:196-213:
+Read pass in App/Vision/Vision/GantryMasterEnableController.cs:613-625:
+
+  1.  MAIN.bServoSnapshotValid     | BOOL (TwinCAT)              | bool (C#)
+  2.  MAIN.udiServoSnapshotSeq     | UDINT (TwinCAT)             | uint (C#)
+  3.  MAIN.udiServoLastAckSeq      | UDINT (TwinCAT)             | uint (C#)
+  4.  MAIN.nServoCommandResult     | UINT (TwinCAT)              | ushort (C#)
+  5.  MAIN.nServoState             | UINT (TwinCAT)              | ushort (C#)
+  6.  MAIN.bServoBusy              | BOOL (TwinCAT)              | bool (C#)
+  7.  MAIN.bServoCmdM10Echo        | BOOL (TwinCAT)              | bool (C#)
+  8.  MAIN.bServoMasterOnEcho      | BOOL (TwinCAT)              | bool (C#)
+  9.  MAIN.bServoAxisOverrideEcho  | ARRAY[1..3] OF BOOL         | bool[] len 3 (C#)
+  10. MAIN.bServoOutputEcho        | ARRAY[1..3] OF BOOL         | bool[] len 3 (C#)
+  11. MAIN.bServoPermit            | BOOL (TwinCAT)              | bool (C#)
+  12. MAIN.bServoIdleVerified      | BOOL (TwinCAT)              | bool (C#)
+  13. MAIN.nServoCommErrorID       | UDINT (TwinCAT)             | uint (C#)
+
+Command write symbols (asserted during command dispatch, not polled):
+  - MAIN.bHmiServoMasterReq        | BOOL (TwinCAT)              | bool (C#)
+  - MAIN.bHmiServoMasterOn         | BOOL (TwinCAT)              | bool (C#)
+  - MAIN.udiHmiServoCmdSeq         | UDINT (TwinCAT)             | uint (C#)
+  - MAIN.bHmiServoRefreshReq       | BOOL (TwinCAT)              | bool (C#)
+
+3. BEHAVIOR ON MISSING / FAILED SYMBOL READS (PER-SYMBOL DIAGNOSTICS & FAIL-CLOSED)
+--------------------------------------------------------------------------------
+File: App/Vision/Vision/GantryMasterEnableController.cs:612-669
+  - Single pass checks return boolean of each individual TryRead<T>().
+  - Diagnostics fields are nullable PER SYMBOL (not all null if one fails):
+      PermitObserved: rPermit ? permit : null
+      IdleVerifiedObserved: rIdle ? idle : null
+      BusyObserved: rBusy ? busy : null
+      SnapshotValidObserved: rSnapValid ? snapValid : null
+      SnapshotSeqObserved: rSnapSeq ? sSeq : null
+    Partially successful observations are retained in status.Diagnostics.
+  - However, for UI display, App/Vision/Vision/GantryMasterEnableController.cs:161-177
+    requires status.RequiredSymbolsAvailable == true to display live remote values;
+    if any symbol read fails, the UI diagnostic lines report:
+      "REMOTE PERMIT: UNKNOWN (NO REMOTE VALUE)"
+      "REMOTE MOTION: UNKNOWN (NO REMOTE VALUE)"
+      "REMOTE MAILBOX: UNKNOWN (NO REMOTE VALUE)"
+  - Unreadable symbols NEVER default to false or infer remote permit is closed.
+  - Fail-closed: RequiredSymbolsAvailable == false forces canDispatch == false.
+4. CLIENT & PLC COMPILE-TIME CONSTANTS (HARD SAFETY GATES)
+--------------------------------------------------------------------------------
+Client gate (WPF):
+  App/Vision/MainWindow.OfflineEval.cs:381
+  public const bool ClientGantryMasterCommissioningApproved = false;
+
+Remote PLC gates (TwinCAT):
+  PLC/TwinCAT/DATN/PLC1/POUs/MAIN.TcPOU:386-387
+  cServoMasterCommissioned : BOOL := FALSE;
+  cServoIdleMotionVerified : BOOL := FALSE;
+
+  Wiring in MAIN.TcPOU:964, 968:
+  bServoPermit := cServoMasterCommissioned;
+  bServoIdleVerified := (...) AND cServoIdleMotionVerified;
+
+5. CAN PLC SOURCE PERMIT BE READ IF SYMBOL METADATA IS UNAVAILABLE?
+--------------------------------------------------------------------------------
+Answer: NO.
+In TwinCatAdsMailboxTransport (LineMailboxProtocol.cs:290-312), reading requires
+allocating an ADS variable handle:
+  uint handle = _client.CreateVariableHandle("MAIN.bServoPermit");
+If the running PLC runtime has not been loaded with the candidate project containing
+bServoPermit, the TwinCAT ADS symbol server returns ADSERROR_DEVICE_SYMBOLNOTFOUND.
+TryRead catches the exception and returns false.
+No value can be read or inferred without symbol metadata in the running PLC runtime.
+
+6. ACTUAL APP ADS TARGET CONFIGURATION (FROM SOURCE)
+--------------------------------------------------------------------------------
+Source references:
+  - App/Vision/Dashboard.cs:86: ads.Connect(851);
+  - App/Vision/Vision/LineMailboxProtocol.cs:258, 267: _client.Connect(port = 851);
+  - App/Vision/TwinCAT/AdsFifoBenchBridge.cs:71, 97, 136: ads.Connect(851);
+Target: Local TwinCAT router Port 851 (AmsNetId.Local, port 851; loopback).
+
+7. CANDIDATE COMPILATION vs DEPLOYMENT BOUNDARY & RUNTIME PROBE FINDINGS
+--------------------------------------------------------------------------------
+- Established repository fact: Candidate TwinCAT project (with FB_ServoMasterEnable
+  and 13 mailbox symbols in MAIN.TcPOU) was compiled offline only in this codebase
+  (Docs/GANTRY_MASTER_ENABLE_EVIDENCE/candidate_PLC1.tmc).
+- Live runtime probe executed by runtime worker (Docs/GANTRY_SERVO_READONLY_DIAG_20261107/runtime.log)
+  revealed the following physical runtime facts on Port 851:
+  1. TwinCAT port 851 is CONNECTED (RUN).
+  2. All 13 symbols DO exist in the live PLC runtime (all CreateVariableHandle calls
+     succeeded, e.g. MAIN.bHmiServoMasterReq handle 0x600000FD). It is NOT SYMBOLNOTFOUND.
+  3. The technical root cause of "RUNTIME CONTRACT UNAVAILABLE / SYMBOLS UNREADABLE":
+     In LineMailboxProtocol.cs:300, TryRead<bool[]> calls _client.ReadAny(handle, typeof(bool[])).
+     TwinCAT.Ads throws:
+       MarshalException: Cannot marshal dotnet type 'Boolean[]' because its marshal size is unknown!
+     TryRead catches the MarshalException and returns false for MAIN.bServoAxisOverrideEcho
+     and MAIN.bServoOutputEcho.
+  4. When called as _client.ReadAny(handle, typeof(bool[]), new int[] { 3 }), reading
+     SUCCEEDS and returns bool[3]: [False, False, False].
+  5. The live PLC runtime values are currently observed as:
+       MAIN.bServoPermit = False
+       MAIN.bServoIdleVerified = False
+       MAIN.bServoSnapshotValid = False (observed false, seq=0; MC poll state unobserved)
+       MAIN.udiServoSnapshotSeq = 0
+       MAIN.bSystemEStopOK = False (auxiliary ST-1228 DI0 feedback; not certified physical E-stop certainty)
+8. TWO INDEPENDENT BLOCKERS PREVENTING ON/OFF BUTTON OPERATION
+--------------------------------------------------------------------------------
+Blocker 1: RUNTIME CONTRACT UNAVAILABLE (Array Marshaling Failure in Live Runtime)
+  Because TryRead<bool[]> without array dimension parameter throws MarshalException
+  in TwinCAT.Ads, RequiredSymbolsAvailable evaluates to false on the live runtime,
+  which forces canDispatch == false.
+
+Blocker 2: CLIENT SAFETY GATE LOCKED
+  ClientGantryMasterCommissioningApproved is hardcoded const false
+  (MainWindow.OfflineEval.cs:381). canDispatch requires clientApproved == true.
+  Click handlers explicitly return with "COMMISSIONING PENDING: Client safety gate locked."
+
+Remote PLC Safety Gates in Source (Also Hardcoded Fail-Closed):
+  Even if Blocker 1 and Blocker 2 were bypassed, the PLC source logic contains
+  two independent compile-time constants that reject commands:
+    cServoMasterCommissioned : BOOL := FALSE;  (MAIN.TcPOU:386 -> bServoPermit = FALSE)
+    cServoIdleMotionVerified : BOOL := FALSE;  (MAIN.TcPOU:387 -> bServoIdleVerified = FALSE)
+
+Comprehensive Engineering Prerequisites (Never "Just Flip Gates"):
+  Enabling physical actuation requires full multidisciplinary commissioning:
+  1. Physical E-Stop circuit verification (certified hardware loop, ST-1228 auxiliary).
+  2. Physical Z-axis vertical mechanical holding brake verification (verifying whether
+     vertical stage drops on amplifier de-energization or holds via brake sequencing).
+  3. Physical machine standstill / motion idle verification across all axes.
+  4. Verify running PLC project/version against approved commissioning build;
+     deploy only if approved changes require it (redeployment is not required for the client array fix).
+  5. Physical commissioning validation before any safety constants (cServoMasterCommissioned,
+     cServoIdleMotionVerified, ClientGantryMasterCommissioningApproved) are evaluated.
+
+Caveat Regarding OFF:
+  Commanding Master Enable OFF (M10=1, RST M0) drops the master enable coil, but if any
+  axis manual override (M1, M2, or M3) is active in PLC ladder, individual amplifier
+  outputs Y20..Y22 will remain energized (State 21: MasterOffOverrideActive). Master OFF
+  does NOT force all physical amplifiers low if manual axis overrides are set on field.
+================================================================================

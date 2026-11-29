@@ -1,6 +1,6 @@
 # DATN — THƯ MỤC DỰ ÁN TẬP TRUNG
 
-**Active project:** C:\Users\aml\orca\DATN (user update 2026-10-20)
+**Active project:** `E:\Orca\DATN` (Git `main`, cập nhật 2026-11-29). Bản `C:\Users\aml\orca\DATN` là bản lịch sử, không sửa.
 
 Đây là khu vực TẬP HỢP MÃ NGUỒN / BACKUP trên AML-IPC. Không xóa, không di chuyển bản gốc đang chạy trong Documents. Việc sao chép không nạp chương trình vào PLC.
 
@@ -55,3 +55,12 @@
 - Có thêm App/Tests/Tests.csproj, build pass.
 - Thư mục Visual Studio cũ Desktop/PlateVision50_V2 đã chuyển vào D sau khi xác minh VS Insiders mở chính DATN/App/PlateVision50.sln.
 - Các thư mục TwinCAT_AI_OFFLINE và TwinCAT_Original rỗng sau lưu trữ đã được dọn khi Windows giải phóng handle; tất cả dữ liệu đều trên ổ D.
+
+## 7. CẤU TRÚC `Docs/` (2026-11-29)
+
+- Repo chuẩn: `E:\Orca\DATN`, nhánh Git `main`.
+- Tài liệu đang hiệu lực ở `Docs/`; chỉ mục tại `Docs/README.md`.
+- `Docs/backups/` bản sao phục hồi, `Docs/evidence/` ảnh/log/hash/dump, `Docs/archive/` bản cũ đã thay thế.
+- Script một lần ở `Tools/scripts/`; không đặt script/binary trong `Docs/`.
+- Bảng đường dẫn cũ → mới: `Docs/MIGRATION_20261129.md`.
+- `_scratch/` ở root là nháp cục bộ, không commit.

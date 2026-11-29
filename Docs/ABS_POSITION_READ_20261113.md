@@ -1,4 +1,6 @@
 # Đọc vị trí ABS servo MR-J4-A — Biên bản 2026-11-13
+> **2026-11-29 — path migration:** `Docs/GX_EVIDENCE_*` → `Docs/evidence/`. Đường dẫn bên dưới giữ nguyên bản gốc; xem `Docs/MIGRATION_20261129.md`.
+
 
 Mục tiêu: đọc vị trí tuyệt đối hiện tại (xung encoder / xung lệnh) và các tham số ABS của servo MR-J4-A (trục SCARA, trạm 0) bằng đường ít xâm nhập nhất. **Chỉ đọc** — không ghi tham số, không test operation, không servo ON, không homing, không reset alarm.
 
