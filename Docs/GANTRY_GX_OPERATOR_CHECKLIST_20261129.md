@@ -6,6 +6,14 @@
 - Nguyên tắc: mỗi bước có **thao tác**, **ảnh cần chụp**, **readback/hash cần lấy**, **điều kiện dừng**. Không chụp được ảnh hoặc không đọc lại được = bước đó **CHƯA XÁC MINH** (không được coi là xong).
 
 > **Trạng thái đóng băng:** Gantry_Robot **đã đóng băng mọi thao tác ghi vào project GX** — không mở hộp thoại, không sửa `_hdb`/`.gxw`, không Save, không Rebuild. Checklist này chỉ để người trực thực hiện sau khi chủ duyệt.
+---
+
+## 0.0. Sự thật đo được khi thao tác GX từ xa (2026-11-29 16:0x–22:0x, master)
+
+1. **Tên chương trình tối đa 8 ký tự.** Gõ `Track_Queue` vào ô Data Name chỉ nhận `Track_Qu`. Vì vậy đặt tên POU: `QUEUE`, `ENCODER`, `GEOMETRY` (≤8), không dùng `Track_Queue`/`Track_Encoder`/`Track_Geometry` làm tên POU. Tên file `.st` giữ nguyên; chỉ ánh xạ khi import.
+2. **`Read from CSV File` không nhận đường dẫn tuyệt đối** — GX ghép đường dẫn với thư mục project (`Robot_GANTRY\E:\...`). Phải copy CSV vào chính thư mục project rồi chỉ nhập tên file, sau đó xoá bản copy.
+3. **Không gõ phím để nhập text trên desktop này** (IME tiếng Việt làm `ue` thành `û`). Dùng clipboard dán hoặc SetWindowText, rồi readback so byte.
+4. **Tạo POU + dán body đã chứng minh được**: POU `QUEUE` 206 dòng, readback trùng byte với `Track_Queue.st`, nhưng import nhãn thất bại → đã xoá POU và đóng project **không Save**; `_hdb` vẫn `eb3d4389…`.
 
 ---
 
@@ -68,14 +76,14 @@ Mở `00A0:QD62D > Switch Setting`, nhập đúng 5 giá trị, `OK`.
 
 > ĐÍNH CHÍNH 2026-11-29 16:0x: bản checklist cũ ghi 2 POU, số dòng 49/46, nhãn 9/8 — nay đã lệch so với nguồn đã merge vào `main`. Số dòng/nhãn dưới đây đọc lại từ file thật (`wc -l`, `grep -c .`).
 
-Với từng tên trong `Track_Queue`, `Track_Encoder`, `Track_Geometry`:
+Với từng cặp (tên POU ≤8 ký tự ← file nguồn): `QUEUE` ← `Track_Queue.st`, `ENCODER` ← `Track_Encoder.st`, `GEOMETRY` ← `Track_Geometry.st`.
 
 1. Right-click `POU > Program` → `Add New Data...`; Data Type `Program`, Name đúng tên, Language `ST`; `OK`.
 2. Mở POU mới, click vùng soạn ST, `Ctrl+A`, `Ctrl+V` nội dung:
-   - `Track_Queue` ← `PLC/Mitsubishi/Track_Queue.st` (**206 dòng**)
-   - `Track_Encoder` ← `PLC/Mitsubishi/Track_Encoder.st` (**81 dòng**)
-   - `Track_Geometry` ← `PLC/Mitsubishi/Track_Geometry.st` (**59 dòng**)
-3. Double-click `Local Label` dưới POU → `Read from CSV File` → chọn `PLC/Mitsubishi/<name>_labels.csv` → xác nhận thay thế.
+   - `QUEUE` ← `PLC/Mitsubishi/Track_Queue.st` (**206 dòng**)
+   - `ENCODER` ← `PLC/Mitsubishi/Track_Encoder.st` (**81 dòng**)
+   - `GEOMETRY` ← `PLC/Mitsubishi/Track_Geometry.st` (**59 dòng**)
+3. Copy CSV vào **thư mục project** (`PLC/Mitsubishi/DATN_LINE/Robot_GANTRY/`), rồi `Local Label` → `Read from CSV File` → chỉ nhập **tên file trần** (`Track_Queue_labels.csv`) → xác nhận thay thế; xoá bản copy sau khi xong.
    - `Track_Queue_labels.csv`: **5 nhãn** (7 dòng − 2 header)
    - `Track_Encoder_labels.csv`: **11 nhãn** (13 dòng − 2 header)
    - `Track_Geometry_labels.csv`: **11 nhãn** (13 dòng − 2 header)
@@ -128,8 +136,8 @@ Giữ nguyên `Y11` / `Y12` (`M100` → `ANI XD/XE` → `OUT Y11/Y12`); **không
 `Parameter > PLC Parameter > Program` tab (không double-click node `Program Setting` trên cây — bản GX này chỉ expand):
 
 - Chuyển `Tracking` khỏi `No Execution Type` vào `Scan Program`.
-- Thêm `Track_Queue`, `Track_Encoder`, `Track_Geometry`.
-- Thứ tự cuối: `MAIN` → `Track_Queue` → `Track_Encoder` → `Track_Geometry` → `Tracking`, tất cả execution = `Scan`.
+- Thêm `QUEUE`, `ENCODER`, `GEOMETRY`.
+- Thứ tự cuối: `MAIN` → `QUEUE` → `ENCODER` → `GEOMETRY` → `Tracking`, tất cả execution = `Scan`.
 - `Track_Queue` phải chạy trước `Track_Geometry`/`Tracking` vì nó ghi job `D280..D287` mà hai POU kia đọc; `Track_Encoder` ghi `D140/D142` mà `Tracking` đọc.
 - `No Execution Type` phải **rỗng**. `OK`.
 
