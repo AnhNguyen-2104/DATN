@@ -22,3 +22,11 @@ Copy 11 file từ `Docs/backups/_backup_20261129_pre_gx_apply/Robot_SCARA/` tr�
 
 ## Trạng thái
 Dừng toàn bộ thao tác GX/PLC. Không áp lại bất cứ gì cho tới khi chủ yêu cầu trực tiếp.
+
+## Đóng project không lưu (2026-11-29 13:3x)
+
+- Project > Close, chọn **No** khi hỏi lưu; sau đó Project > Exit.
+- PID 32488 đã thoát hẳn; chỉ còn GD2 51756 (GANTRY) và 54736 (không cửa sổ).
+- `_hdb` bị GX ghi lại lúc **13:34:50**, size 2.458.624 B, SHA-256 `5d9ea9c2613c71a9cc1a0722b98d39934353a00bb6eb84f9d437926e847014be`.
+- `_dup` đã biến mất; không còn lock.
+- Không mở lại project, không dán gì thêm.
