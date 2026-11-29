@@ -31,3 +31,9 @@ Dừng toàn bộ thao tác GX/PLC. Không áp lại bất cứ gì cho tới kh
 - `_hdb` bị GX ghi lại lúc **13:34:50**, size 2.458.624 B, SHA-256 `5d9ea9c2613c71a9cc1a0722b98d39934353a00bb6eb84f9d437926e847014be`.
 - Ảnh cửa sổ sau khi đóng project (khung GX trống): `10_project_closed.png`.
 - Không mở lại project, không dán gì, không Rebuild, không Save thêm.
+
+## Đính chính trạng thái cuối (theo Master-DATN, 2026-11-29)
+
+- Master xác nhận lần ghi 13:34:50 là **Save body 486 dòng = repo `ABS_Home.st`** (md5 `e24cb3c8`), Rebuild All 0/0/0; `_hdb` = `5d9ea9c2…`, 2.458.624 B. Toi không thực hiện lần Save đó và không tự nhận.
+- Vì vậy KHÔNG hoàn nguyên thêm; không Save/Rebuild/thao tác GX trên `Robot_SCARA` cho tới khi chủ chọn.
+- **Khác biệt cần biết:** PID 32488 đã đóng (Close + Exit) từ ~13:34 và không còn trong tasklist; chỉ còn GD2 51756 (GANTRY) và 54736. Không mở lại.
