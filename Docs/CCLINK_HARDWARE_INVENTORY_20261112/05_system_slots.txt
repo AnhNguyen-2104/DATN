@@ -1,0 +1,70 @@
+﻿
+
+SlotDesignation : J6B2
+SlotType        : 
+CurrentUsage    : 4
+Status          : OK
+Shared          : True
+MaxDataWidth    : 10
+Segment         : 
+SlotNumber      : 
+BusNumber       : 2048
+DeviceNumber    : 72
+FunctionNumber  : 2
+PCISlot         : 
+
+SlotDesignation : J6B1
+SlotType        : 
+CurrentUsage    : 4
+Status          : OK
+Shared          : True
+MaxDataWidth    : 5
+Segment         : 
+SlotNumber      : 
+BusNumber       : 58112
+DeviceNumber    : 72
+FunctionNumber  : 2
+PCISlot         : 
+
+SlotDesignation : J6D1
+SlotType        : 
+CurrentUsage    : 4
+Status          : OK
+Shared          : True
+MaxDataWidth    : 5
+Segment         : 
+SlotNumber      : 
+BusNumber       : 58368
+DeviceNumber    : 72
+FunctionNumber  : 2
+PCISlot         : 
+
+SlotDesignation : J7B1
+SlotType        : 
+CurrentUsage    : 4
+Status          : OK
+Shared          : True
+MaxDataWidth    : 5
+Segment         : 
+SlotNumber      : 
+BusNumber       : 58624
+DeviceNumber    : 72
+FunctionNumber  : 2
+PCISlot         : 
+
+SlotDesignation : J8B4
+SlotType        : 
+CurrentUsage    : 4
+Status          : OK
+Shared          : True
+MaxDataWidth    : 5
+Segment         : 
+SlotNumber      : 
+BusNumber       : 58880
+DeviceNumber    : 72
+FunctionNumber  : 2
+PCISlot         : 
+
+
+
+

@@ -1,0 +1,18 @@
+Source: stream 36 (DeviceAssignment.dat), embedded in _hdb
+Container: Microsoft Jet 4 database, engine byte 0x01
+Password recovered from Jet header: ESCompiler
+Table: T_DeviceAssignment
+Row count: 0
+Columns:
+  F_KeyNo (int)
+  F_FullName (text)
+  F_Name (text)
+  F_MELSECAddress (text)
+  F_LibraryName (text)
+  F_SourceName (text)
+  F_InstancePath (text)
+  F_Type (text)
+  F_Count (int)
+  F_SymbolCode (int)
+  F_AddressNo (int)
+Conclusion: the device-assignment table is empty in this extracted artifact; no label-to-device rows are present.

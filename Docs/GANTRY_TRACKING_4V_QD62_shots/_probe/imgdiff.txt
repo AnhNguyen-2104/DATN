@@ -1,0 +1,21 @@
+### lbl_page series (ps_pages.ps1; WM_VSCROLL SB_TOP + SB_PAGEDOWN; 02:02)
+lbl_page0.png vs lbl_page1.png : 1936x1096 diff=0/2121856 (0%) NO-DIFF (pixel-identical)
+lbl_page0.png vs lbl_page2.png : 1936x1096 diff=0/2121856 (0%) NO-DIFF (pixel-identical)
+lbl_page0.png vs lbl_page3.png : 1936x1096 diff=0/2121856 (0%) NO-DIFF (pixel-identical)
+lbl_page0.png vs lbl_page4.png : 1936x1096 diff=0/2121856 (0%) NO-DIFF (pixel-identical)
+lbl_page0.png vs lbl_page5.png : 1936x1096 diff=0/2121856 (0%) NO-DIFF (pixel-identical)
+
+### lbl_p series (ps_pages2.ps1; 300x SB_PAGEUP + SB_PAGEDOWN; 02:03)
+lbl_p0.png vs lbl_p1.png : 1936x1096 diff=92847/2121856 (4.376%) diffBox=244,153..1662,1046
+lbl_p0.png vs lbl_p2.png : 1936x1096 diff=105898/2121856 (4.991%) diffBox=227,153..1662,1046
+lbl_p0.png vs lbl_p3.png : 1936x1096 diff=92464/2121856 (4.358%) diffBox=244,153..1662,1045
+
+### kbd_test vs lbl_p3 (VK_LEFT WM_KEYDOWN at 02:06)
+lbl_p3.png vs kbd_test.png : 1936x1096 diff=1120451/2121856 (52.805%) diffBox=225,137..1662,1046
+
+### gx_03 vs gx_04 vs gx_05 (edit-menu / ctrl+A probes)
+gx_03_after_ctrla.png vs gx_04_after_editmenu.png : 1197x643 diff=636590/769671 (82.709%) diffBox=0,0..1196,642
+gx_04_after_editmenu.png vs gx_05_now.png : 1839x1072 diff=0/1971408 (0%) NO-DIFF (pixel-identical)
+
+### gx_02 vs gx_06 (baseline app-change over 10 min)
+gx_02_local_label.png vs gx_06_editmenu.png : 1839x1072 diff=1088573/1971408 (55.218%) diffBox=62,50..1432,1024

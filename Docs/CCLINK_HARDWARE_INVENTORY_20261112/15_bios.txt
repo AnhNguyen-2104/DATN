@@ -1,0 +1,12 @@
+﻿
+
+Manufacturer      : American Megatrends Inc.
+Name              : BIOS Date: 12/10/13 17:32:07 Ver: 04.06.05
+Version           : ALASKA - 1072009
+SMBIOSBIOSVersion : 4.6.5
+ReleaseDate       : 12/10/2013 7:00:00 AM
+SerialNumber      : AKAL767071
+
+
+
+

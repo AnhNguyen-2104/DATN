@@ -1,0 +1,17 @@
+flowchart TD
+    START["App.OnStartup: single-instance Mutex"] --> M{"An instance already runs?"}
+    M -- Yes --> EXIT["Shutdown"]
+    M -- No --> UI["MainWindow: init dashboard, stations, cameras, ADS"]
+    UI --> T75["DispatcherTimer every 75 ms: OnTick"]
+    UI --> T600["DispatcherTimer every 600 ms: OnAdsTick"]
+    T75 --> SOURCE{"New CAM1 or VIDEO frame?"}
+    SOURCE -- No --> T75
+    SOURCE -- Yes --> TRACK{"Tracking enabled?"}
+    TRACK -- No --> PREVIEW["PreviewOnly: show frame"] --> T75
+    TRACK -- Yes --> FRAME["ProcessFrame: AnalyzeAll, tracker, RecordTrigger"] --> T75
+    T600 --> ADS["ReadStatus: TwinCAT 851 telemetry"]
+    ADS --> A{"Read succeeds?"}
+    A -- Yes --> MON["Refresh FIFO / encoder / indicators"]
+    A -- No --> OFF["Offline or virtual FIFO view"]
+    MON --> T600
+    OFF --> T600

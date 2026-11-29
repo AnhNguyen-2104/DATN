@@ -1,0 +1,646 @@
+# DIFF ARTIFACT: review_fix baseline vs final approved source
+# Generated: 2026-11-06T16:11:11Z
+
+--- Docs/BACKUP_20261106_GANTRY_MASTER_ENABLE/review_fix/GantryMasterEnableController.cs	2026-11-06 22:44:27.426729100 +0700
++++ App/Vision/Vision/GantryMasterEnableController.cs	2026-11-06 22:52:36.892747400 +0700
+@@ -296,23 +296,54 @@
+                 }
+             }
+ 
++            if (_pulseReleaseFailed)
++            {
++                return new CommandDispatchResult(false, (ushort)ServoCommandResult.ErrorCommTimeout,
++                    $"MASTER ENABLE INDETERMINATE: Command dispatch attempted (seq={seq}), but request pulse release could not be confirmed low (MAIN.bHmiServoMasterReq). New commands blocked.");
++            }
++
+             if (ackSeq == seq && result == (ushort)ServoCommandResult.AcceptedAck)
+             {
+-                // W-02: Verify new valid snapshot and target state consistency
++                // W-02 & R-2: Verify new valid snapshot and coherent target state consistency
+                 bool snapshotUpdated = false;
+                 bool targetConsistent = false;
+ 
+                 var settleSw = Stopwatch.StartNew();
+                 while (settleSw.ElapsedMilliseconds < 1500 && !ct.IsCancellationRequested)
+                 {
+-                    _transport.TryRead<uint>(SymSnapshotSeq, out uint curSnapSeq);
+-                    _transport.TryRead<bool>(SymSnapshotValid, out bool curValid);
+-                    _transport.TryRead<bool>(SymMasterOnEcho, out bool m0Echo);
+-
+-                    if (curSnapSeq != baselineSnapSeq && curValid)
++                    var status = ReadCurrentStatus();
++                    if (status.SnapshotValid && status.SnapshotSeq != baselineSnapSeq && status.SnapshotSeq != 0)
+                     {
+                         snapshotUpdated = true;
+-                        targetConsistent = (enableOn && m0Echo) || (!enableOn && !m0Echo);
++                        if (enableOn)
++                        {
++                            targetConsistent = status.MasterOnEcho
++                                && !status.M10Echo
++                                && status.EvaluatedState == ServoEvaluatedState.AllOutputsOn
++                                && status.OutputEcho != null && status.OutputEcho.Length >= 3
++                                && status.OutputEcho[0] && status.OutputEcho[1] && status.OutputEcho[2];
++                        }
++                        else
++                        {
++                            bool hasOverride = status.AxisOverrideEcho != null && status.AxisOverrideEcho.Length >= 3
++                                && (status.AxisOverrideEcho[0] || status.AxisOverrideEcho[1] || status.AxisOverrideEcho[2]);
++
++                            bool outputsConsistent = status.OutputEcho != null && status.OutputEcho.Length >= 3
++                                && (!hasOverride ? (!status.OutputEcho[0] && !status.OutputEcho[1] && !status.OutputEcho[2])
++                                                 : (status.OutputEcho[0] == status.AxisOverrideEcho![0]
++                                                    && status.OutputEcho[1] == status.AxisOverrideEcho![1]
++                                                    && status.OutputEcho[2] == status.AxisOverrideEcho![2]));
++
++                            bool stateConsistent = hasOverride
++                                ? status.EvaluatedState == ServoEvaluatedState.MasterOffOverrideActive
++                                : status.EvaluatedState == ServoEvaluatedState.AllOutputsOff;
++
++                            targetConsistent = !status.MasterOnEcho
++                                && status.M10Echo
++                                && stateConsistent
++                                && outputsConsistent;
++                        }
++
+                         if (targetConsistent) break;
+                     }
+ 
+@@ -389,6 +420,7 @@
+             }
+ 
+             bool refreshAssertAttempted = false;
++            bool refreshSucceeded = false;
+             try
+             {
+                 refreshAssertAttempted = true;
+@@ -408,7 +440,8 @@
+                     {
+                         if (_transport.TryRead<bool>(SymSnapshotValid, out bool valid) && valid)
+                         {
+-                            return true;
++                            refreshSucceeded = true;
++                            break;
+                         }
+                     }
+                     if (PollIntervalMs > 0)
+@@ -428,7 +461,11 @@
+                 }
+             }
+ 
+-            return false;
++            if (_refreshReleaseFailed)
++            {
++                return false;
++            }
++            return refreshSucceeded;
+         }
+         finally
+         {
+
+--- Docs/BACKUP_20261106_GANTRY_MASTER_ENABLE/review_fix/MainWindow.OfflineEval.cs	2026-11-06 22:44:27.428720600 +0700
++++ App/Vision/MainWindow.OfflineEval.cs	2026-11-06 22:58:00.183246500 +0700
+@@ -358,7 +358,17 @@
+     private GantryMasterEnableController? _gantryMasterController;
+     private CancellationTokenSource? _gantryMasterCts;
+     private bool _isGantryMasterBusy;
++    private int _gantryStatusPollInFlight;
++    private volatile GantryMasterUiCache _gantryMasterUiCache =
++        new(GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
++    private DateTime _lastGantryPollAttemptUtc = DateTime.MinValue;
++    private string? _lastGantryMasterError;
+ 
++    private sealed record GantryMasterUiCache(
++        GantryMasterEnableStatus Status,
++        bool TransportConnected,
++        DateTime CapturedUtc);
++
+     // Hard client-side safety gate: uncommissioned by default (const false)
+     public const bool ClientGantryMasterCommissioningApproved = false;
+ 
+@@ -367,6 +377,8 @@
+         _gantryMasterCts?.Cancel();
+         _gantryMasterCts?.Dispose();
+         _gantryMasterCts = null;
++        _lastGantryMasterError = null;
++        _gantryMasterUiCache = new(GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
+     }
+ 
+     private GantryMasterEnableController GetGantryMasterController() =>
+@@ -375,13 +387,12 @@
+     private void SetGantryMasterButtonsBusy(bool busy)
+     {
+         _isGantryMasterBusy = busy;
+-        if (GantryMasterOnBtn != null) GantryMasterOnBtn.IsEnabled = !busy && ClientGantryMasterCommissioningApproved;
+-        if (GantryMasterOffBtn != null) GantryMasterOffBtn.IsEnabled = !busy && ClientGantryMasterCommissioningApproved;
+-        if (GantryMasterRefreshBtn != null) GantryMasterRefreshBtn.IsEnabled = !busy && !AppHardwareCapabilities.IsOfflineCalibration;
++        RenderGantryMasterUi();
+     }
+ 
+-    internal void UpdateGantryMasterUiState(LineStatus? lineStatus = null)
++    private void RenderGantryMasterUi()
+     {
++        if (_closing || _isWindowClosed) return;
+         if (GantryMasterOnBtn == null || GantryMasterOffBtn == null || GantryMasterRefreshBtn == null)
+             return;
+ 
+@@ -399,35 +410,118 @@
+             return;
+         }
+ 
+-        bool connected = LineMailboxGateway.Instance.Transport.IsConnected && LineMailboxGateway.Instance.Transport.IsInRunState;
+-        GantryMasterRefreshBtn.IsEnabled = connected && !_isGantryMasterBusy;
++        // Local freshness: if older than 2.5s or transport disconnected, invalidate to InitialOffline
++        var cache = _gantryMasterUiCache;
++        bool isStale = (DateTime.UtcNow - cache.CapturedUtc) > TimeSpan.FromMilliseconds(2500);
++        var status = (!cache.TransportConnected || isStale)
++            ? GantryMasterEnableStatus.InitialOffline
++            : cache.Status;
++
++        bool canDispatch = ClientGantryMasterCommissioningApproved
++            && cache.TransportConnected
++            && !isStale
++            && status.SnapshotValid
++            && status.Permit
++            && status.IdleVerified
++            && !status.Busy
++            && !_isGantryMasterBusy;
+ 
+-        var ctrl = GetGantryMasterController();
+-        var status = ctrl.ReadCurrentStatus();
++        GantryMasterOnBtn.IsEnabled = canDispatch;
++        GantryMasterOffBtn.IsEnabled = canDispatch;
++        GantryMasterRefreshBtn.IsEnabled = cache.TransportConnected && !_isGantryMasterBusy;
+ 
+         if (GantryMasterStatusText != null)
+-            GantryMasterStatusText.Text = status.StateDescription;
++        {
++            if (!string.IsNullOrEmpty(_lastGantryMasterError) && !status.SnapshotValid)
++                GantryMasterStatusText.Text = "COMMAND ECHO: UNKNOWN / ERROR";
++            else
++                GantryMasterStatusText.Text = status.StateDescription;
++        }
++
+         if (GantryMasterOverrideText != null)
+             GantryMasterOverrideText.Text = status.OverrideDescription;
+ 
+-        if (!ClientGantryMasterCommissioningApproved)
++        if (GantryMasterGateText != null)
+         {
+-            GantryMasterOnBtn.IsEnabled = false;
+-            GantryMasterOffBtn.IsEnabled = false;
+-            if (GantryMasterGateText != null)
+-                GantryMasterGateText.Text = "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified.";
+-            return;
++            if (!string.IsNullOrEmpty(_lastGantryMasterError))
++            {
++                // Preserve distinct error message; periodic UI updater must NOT overwrite
++                GantryMasterGateText.Text = _lastGantryMasterError;
++            }
++            else
++            {
++                GantryMasterGateText.Text = canDispatch
++                    ? "COMMISSIONED: Ready for Master Enable commands."
++                    : !ClientGantryMasterCommissioningApproved
++                        ? "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified."
++                        : ("REMOTE GATE LOCKED: " +
++                            (!cache.TransportConnected ? "Transport offline" :
++                             isStale ? "Telemetry stale (>2.5s)" :
++                             !status.SnapshotValid ? "Snapshot invalid" :
++                             status.Busy ? "Busy" :
++                             !status.Permit ? "Permit closed" :
++                             !status.IdleVerified ? "Not idle" : "Pending"));
++            }
+         }
++    }
+ 
+-        bool canDispatch = connected && status.Permit && status.IdleVerified && status.SnapshotValid && !status.Busy && !_isGantryMasterBusy;
+-        GantryMasterOnBtn.IsEnabled = canDispatch;
+-        GantryMasterOffBtn.IsEnabled = canDispatch;
++    internal void UpdateGantryMasterUiState(LineStatus? lineStatus = null)
++    {
++        if (_closing || _isWindowClosed) return;
++        if (GantryMasterOnBtn == null || GantryMasterOffBtn == null || GantryMasterRefreshBtn == null)
++            return;
++
++        // Pure UI update on dispatcher thread: zero ADS reads, zero network calls
++        RenderGantryMasterUi();
++
++        if (AppHardwareCapabilities.IsOfflineCalibration || !AppHardwareCapabilities.AllowAdsPolling)
++            return;
++
++        if ((DateTime.UtcNow - _lastGantryPollAttemptUtc) < TimeSpan.FromMilliseconds(300))
++            return;
++        _lastGantryPollAttemptUtc = DateTime.UtcNow;
+ 
+-        if (GantryMasterGateText != null)
++        // Bounded async background poll with inflight guard
++        if (Interlocked.CompareExchange(ref _gantryStatusPollInFlight, 1, 0) == 0)
+         {
+-            GantryMasterGateText.Text = canDispatch
+-                ? "COMMISSIONED: Ready for Master Enable commands."
+-                : ("REMOTE GATE LOCKED: " + (status.Busy ? "Busy" : !status.Permit ? "Permit closed" : !status.IdleVerified ? "Not idle" : "Snapshot stale"));
++            _ = Task.Run(() =>
++            {
++                try
++                {
++                    if (_closing || _isWindowClosed) return;
++                    var transport = LineMailboxGateway.Instance.Transport;
++                    bool connected = transport.IsConnected && transport.IsInRunState;
++                    GantryMasterEnableStatus st;
++                    if (!connected)
++                    {
++                        st = GantryMasterEnableStatus.InitialOffline;
++                    }
++                    else
++                    {
++                        var ctrl = GetGantryMasterController();
++                        st = ctrl.ReadCurrentStatus();
++                    }
++
++                    _gantryMasterUiCache = new GantryMasterUiCache(
++                        (connected && st.SnapshotValid) ? st : GantryMasterEnableStatus.InitialOffline,
++                        connected,
++                        DateTime.UtcNow);
++
++                    if (!_closing && !_isWindowClosed)
++                    {
++                        Dispatcher.BeginInvoke(new Action(RenderGantryMasterUi));
++                    }
++                }
++                catch
++                {
++                    _gantryMasterUiCache = new GantryMasterUiCache(
++                        GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
++                }
++                finally
++                {
++                    Interlocked.Exchange(ref _gantryStatusPollInFlight, 0);
++                }
++            });
+         }
+     }
+ 
+@@ -436,8 +530,8 @@
+         EnsureWindowHooked();
+         if (!ClientGantryMasterCommissioningApproved || !AppHardwareCapabilities.AllowAdsWrites)
+         {
+-            if (GantryMasterGateText != null)
+-                GantryMasterGateText.Text = "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified.";
++            _lastGantryMasterError = "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified.";
++            RenderGantryMasterUi();
+             return;
+         }
+ 
+@@ -450,30 +544,43 @@
+             var ctrl = GetGantryMasterController();
+             SetGantryMasterButtonsBusy(true);
+ 
+-            var res = await Task.Run(() => ctrl.RequestMasterEnableAsync(true, token), token);
+-            var status = ctrl.ReadCurrentStatus();
++            // Execute BOTH dispatch and status read on background worker thread (zero ADS on dispatcher)
++            var (res, status, isConn) = await Task.Run(async () =>
++            {
++                var r = await ctrl.RequestMasterEnableAsync(true, token);
++                var s = ctrl.ReadCurrentStatus();
++                bool c = LineMailboxGateway.Instance.Transport.IsConnected;
++                return (r, s, c);
++            }, token);
++
++            _gantryMasterUiCache = new GantryMasterUiCache(
++                status.SnapshotValid ? status : GantryMasterEnableStatus.InitialOffline,
++                isConn,
++                DateTime.UtcNow);
+ 
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = status.StateDescription;
+-            if (GantryMasterOverrideText != null)
+-                GantryMasterOverrideText.Text = status.OverrideDescription;
+-            if (GantryMasterGateText != null && !res.Success)
+-                GantryMasterGateText.Text = res.Message;
++            if (res.Success)
++            {
++                _lastGantryMasterError = null;
++                if (GantryMasterGateText != null)
++                    GantryMasterGateText.Text = res.Message;
++            }
++            else
++            {
++                _lastGantryMasterError = res.Message;
++            }
+         }
+         catch (OperationCanceledException)
+         {
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = "COMMAND CANCELED";
++            _lastGantryMasterError = "COMMAND CANCELED";
+         }
+         catch (Exception ex)
+         {
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = "MASTER ENABLE ERROR: " + ex.Message;
++            _lastGantryMasterError = "MASTER ENABLE ERROR: " + ex.Message;
+         }
+         finally
+         {
+             SetGantryMasterButtonsBusy(false);
+-            UpdateGantryMasterUiState();
++            RenderGantryMasterUi();
+         }
+     }
+ 
+@@ -482,8 +589,8 @@
+         EnsureWindowHooked();
+         if (!ClientGantryMasterCommissioningApproved || !AppHardwareCapabilities.AllowAdsWrites)
+         {
+-            if (GantryMasterGateText != null)
+-                GantryMasterGateText.Text = "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified.";
++            _lastGantryMasterError = "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified.";
++            RenderGantryMasterUi();
+             return;
+         }
+ 
+@@ -496,30 +603,43 @@
+             var ctrl = GetGantryMasterController();
+             SetGantryMasterButtonsBusy(true);
+ 
+-            var res = await Task.Run(() => ctrl.RequestMasterEnableAsync(false, token), token);
+-            var status = ctrl.ReadCurrentStatus();
++            // Execute BOTH dispatch and status read on background worker thread (zero ADS on dispatcher)
++            var (res, status, isConn) = await Task.Run(async () =>
++            {
++                var r = await ctrl.RequestMasterEnableAsync(false, token);
++                var s = ctrl.ReadCurrentStatus();
++                bool c = LineMailboxGateway.Instance.Transport.IsConnected;
++                return (r, s, c);
++            }, token);
++
++            _gantryMasterUiCache = new GantryMasterUiCache(
++                status.SnapshotValid ? status : GantryMasterEnableStatus.InitialOffline,
++                isConn,
++                DateTime.UtcNow);
+ 
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = status.StateDescription;
+-            if (GantryMasterOverrideText != null)
+-                GantryMasterOverrideText.Text = status.OverrideDescription;
+-            if (GantryMasterGateText != null && !res.Success)
+-                GantryMasterGateText.Text = res.Message;
++            if (res.Success)
++            {
++                _lastGantryMasterError = null;
++                if (GantryMasterGateText != null)
++                    GantryMasterGateText.Text = res.Message;
++            }
++            else
++            {
++                _lastGantryMasterError = res.Message;
++            }
+         }
+         catch (OperationCanceledException)
+         {
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = "COMMAND CANCELED";
++            _lastGantryMasterError = "COMMAND CANCELED";
+         }
+         catch (Exception ex)
+         {
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = "MASTER ENABLE ERROR: " + ex.Message;
++            _lastGantryMasterError = "MASTER ENABLE ERROR: " + ex.Message;
+         }
+         finally
+         {
+             SetGantryMasterButtonsBusy(false);
+-            UpdateGantryMasterUiState();
++            RenderGantryMasterUi();
+         }
+     }
+ 
+@@ -528,8 +648,8 @@
+         EnsureWindowHooked();
+         if (!AppHardwareCapabilities.AllowAdsWrites)
+         {
+-            if (GantryMasterGateText != null)
+-                GantryMasterGateText.Text = "OFFLINE CALIBRATION: Zero ADS sockets / writes. Live master enable locked.";
++            _lastGantryMasterError = "OFFLINE CALIBRATION: Zero ADS sockets / writes. Live master enable locked.";
++            RenderGantryMasterUi();
+             return;
+         }
+ 
+@@ -542,26 +662,42 @@
+             var ctrl = GetGantryMasterController();
+             SetGantryMasterButtonsBusy(true);
+ 
+-            bool ok = await Task.Run(() => ctrl.RequestRefreshAsync(token), token);
+-            var status = ctrl.ReadCurrentStatus();
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = status.StateDescription;
+-            if (GantryMasterOverrideText != null)
+-                GantryMasterOverrideText.Text = status.OverrideDescription;
++            // Execute BOTH refresh and status read on background worker thread (zero ADS on dispatcher)
++            var (ok, status, isConn) = await Task.Run(async () =>
++            {
++                bool refreshed = await ctrl.RequestRefreshAsync(token);
++                var s = ctrl.ReadCurrentStatus();
++                bool c = LineMailboxGateway.Instance.Transport.IsConnected;
++                return (refreshed, s, c);
++            }, token);
++
++            if (ok && status.SnapshotValid)
++            {
++                _gantryMasterUiCache = new GantryMasterUiCache(status, isConn, DateTime.UtcNow);
++                _lastGantryMasterError = null;
++            }
++            else
++            {
++                // R-3: If refresh failed or was unacknowledged, invalidate cached snapshot and show error
++                _gantryMasterUiCache = new GantryMasterUiCache(
++                    GantryMasterEnableStatus.InitialOffline, isConn, DateTime.MinValue);
++                _lastGantryMasterError = "REFRESH FAILED: Echo refresh request unacknowledged or invalid snapshot.";
++            }
+         }
+         catch (OperationCanceledException)
+         {
+-            // Canceled
++            _lastGantryMasterError = "REFRESH CANCELED";
+         }
+         catch (Exception ex)
+         {
+-            if (GantryMasterStatusText != null)
+-                GantryMasterStatusText.Text = "REFRESH ERROR: " + ex.Message;
++            _gantryMasterUiCache = new GantryMasterUiCache(
++                GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
++            _lastGantryMasterError = "REFRESH ERROR: " + ex.Message;
+         }
+         finally
+         {
+             SetGantryMasterButtonsBusy(false);
+-            UpdateGantryMasterUiState();
++            RenderGantryMasterUi();
+         }
+     }
+ }
+
+--- Docs/BACKUP_20261106_GANTRY_MASTER_ENABLE/review_fix/Program.cs	2026-11-06 22:44:27.435760500 +0700
++++ App/Tests/Program.cs	2026-11-06 22:53:07.344974100 +0700
+@@ -3919,6 +3919,7 @@
+         t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, true);
+         t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymMasterOnEcho, true);
+         t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymM10Echo, false);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymOutputEcho, new bool[] { true, true, true });
+     }
+ };
+ var gmeCtrlOn = new PlateVision50.Vision.GantryMasterEnableController(gmeTransOn)
+@@ -4179,6 +4180,9 @@
+         t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotSeq, 11u);
+         t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, true);
+         t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymMasterOnEcho, true);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymM10Echo, false);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymState, (ushort)PlateVision50.Vision.ServoEvaluatedState.AllOutputsOn);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymOutputEcho, new bool[] { true, true, true });
+     }
+ };
+ var task1 = Task.Run(() => gmeCtrlConc.RequestMasterEnableAsync(true));
+@@ -4309,6 +4313,141 @@
+ Check("gme pulse fail: no target or seq writes issued while pulse unconfirmed",
+     !gmeTransPulseFail.Writes.Skip(writesBefore).Any(w => w.Symbol == PlateVision50.Vision.GantryMasterEnableController.SymTargetOn));
+ 
++// Test 19: Command pulse release failure returns indeterminate failure even when ACK=1 is received (R-1)
++var gmeTransPulseFailAck = new FakeAdsMailboxTransport();
++InitHealthyGmeTransport(gmeTransPulseFailAck);
++gmeTransPulseFailAck.OnSymbolWritten = (sym, val, t) =>
++{
++    if (sym == PlateVision50.Vision.GantryMasterEnableController.SymReq)
++    {
++        if ((bool)val == true)
++        {
++            uint seq = t.Read<uint>(PlateVision50.Vision.GantryMasterEnableController.SymCmdSeq);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymAckSeq, seq);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymResult, (ushort)PlateVision50.Vision.ServoCommandResult.AcceptedAck);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymState, (ushort)PlateVision50.Vision.ServoEvaluatedState.AllOutputsOn);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotSeq, 11u);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, true);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymMasterOnEcho, true);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymM10Echo, false);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymOutputEcho, new bool[] { true, true, true });
++        }
++        else
++        {
++            // Pulse release write to false fails: remains stuck high on PLC
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymReq, true);
++        }
++    }
++};
++var gmeCtrlPulseFailAck = new PlateVision50.Vision.GantryMasterEnableController(gmeTransPulseFailAck)
++{
++    PulseHoldMs = 0,
++    AckTimeoutMs = 150,
++    PollIntervalMs = 5
++};
++var resPulseFailAck = gmeCtrlPulseFailAck.RequestMasterEnableAsync(true).GetAwaiter().GetResult();
++Check("gme pulse release failure: CURRENT command returns failure despite ACK=1 (R-1)",
++    !resPulseFailAck.Success && resPulseFailAck.ResultCode == (ushort)PlateVision50.Vision.ServoCommandResult.ErrorCommTimeout);
++Check("gme pulse release failure: message indicates indeterminate pulse release failure (R-1)",
++    resPulseFailAck.Message.Contains("INDETERMINATE"));
++
++// Test 20: Missing or failed SymMasterOnEcho read during OFF rejects command fail-closed (R-2)
++var gmeTransMissingM0 = new FakeAdsMailboxTransport();
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymAckSeq, 0u);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymResult, (ushort)0);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymState, (ushort)PlateVision50.Vision.ServoEvaluatedState.AllOutputsOff);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymPermit, true);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, true);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymIdleVerified, true);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymBusy, false);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotSeq, 10u);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymM10Echo, false);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymReq, false);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymRefreshReq, false);
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymAxisOverrideEcho, new bool[] { false, false, false });
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymOutputEcho, new bool[] { false, false, false });
++gmeTransMissingM0.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymCommErrorId, 0u);
++// SymMasterOnEcho intentionally omitted
++gmeTransMissingM0.OnSymbolWritten = (sym, val, t) =>
++{
++    if (sym == PlateVision50.Vision.GantryMasterEnableController.SymReq && (bool)val)
++    {
++        uint seq = t.Read<uint>(PlateVision50.Vision.GantryMasterEnableController.SymCmdSeq);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymAckSeq, seq);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymResult, (ushort)PlateVision50.Vision.ServoCommandResult.AcceptedAck);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymState, (ushort)PlateVision50.Vision.ServoEvaluatedState.AllOutputsOff);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotSeq, 12u);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, true);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymM10Echo, true);
++    }
++};
++var gmeCtrlMissingM0 = new PlateVision50.Vision.GantryMasterEnableController(gmeTransMissingM0)
++{
++    PulseHoldMs = 0,
++    AckTimeoutMs = 150,
++    PollIntervalMs = 5
++};
++var resMissingM0 = gmeCtrlMissingM0.RequestMasterEnableAsync(false).GetAwaiter().GetResult();
++Check("gme missing M0: unreadable SymMasterOnEcho rejects OFF command fail-closed (R-2)",
++    !resMissingM0.Success && resMissingM0.ResultCode == (ushort)PlateVision50.Vision.ServoCommandResult.ErrorReadbackMismatch);
++
++// Test 21: Inconsistent SymM10Echo (stays false) during OFF rejects command fail-closed (R-2)
++var gmeTransBadM10 = new FakeAdsMailboxTransport();
++InitHealthyGmeTransport(gmeTransBadM10);
++gmeTransBadM10.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymMasterOnEcho, true);
++gmeTransBadM10.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymM10Echo, false);
++gmeTransBadM10.OnSymbolWritten = (sym, val, t) =>
++{
++    if (sym == PlateVision50.Vision.GantryMasterEnableController.SymReq && (bool)val)
++    {
++        uint seq = t.Read<uint>(PlateVision50.Vision.GantryMasterEnableController.SymCmdSeq);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymAckSeq, seq);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymResult, (ushort)PlateVision50.Vision.ServoCommandResult.AcceptedAck);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymState, (ushort)PlateVision50.Vision.ServoEvaluatedState.AllOutputsOff);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotSeq, 12u);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, true);
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymMasterOnEcho, false);
++        // M10 stays false (inconsistent with OFF command, which requires M10=true)
++        t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymM10Echo, false);
++    }
++};
++var gmeCtrlBadM10 = new PlateVision50.Vision.GantryMasterEnableController(gmeTransBadM10)
++{
++    PulseHoldMs = 0,
++    AckTimeoutMs = 150,
++    PollIntervalMs = 5
++};
++var resBadM10 = gmeCtrlBadM10.RequestMasterEnableAsync(false).GetAwaiter().GetResult();
++Check("gme bad M10: inconsistent SymM10Echo=false rejects OFF command fail-closed (R-2)",
++    !resBadM10.Success && resBadM10.ResultCode == (ushort)PlateVision50.Vision.ServoCommandResult.ErrorReadbackMismatch);
++
++// Test 22: Refresh pulse release failure returns false even when snapshot updated (R-1)
++var gmeTransRefreshPulseFail = new FakeAdsMailboxTransport();
++InitHealthyGmeTransport(gmeTransRefreshPulseFail);
++gmeTransRefreshPulseFail.OnSymbolWritten = (sym, val, t) =>
++{
++    if (sym == PlateVision50.Vision.GantryMasterEnableController.SymRefreshReq)
++    {
++        if ((bool)val == true)
++        {
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotSeq, 15u);
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, true);
++        }
++        else
++        {
++            // Stuck high
++            t.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymRefreshReq, true);
++        }
++    }
++};
++var gmeCtrlRefreshPulseFail = new PlateVision50.Vision.GantryMasterEnableController(gmeTransRefreshPulseFail)
++{
++    PulseHoldMs = 0,
++    PollIntervalMs = 5
++};
++var resRefreshPulseFail = gmeCtrlRefreshPulseFail.RequestRefreshAsync(new CancellationTokenSource(150).Token).GetAwaiter().GetResult();
++Check("gme refresh pulse fail: unconfirmed release returns false (R-1)", !resRefreshPulseFail);
++
+ PlateVision50.Vision.LineMailboxProtocol.ProductionCommandSourceApproved = true;
+ 
+ Console.WriteLine("TOTAL_TEST_FAILURES="+failed);
+

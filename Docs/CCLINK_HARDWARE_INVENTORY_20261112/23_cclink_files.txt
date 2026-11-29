@@ -1,0 +1,243 @@
+﻿
+FullName                                                                                                                                                                 Length LastWriteTime         
+--------                                                                                                                                                                 ------ -------------         
+C:\Program Files\OMRON\Sysmac Studio\Modules\DeviceNes\Simulator\CmpHilscherCIFX.dll                                                                                     571904 7/17/2024 9:40:36 AM  
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\Communication\CCLinkGateway-J.cxd                                                         9572 5/25/2022 11:36:22 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\Communication\CCLinkGateway.cxd                                                           9572 5/25/2022 11:36:22 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolCcLink.cxd                                                           16296 5/25/2022 11:36:24 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolCcLink4_3.cxd                                                        15648 5/25/2022 11:36:24 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolCcLinkIEFieldBasic.cxd                                               15948 5/25/2022 11:36:24 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolMelsec.cxd                                                            8120 5/25/2022 11:36:24 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolMelsec4_5.cxd                                                         7552 5/25/2022 11:36:24 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolMelsec5_3.cxd                                                         7856 5/25/2022 11:36:24 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Packages\ABB.IOEngineering-1.5.0\RobotStudio\Add-In\ABB.IOEngineeringTool.BusinessLayer.CCLink.CCLinkDeviceRepo.dll           26456 10/22/2024 9:31:08 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Packages\ABB.IOEngineering-1.5.0\RobotStudio\Add-In\ABB.IOEngineeringTool.BusinessLayer.CCLink.CCLinkInternalDeviceRepo.dll   25944 10/22/2024 9:31:14 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Packages\ABB.IOEngineering-1.5.0\RobotStudio\Add-In\ABB.IOEngineeringTool.BusinessLayer.CCLink.CCLinkNetworkRepo.dll          33112 10/22/2024 9:31:20 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Packages\ABB.IOEngineering-1.5.0\RobotStudio\Add-In\ABB.IOEngineeringTool.BusinessLayer.CCLink.CSPPParser.dll                103768 10/22/2024 9:31:26 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Packages\ABB.IOEngineering-1.5.0\RobotStudio\Add-In\ABB.IOEngineeringTool.BusinessLayer.CCLink.CSPPRepo.dll                   24408 10/22/2024 9:31:30 AM 
+C:\Program Files (x86)\ABB\RobotStudio 2024\Packages\ABB.IOEngineering-1.5.0\RobotStudio\Add-In\ABB.IOEngineeringTool.BusinessLayer.CCLink.CSPPService.dll                38232 10/22/2024 9:31:36 AM 
+C:\Program Files (x86)\ABB Industrial IT\Robotics IT\RobotStudio 6.08\Bin\Addins\IntegratedVision\Snippets\Communication\CCLinkGateway-J.cxd                               9572 11/2/2016 4:52:56 AM  
+C:\Program Files (x86)\ABB Industrial IT\Robotics IT\RobotStudio 6.08\Bin\Addins\IntegratedVision\Snippets\Communication\CCLinkGateway.cxd                                 9572 11/2/2016 4:52:56 AM  
+C:\Program Files (x86)\ABB Industrial IT\Robotics IT\RobotStudio 6.08\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolCcLink.cxd                                  8732 11/2/2016 4:52:56 AM  
+C:\Program Files (x86)\ABB Industrial IT\Robotics IT\RobotStudio 6.08\Bin\Addins\IntegratedVision\Snippets\EasyBuilder\ProtocolMelsec.cxd                                  7552 11/2/2016 4:52:56 AM  
+C:\Program Files (x86)\Common Files\OMRON\Components\DTM\OPNIOGenericDeviceDTM\GSDML\GSDML-V2.0-HILSCHER-CIFX 50-RE PNS-20070521.xml                                      61532 3/8/2024 6:48:00 PM   
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Pc_if\CCLinkBoard.bmp                                                                                             630 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Pc_if\CCLinkBoard_ON.bmp                                                                                          630 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Plc_if\CCLinkIEFieldEther.bmp                                                                                    3126 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Plc_if\CCLinkIEFieldEther_ON.bmp                                                                                 3126 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Plc_if\CCLinkIEFieldHead.bmp                                                                                     2102 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Plc_if\CCLinkIEFieldHead_ON.bmp                                                                                  2102 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Plc_if\CCLinkIEFieldUnit.bmp                                                                                     3126 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Plc_if\CCLinkIEFieldUnit_ON.bmp                                                                                  3128 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Route\CCLink.BMP                                                                                                  630 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Route\CCLinkIEField.bmp                                                                                          2102 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Route\CCLinkIEField_ON.bmp                                                                                       3126 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\Bmp\Route\CCLink_ON.BMP                                                                                               630 1/23/2013 2:55:24 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_chs.csv                                                                                        3348 10/21/2013 5:53:24 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_cht.csv                                                                                        3301 8/7/2018 5:16:40 PM   
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_en.csv                                                                                         6095 8/29/2013 9:11:16 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_ja.csv                                                                                         5321 1/23/2013 2:55:34 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_ko.csv                                                                                         5220 10/31/2016 8:18:00 AM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge.bmp                                                                     132150 1/23/2013 2:55:34 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge_CABLE1.bmp                                                              132150 1/23/2013 2:55:34 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge_CABLE2.bmp                                                              132150 1/23/2013 2:55:34 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge_NOCABLE.bmp                                                             132150 1/23/2013 2:55:34 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERRLOG_QJ61BT11N_chs.csv                                                                     2201 2/8/2021 3:33:02 PM   
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERRLOG_QJ61BT11N_cht.csv                                                                     2240 2/8/2021 10:20:16 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERRLOG_QJ61BT11N_en.csv                                                                      3072 8/29/2013 9:11:20 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERRLOG_QJ61BT11N_ja.csv                                                                      2506 1/7/2021 2:00:54 PM   
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERRLOG_QJ61BT11N_ko.csv                                                                      2519 2/8/2021 10:02:04 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERR_QJ61BT11N_chs.csv                                                                       31606 2/8/2021 3:33:02 PM   
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERR_QJ61BT11N_cht.csv                                                                       32591 4/13/2021 10:52:48 AM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERR_QJ61BT11N_en.csv                                                                        51633 1/27/2021 1:58:54 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERR_QJ61BT11N_ja.csv                                                                        46171 1/25/2021 2:40:36 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\ErrorHistoryMonitor\Trb\ERR_QJ61BT11N_ko.csv                                                                        46043 2/8/2021 10:02:04 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\image\CCL01_QJ61BT11.BMP                                                                              12072 1/23/2013 2:55:34 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\image\CCLLT01_QJ61CL12.BMP                                                                            11624 1/23/2013 2:55:34 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11N_B_1252.csv                                                                                286 8/29/2013 9:11:26 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11N_B_932.csv                                                                                 286 1/23/2013 2:55:36 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11N_B_936.csv                                                                                 287 10/21/2013 5:53:42 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11N_B_949.csv                                                                                 286 10/21/2013 5:52:26 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11N_B_950.csv                                                                                 287 10/21/2013 5:55:46 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_A_1252.csv                                                                                 268 8/29/2013 9:11:26 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_A_932.csv                                                                                  268 1/23/2013 2:55:36 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_A_936.csv                                                                                  269 10/21/2013 5:53:42 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_A_949.csv                                                                                  268 10/21/2013 5:52:26 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_A_950.csv                                                                                  269 10/21/2013 5:55:46 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_B_1252.csv                                                                                 286 8/29/2013 9:11:26 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_B_932.csv                                                                                  286 1/23/2013 2:55:36 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_B_936.csv                                                                                  287 10/21/2013 5:53:42 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_B_949.csv                                                                                  286 10/21/2013 5:52:26 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Int\QJ61BT11_B_950.csv                                                                                  287 10/21/2013 5:55:46 PM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Trb\ERR_QJ61BT11_chs.csv                                                                              31606 2/8/2021 3:33:02 PM   
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Trb\ERR_QJ61BT11_cht.csv                                                                              32591 4/13/2021 10:52:48 AM 
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Trb\ERR_QJ61BT11_en.csv                                                                               51633 1/27/2021 1:58:54 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Trb\ERR_QJ61BT11_ja.csv                                                                               46171 1/25/2021 2:40:20 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DataResource\SystemMonitor\Trb\ERR_QJ61BT11_ko.csv                                                                               46043 2/8/2021 10:02:04 AM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink.dll                                                                                      843776 4/16/2025 4:12:56 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField.dll                                                                               434176 4/16/2025 3:38:16 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_1252.dll                                                                      6737920 4/23/2025 2:39:52 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_932.dll                                                                       6705152 4/16/2025 3:37:58 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_936.dll                                                                       6701056 4/23/2025 1:47:16 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_949.dll                                                                       6709248 4/23/2025 4:06:02 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_950.dll                                                                       6705152 4/23/2025 2:59:48 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_1252.dll                                                                              798720 4/23/2025 2:39:48 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_932.dll                                                                               770048 4/16/2025 4:12:56 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_936.dll                                                                               770048 4/23/2025 1:47:12 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_949.dll                                                                               774144 4/23/2025 4:06:00 PM  
+C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_950.dll                                                                               770048 4/23/2025 2:59:44 PM  
+C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECCClink.dll                                                                                                      44032 10/2/2025 3:25:32 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECCPU_BOARD_CCLINK.dll                                                                                            45568 10/2/2025 3:25:16 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_A.dll                                                                                             37888 10/2/2025 3:25:10 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_LN.dll                                                                                            39936 10/2/2025 3:25:10 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_QN.dll                                                                                            41984 10/2/2025 3:25:10 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_QNA.dll                                                                                           37888 10/2/2025 3:25:12 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECUNIT_BOARD_CCLINK.dll                                                                                          120320 10/2/2025 3:25:42 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\CommunicationW\ECCClink.dll                                                                                                     20992 10/2/2025 3:18:10 AM  
+C:\Program Files (x86)\MELSOFT\Easysocket\CommunicationW\ECHEADER_CCLINK_R.dll                                                                                            17920 10/2/2025 3:18:00 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11N_B_1252.csv                                                                                                               286 5/25/2006 5:09:16 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11N_B_932.csv                                                                                                                286 6/16/2004 8:13:04 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11N_B_936.csv                                                                                                                287 4/21/2014 1:33:30 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11N_B_949.csv                                                                                                                286 4/16/2013 8:57:20 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11N_B_950.csv                                                                                                                287 10/21/2013 10:48:20 AM
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_A_1252.csv                                                                                                                268 5/25/2006 5:09:14 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_A_932.csv                                                                                                                 268 6/16/2004 8:34:48 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_A_936.csv                                                                                                                 269 4/21/2014 1:33:30 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_A_949.csv                                                                                                                 268 4/16/2013 8:57:18 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_A_950.csv                                                                                                                 269 10/21/2013 10:48:20 AM
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_B_1252.csv                                                                                                                286 5/25/2006 5:09:16 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_B_932.csv                                                                                                                 286 6/16/2004 8:34:36 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_B_936.csv                                                                                                                 287 4/21/2014 1:33:30 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_B_949.csv                                                                                                                 286 4/16/2013 8:57:20 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Int\QJ61BT11_B_950.csv                                                                                                                 287 10/21/2013 10:48:20 AM
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\SCWOCCLinkConfig.dll                                                                                             14336 4/15/2025 4:20:22 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit.dll                                                                                            379392 4/15/2025 4:20:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit_RC.dll                                                                                         120832 4/15/2025 4:20:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit_RC_1252.msg                                                                                     37009 2/26/2025 3:47:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit_RC_932.msg                                                                                      23279 12/2/2024 4:56:32 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit_RC_936.msg                                                                                      19121 2/26/2025 3:47:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit_RC_949.msg                                                                                      23831 6/8/2022 11:47:46 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit_RC_950.msg                                                                                      19155 6/8/2022 11:47:46 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig.dll                                                                                               74752 4/15/2025 4:20:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig_RC.dll                                                                                             8704 4/15/2025 4:20:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig_RC_1252.msg                                                                                         277 6/8/2022 11:47:48 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig_RC_932.msg                                                                                          171 6/8/2022 11:47:48 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig_RC_936.msg                                                                                          135 6/8/2022 11:47:48 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig_RC_949.msg                                                                                          169 6/8/2022 11:47:48 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig_RC_950.msg                                                                                          133 6/8/2022 11:47:48 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog.dll                                                                                              191488 4/15/2025 4:20:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog_RC.dll                                                                                            25600 4/15/2025 4:20:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog_RC_1252.msg                                                                                       10237 2/26/2025 3:47:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog_RC_932.msg                                                                                         6191 12/2/2024 4:56:34 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog_RC_936.msg                                                                                         4985 2/26/2025 3:47:26 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog_RC_949.msg                                                                                         5995 6/8/2022 11:47:52 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog_RC_950.msg                                                                                         4883 6/8/2022 11:47:52 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Trb\ERR_QJ61BT11_chs.csv                                                                                                             13057 4/21/2014 1:33:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Trb\ERR_QJ61BT11_cht.csv                                                                                                             13228 10/21/2013 10:48:20 AM
+C:\Program Files (x86)\MELSOFT\GPPW2\Trb\ERR_QJ61BT11_en.csv                                                                                                              25221 4/26/2006 10:52:20 AM 
+C:\Program Files (x86)\MELSOFT\GPPW2\Trb\ERR_QJ61BT11_ja.csv                                                                                                              18772 4/26/2006 9:52:20 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\Trb\ERR_QJ61BT11_ko.csv                                                                                                              18580 4/16/2013 8:57:16 AM  
+C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment.dll                                                                                                221184 4/16/2025 5:36:38 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_1252.dll                                                                                         37376 4/23/2025 2:38:20 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_932.dll                                                                                          27136 4/16/2025 5:36:38 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_936.dll                                                                                          29184 4/23/2025 1:43:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_949.dll                                                                                          28160 4/23/2025 4:07:08 PM  
+C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_950.dll                                                                                          28672 4/23/2025 3:02:10 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\DialogPlugin\CCLinkDiag\ICCLinkDiag.dll                                                                                               5120 10/9/2025 3:43:44 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Pc_if\CCLinkBoard.bmp                                                                              630 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Pc_if\CCLinkBoard_ON.bmp                                                                           630 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Plc_if\CCLinkIEFieldEther.bmp                                                                     3126 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Plc_if\CCLinkIEFieldEther_ON.bmp                                                                  3126 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Plc_if\CCLinkIEFieldHead.bmp                                                                      2102 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Plc_if\CCLinkIEFieldHead_ON.bmp                                                                   2102 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Plc_if\CCLinkIEFieldUnit.bmp                                                                      3126 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Plc_if\CCLinkIEFieldUnit_ON.bmp                                                                   3128 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Route\CCLink.BMP                                                                                   630 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Route\CCLinkIEField.bmp                                                                           2102 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Route\CCLinkIEField_ON.bmp                                                                        3126 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\ConnectionSetting\Bmp\Route\CCLink_ON.BMP                                                                                630 7/29/2015 4:00:28 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_chs.csv                                                                    3892 3/29/2016 11:31:30 AM 
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_en.csv                                                                    12148 3/7/2017 9:51:06 AM   
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLink\Trb\ERR_CCLink_ja.csv                                                                     5864 1/14/2016 11:08:30 AM 
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEControlMetal\image\UnitStatusCclinkBridge.bmp                                          132150 7/29/2015 4:00:46 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEControlMetal\image\UnitStatusCclinkBridge_CABLE1.bmp                                   132150 7/29/2015 4:00:46 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEControlMetal\image\UnitStatusCclinkBridge_CABLE2.bmp                                   132150 7/29/2015 4:00:46 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEControlMetal\image\UnitStatusCclinkBridge_NOCABLE.bmp                                  132150 7/29/2015 4:00:46 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge.bmp                                                 132150 7/29/2015 4:00:50 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge_CABLE1.bmp                                          132150 7/29/2015 4:00:50 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge_CABLE2.bmp                                          132150 7/29/2015 4:00:50 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Online\DNaviZero\DataResource\CCLinkIEField\image\UnitStatusCclinkBridge_NOCABLE.bmp                                         132150 7/29/2015 4:00:50 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitCCLinkLocal.txc                                                                                                  592 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitCCLinkLocalFXV.txc                                                                                               496 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitCCLinkMaster.txc                                                                                                 592 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitCCLinkMasterFXV.txc                                                                                              496 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitCCLinkMasterMulti.txc                                                                                            608 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitCCLinkMasterWait.txc                                                                                             608 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitLSeriesCCLinkLocal.txc                                                                                           592 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitLSeriesCCLinkMaster.txc                                                                                          592 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitLSeriesCCLinkMasterMulti.txc                                                                                     608 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitLSeriesCCLinkMasterWait.txc                                                                                      608 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECNET10Local.txc                                                                                             624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECNET10Master.txc                                                                                            624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECNETHLocal.txc                                                                                              624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECNETHLocalEx.txc                                                                                            624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECNETHMaster.txc                                                                                             624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECNETHMasterEx.txc                                                                                           624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECNETRemoteMaster.txc                                                                                        624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNET10Local.txc                                                                                   640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNET10Master.txc                                                                                  640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETG10Local.txc                                                                                  640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETG10Master.txc                                                                                 640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETGHLocal.txc                                                                                   640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETGHLocalEx.txc                                                                                 640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETGHMaster.txc                                                                                  640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETGHMasterEx.txc                                                                                640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETHLocal.txc                                                                                    624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETHLocalEx.txc                                                                                  640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETHMaster.txc                                                                                   640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRedundantRNETHMasterEx.txc                                                                                 640 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNET10Local.txc                                                                                            624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNET10Master.txc                                                                                           624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETG10Local.txc                                                                                           624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETG10Master.txc                                                                                          624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETGHLocal.txc                                                                                            624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETGHLocalEx.txc                                                                                          624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETGHMaster.txc                                                                                           624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETGHMasterEx.txc                                                                                         624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETHLocal.txc                                                                                             624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETHLocalEx.txc                                                                                           624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETHMaster.txc                                                                                            624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitMELSECRNETHMasterEx.txc                                                                                          624 10/9/2025 4:57:06 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitRMELSECNET_BR11_10Local.txc                                                                                      624 10/9/2025 4:57:08 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitRMELSECNET_BR11_10Master.txc                                                                                     624 10/9/2025 4:57:08 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitRMELSECNET_BR11_HLocal.txc                                                                                       624 10/9/2025 4:57:08 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitRMELSECNET_BR11_HLocalEx.txc                                                                                     624 10/9/2025 4:57:08 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitRMELSECNET_BR11_HMaster.txc                                                                                      624 10/9/2025 4:57:08 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Recipe\Project_NetUnitRMELSECNET_BR11_HMasterEx.txc                                                                                    624 10/9/2025 4:57:08 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\Service\Native\Melco.GXW3.Controller.Online.Native.OnlineOperation.CClinkDiag.Impl.dll                                               88576 10/9/2025 3:50:02 AM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\SCWOCCLinkConfig.dll                                                                                             17920 9/29/2025 4:10:58 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkBaseEdit.dll                                                                                            396288 9/29/2025 4:10:56 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkBaseEdit_RC.dll                                                                                         123904 9/29/2025 4:10:54 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkBaseEdit_RC_1252.msg                                                                                     37009 5/26/2023 3:40:36 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkBaseEdit_RC_932.msg                                                                                      23279 5/22/2023 1:13:22 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkBaseEdit_RC_936.msg                                                                                      19121 5/26/2023 3:40:36 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkConfig.dll                                                                                               68608 9/29/2025 4:10:58 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkConfig_RC.dll                                                                                            11776 9/29/2025 4:10:54 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkConfig_RC_1252.msg                                                                                         277 11/15/2021 10:49:52 AM
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkConfig_RC_932.msg                                                                                          171 11/15/2021 10:49:52 AM
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkConfig_RC_936.msg                                                                                          135 11/15/2021 10:49:52 AM
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkDialog.dll                                                                                              191488 9/29/2025 4:10:58 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkDialog_RC.dll                                                                                            28160 9/29/2025 4:10:54 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkDialog_RC_1252.msg                                                                                       10235 7/12/2024 5:38:50 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkDialog_RC_932.msg                                                                                         6191 7/8/2024 7:11:46 PM   
+C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkDialog_RC_936.msg                                                                                         4983 7/12/2024 5:38:50 PM  
+C:\Program Files (x86)\MELSOFT\GPPW3\MELSECLogAnalyzer.exe                                                                                                               282624 2/28/2024 11:29:12 AM 
+C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\MSFCCLink.db                                                                                                            10240 9/30/2025 10:10:04 AM 
+C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\MSFCCLinkIEF.db                                                                                                         12288 9/30/2025 10:10:04 AM 
+C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\MSF_CCLink.dll                                                                                                         299520 9/30/2025 10:10:04 AM 
+C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\MSF_CCLinkIEF.dll                                                                                                      234496 9/30/2025 10:10:04 AM 
+C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\Svc_CCLink.dll                                                                                                        3048960 9/30/2025 10:10:22 AM 
+C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\Svc_CCLinkIEF.dll                                                                                                     2300928 9/30/2025 10:10:22 AM 
+
+
+

@@ -1,0 +1,19 @@
+﻿
+FullName                                          
+--------                                          
+C:\Program Files\MELSOFT                          
+C:\Program Files (x86)\Beckhoff                   
+C:\Program Files (x86)\EZSocket                   
+C:\Program Files (x86)\Hilscher GmbH              
+C:\Program Files (x86)\MELSOFT                    
+C:\Program Files (x86)\Common Files\Hilscher      
+C:\Program Files (x86)\Common Files\Hilscher GmbH 
+C:\Program Files (x86)\EZSocket\EZSocketGOT       
+C:\Program Files (x86)\EZSocket\EZSocketInv       
+C:\Program Files (x86)\EZSocket\EZSocketMc        
+C:\Program Files (x86)\EZSocket\EZSocketSv        
+C:\TwinCAT\3.1\Repository\Beckhoff Automation GmbH
+C:\TwinCAT\3.1\Setup\Beckhoff_VS_Extensions       
+
+
+

@@ -1,0 +1,85 @@
+GX Tracking replacement - static compatibility report
+ST file      : Docs\GX_TRACKING_REWRITE_20261106\GantryTracking.st
+Label source : _tmp_gxverify\stream_019.bin
+Labels parsed: 28
+
+[PASS] all identifiers resolve to actual labels or allowed devices (28 labels parsed)
+[PASS] old identifier Target_X_Sync is not used (dTarget_X_Sync is correct)
+[PASS] state 10 reads D100 -> Target_X via DMOV
+[PASS] state 10 reads D102 -> Target_Y via DMOV
+[PASS] state 10 reads D104 -> Target_Z_Down via DMOV
+[PASS] state 10 reads D106 -> Speed_Approach via DMOV
+[PASS] state 10 reads D108 -> Speed_Sync via DMOV
+[PASS] state 10 reads D110 -> DeltaX_Sync via DMOV
+[PASS] state 10 reads D112 -> Target_Z_Safe via DMOV
+[PASS] state 10 reads D114 -> Vertex_Index via MOV (16-bit)
+[PASS] telemetry writes D200 = iState via MOV and clears D201 high-word
+[PASS] telemetry writes D120 = dErrCode via MOV and clears D121 high-word
+[PASS] no 32-bit DMOV on 16-bit iState/D200
+[PASS] no 32-bit DMOV on 16-bit dErrCode/D120
+[PASS] telemetry writes D116 = dTarget_X_Sync via DMOV (32-bit)
+[PASS] reads Md.23 806 -> D122 via FROM
+[PASS] reads Md.23 906 -> D124 via FROM
+[PASS] reads Md.23 1006 -> D126 via FROM
+[PASS] guard: positive approach/sync speed enforced
+[PASS] guard: upper speed 6,000,000 (1000 mm/s * 6000) enforced
+[PASS] guard: negative delta rejected
+[PASS] guard: DeltaX_Sync = 0 is not prohibited (manual stationary allowed)
+[PASS] guard: oversized delta rejected before addition
+[PASS] guard: vertex index bounds 1..4 enforced
+[PASS] dTarget_X_Sync is calculated only after Target_X/DeltaX_Sync bounds checks
+[PASS] entry guards re-check X0/X8/X9/XA/M105 before buffer load and start request
+[PASS] State 30 aborts immediately on X0 loss or X8/X9/XA fault
+[PASS] Tracking does not write Y0
+[PASS] Tracking does not write Y10
+[PASS] Tracking does not write Y11
+[PASS] Tracking does not write Y12
+[PASS] Tracking does not write Y20
+[PASS] Tracking does not write Y21
+[PASS] Tracking does not write Y22
+[PASS] Tracking does not write Y23
+[PASS] M110 requests Y10 through MAIN
+[PASS] Y25 is inhibited by X0, X8/X9/XA, and M105
+[PASS] Valve_Output is not assigned (Valve_Internal is the internal latch)
+[PASS] start uses M1000 rising edge
+[PASS] M1001 is driven
+[PASS] M102 is driven
+[PASS] M103 is driven
+[PASS] M104 is driven
+[PASS] single-writer coil M1001 (assignments=1)
+[PASS] single-writer coil M102 (assignments=1)
+[PASS] single-writer coil M103 (assignments=1)
+[PASS] single-writer coil M104 (assignments=1)
+[PASS] single-writer coil M110 (assignments=1)
+[PASS] single-writer coil Y4 (assignments=1)
+[PASS] single-writer coil Y5 (assignments=1)
+[PASS] single-writer coil Y6 (assignments=1)
+[PASS] single-writer coil Y25 (assignments=1)
+[PASS] valve latch is set on X4
+[PASS] 30 ms timer uses TC0
+[PASS] valve latch is cleared by TS0
+[PASS] QD75 point-table write at buffer 2000 present
+[PASS] QD75 point-table write at buffer 2001 present
+[PASS] QD75 point-table write at buffer 2002 present
+[PASS] QD75 point-table write at buffer 2004 present
+[PASS] QD75 point-table write at buffer 2006 present
+[PASS] QD75 point-table write at buffer 8006 present
+[PASS] QD75 point-table write at buffer 14006 present
+[PASS] QD75 point-table write at buffer 2010 present
+[PASS] QD75 point-table write at buffer 2011 present
+[PASS] QD75 point-table write at buffer 2012 present
+[PASS] QD75 point-table write at buffer 2014 present
+[PASS] QD75 point-table write at buffer 2016 present
+[PASS] QD75 point-table write at buffer 8016 present
+[PASS] QD75 point-table write at buffer 14016 present
+[PASS] QD75 point-table write at buffer 2020 present
+[PASS] QD75 point-table write at buffer 2021 present
+[PASS] QD75 point-table write at buffer 2022 present
+[PASS] QD75 point-table write at buffer 2024 present
+[PASS] QD75 point-table write at buffer 2026 present
+[PASS] QD75 point-table write at buffer 8026 present
+[PASS] QD75 point-table write at buffer 14026 present
+[PASS] QD75 point-table write at buffer 1500 present
+
+Result: 77/77 checks passed; 0 failed.
+NOTE: Static check only. It does NOT prove GX Works2 compilation or runtime behavior.

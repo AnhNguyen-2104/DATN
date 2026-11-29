@@ -1,0 +1,226 @@
+﻿
+
+Name                 : Ethernet 4
+InterfaceDescription : Intel(R) I350 Gigabit Network Connection #2
+MacAddress           : 78-D0-04-2B-02-3B
+LinkSpeed            : 1 Gbps
+Status               : Up
+MediaType            : 802.3
+ifIndex              : 18
+Virtual              : False
+PnPDeviceID          : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692a7&0&0108
+DriverDescription    : Intel(R) I350 Gigabit Network Connection
+DriverVersion        : 14.0.7.0
+DriverDate           : 2025-04-08
+
+Name                 : Local Area Connection* 7
+InterfaceDescription : WAN Miniport (IPv6)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Up
+MediaType            : 802.3
+ifIndex              : 17
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_NDISWANIPV6
+DriverDescription    : WAN Miniport (IPv6)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Local Area Connection* 5
+InterfaceDescription : WAN Miniport (PPPOE)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Disconnected
+MediaType            : Connection Oriented WAN
+ifIndex              : 16
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_PPPOEMINIPORT
+DriverDescription    : WAN Miniport (PPPOE)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Teredo Tunneling Pseudo-Interface
+InterfaceDescription : 
+MacAddress           : 00-00-00-00-00-00-00-E0-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00
+LinkSpeed            : 0 bps
+Status               : Not Present
+MediaType            : Tunnel
+ifIndex              : 14
+Virtual              : True
+PnPDeviceID          : 
+DriverDescription    : 
+DriverVersion        : 
+DriverDate           : 
+
+Name                 : Ethernet (Kernel Debugger)
+InterfaceDescription : Microsoft Kernel Debug Network Adapter
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Not Present
+MediaType            : 802.3
+ifIndex              : 13
+Virtual              : True
+PnPDeviceID          : ROOT\KDNIC\0000
+DriverDescription    : Microsoft Kernel Debug Network Adapter
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Ethernet 2
+InterfaceDescription : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+MacAddress           : C4-00-AD-2B-34-25
+LinkSpeed            : 100 Mbps
+Status               : Up
+MediaType            : 802.3
+ifIndex              : 12
+Virtual              : False
+PnPDeviceID          : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00\4&24eea448&0&00E5
+DriverDescription    : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+DriverVersion        : 3.1.0.3608
+DriverDate           : 2024-07-25
+
+Name                 : Local Area Connection* 1
+InterfaceDescription : WAN Miniport (SSTP)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Disconnected
+MediaType            : Connection Oriented WAN
+ifIndex              : 11
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_SSTPMINIPORT
+DriverDescription    : WAN Miniport (SSTP)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Local Area Connection* 6
+InterfaceDescription : WAN Miniport (IP)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Up
+MediaType            : 802.3
+ifIndex              : 10
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_NDISWANIP
+DriverDescription    : WAN Miniport (IP)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Ethernet
+InterfaceDescription : Intel(R) 82579LM Gigabit Network Connection
+MacAddress           : C4-00-AD-2B-34-24
+LinkSpeed            : 1 Gbps
+Status               : Up
+MediaType            : 802.3
+ifIndex              : 9
+Virtual              : False
+PnPDeviceID          : PCI\VEN_8086&DEV_1502&SUBSYS_00008086&REV_04\3&11583659&0&C8
+DriverDescription    : Intel(R) 82579LM Gigabit Network Connection
+DriverVersion        : 12.17.10.8
+DriverDate           : 2018-06-12
+
+Name                 : Ethernet 3
+InterfaceDescription : Intel(R) I350 Gigabit Network Connection
+MacAddress           : 78-D0-04-2B-02-3A
+LinkSpeed            : 0 bps
+Status               : Disconnected
+MediaType            : 802.3
+ifIndex              : 8
+Virtual              : False
+PnPDeviceID          : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692a7&0&0008
+DriverDescription    : Intel(R) I350 Gigabit Network Connection
+DriverVersion        : 14.0.7.0
+DriverDate           : 2025-04-08
+
+Name                 : Tailscale
+InterfaceDescription : Tailscale Tunnel
+MacAddress           : 
+LinkSpeed            : 100 Gbps
+Status               : Up
+MediaType            : IP
+ifIndex              : 53
+Virtual              : True
+PnPDeviceID          : SWD\Wintun\{37217669-42DA-4657-A55B-0D995D328250}
+DriverDescription    : Wintun Userspace Tunnel
+DriverVersion        : 0.14.0.0
+DriverDate           : 2021-10-13
+
+Name                 : Microsoft IP-HTTPS Platform Interface
+InterfaceDescription : 
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Not Present
+MediaType            : Tunnel
+ifIndex              : 7
+Virtual              : True
+PnPDeviceID          : 
+DriverDescription    : 
+DriverVersion        : 
+DriverDate           : 
+
+Name                 : Local Area Connection* 3
+InterfaceDescription : WAN Miniport (L2TP)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Disconnected
+MediaType            : Connection Oriented WAN
+ifIndex              : 6
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_L2TPMINIPORT
+DriverDescription    : WAN Miniport (L2TP)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Local Area Connection* 2
+InterfaceDescription : WAN Miniport (IKEv2)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Disconnected
+MediaType            : Connection Oriented WAN
+ifIndex              : 5
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_AGILEVPNMINIPORT
+DriverDescription    : WAN Miniport (IKEv2)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Local Area Connection* 4
+InterfaceDescription : WAN Miniport (PPTP)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Disconnected
+MediaType            : Connection Oriented WAN
+ifIndex              : 4
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_PPTPMINIPORT
+DriverDescription    : WAN Miniport (PPTP)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : Local Area Connection* 8
+InterfaceDescription : WAN Miniport (Network Monitor)
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Up
+MediaType            : 802.3
+ifIndex              : 3
+Virtual              : True
+PnPDeviceID          : SWD\MSRRAS\MS_NDISWANBH
+DriverDescription    : WAN Miniport (Network Monitor)
+DriverVersion        : 10.0.19041.1
+DriverDate           : 2006-06-21
+
+Name                 : 6to4 Adapter
+InterfaceDescription : 
+MacAddress           : 
+LinkSpeed            : 0 bps
+Status               : Not Present
+MediaType            : Tunnel
+ifIndex              : 2
+Virtual              : True
+PnPDeviceID          : 
+DriverDescription    : 
+DriverVersion        : 
+DriverDate           : 
+
+
+
+

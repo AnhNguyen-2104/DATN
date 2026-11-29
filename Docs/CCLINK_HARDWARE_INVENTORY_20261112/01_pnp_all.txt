@@ -1,0 +1,1285 @@
+﻿
+
+Name                   : 
+Manufacturer           : 
+DeviceID               : HTREE\ROOT\0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : 
+
+Name                   : ACPI Fan
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C0B\3
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Fan
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C0B\2
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Fan
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C0B\1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Fan
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C0B\4
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Fan
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C0B\0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Fixed Feature Button
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\FIXEDBUTTON\2&DABA3FF&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Power Button
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C0C\AA
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Thermal Zone
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\THERMALZONE\TZ02
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Thermal Zone
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\THERMALZONE\TZ00
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI Thermal Zone
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\THERMALZONE\TZ01
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ACPI x64-based PC
+Manufacturer           : (Standard computers)
+DeviceID               : ROOT\ACPI_HAL\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : \Driver\ACPI_HAL
+PNPClass               : Computer
+
+Name                   : AjinExtek AXT_PCIB_BPHD(64-Bit)
+Manufacturer           : Ajinextek Co., Ltd.
+DeviceID               : PCI\VEN_10B5&DEV_9050&SUBSYS_00835977&REV_02\4&3E98375&0&68F0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : AXTPCIB_64
+PNPClass               : AJINEXTEK
+
+Name                   : AnyDesk Printer
+Manufacturer           : AnyDesk
+DeviceID               : SWD\PRINTENUM\{C7622E43-46E7-417D-9761-F774BFEF28C9}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Communications Port (COM1)
+Manufacturer           : (Standard port types)
+DeviceID               : ACPI\PNP0501\1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Serial
+PNPClass               : Ports
+
+Name                   : Communications Port (COM2)
+Manufacturer           : (Standard port types)
+DeviceID               : ACPI\PNP0501\2
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Serial
+PNPClass               : Ports
+
+Name                   : Communications Port (COM3)
+Manufacturer           : (Standard port types)
+DeviceID               : ACPI\PNP0501\11
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Serial
+PNPClass               : Ports
+
+Name                   : Communications Port (COM4)
+Manufacturer           : (Standard port types)
+DeviceID               : ACPI\PNP0501\12
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Serial
+PNPClass               : Ports
+
+Name                   : Communications Port (COM5)
+Manufacturer           : (Standard port types)
+DeviceID               : ACPI\PNP0501\13
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Serial
+PNPClass               : Ports
+
+Name                   : Communications Port (COM6)
+Manufacturer           : (Standard port types)
+DeviceID               : ACPI\PNP0501\14
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Serial
+PNPClass               : Ports
+
+Name                   : Composite Bus Enumerator
+Manufacturer           : Microsoft
+DeviceID               : ROOT\COMPOSITEBUS\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : CompositeBus
+PNPClass               : System
+
+Name                   : CT500MX500SSD1
+Manufacturer           : (Standard disk drives)
+DeviceID               : SCSI\DISK&VEN_&PROD_CT500MX500SSD1\4&1E451BC&0&000000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : disk
+PNPClass               : DiskDrive
+
+Name                   : DeskIn(R) Virtual Audio Device
+Manufacturer           : ZULER TECHNOLOGY PTE. LTD(R)
+DeviceID               : ROOT\MEDIA\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : DeskInvAudio
+PNPClass               : MEDIA
+
+Name                   : DeskIn(R) Virtual Gamepad Device
+Manufacturer           : ZULER TECHNOLOGY PTE. LTD(R)
+DeviceID               : ROOT\SYSTEM\0002
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : DeskInGamePad
+PNPClass               : System
+
+Name                   : Direct memory access controller
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0200\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : ECP Printer Port (LPT1)
+Manufacturer           : (Standard port types)
+DeviceID               : ACPI\PNP0401\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Parport
+PNPClass               : Ports
+
+Name                   : EZSocketGOT
+Manufacturer           : Jungo Connectivity
+DeviceID               : ROOT\JUNGO\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : EZSocketGOT
+PNPClass               : Jungo
+
+Name                   : EZSocketInv
+Manufacturer           : Jungo
+DeviceID               : ROOT\JUNGO\0002
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : EZSocketInv
+PNPClass               : Jungo
+
+Name                   : EZSocketSv
+Manufacturer           : Jungo Connectivity
+DeviceID               : ROOT\JUNGO\0001
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : EZSocketSv
+PNPClass               : Jungo
+
+Name                   : Fax
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{320AA7D5-B788-42FD-A66D-62D07A2B6B67}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Fax (redirected 1)
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{D7FED4A0-3952-48FE-9EBB-ACDEE0374D2A}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Generic IEEE 1667 ACT
+Manufacturer           : (IEEE 1667 Compatible ACTs)
+DeviceID               : IEEE1667\CONTROL&PROD_CT500MX500SSD1&REV_M3CR023\1904E1E5991B&0&CONTROL
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : EhStorSilo
+
+Name                   : Generic IEEE 1667 Probe Silo
+Manufacturer           : (IEEE 1667 Compatible Silos)
+DeviceID               : IEEE1667\SILO_100&PROD_CT500MX500SSD1&REV_M3CR023\1904E1E5991B&0&100_0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : EhStorSilo
+
+Name                   : Generic Non-PnP Monitor
+Manufacturer           : (Standard monitor types)
+DeviceID               : DISPLAY\DEFAULT_MONITOR\1&C528B8A&0&UID256
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : monitor
+PNPClass               : Monitor
+
+Name                   : Generic USB Hub
+Manufacturer           : (Generic USB Hub)
+DeviceID               : USB\VID_8087&PID_0024\5&1A7E2FBD&0&1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbhub
+PNPClass               : USB
+
+Name                   : Generic USB Hub
+Manufacturer           : (Generic USB Hub)
+DeviceID               : USB\VID_8087&PID_0024\5&DCEB327&0&1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbhub
+PNPClass               : USB
+
+Name                   : Generic USB Hub
+Manufacturer           : (Generic USB Hub)
+DeviceID               : USB\VID_046E&PID_5411\6&C16AD95&0&1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbhub
+PNPClass               : USB
+
+Name                   : HGST HUS722T1TALA604
+Manufacturer           : (Standard disk drives)
+DeviceID               : SCSI\DISK&VEN_HGST&PROD_HUS722T1TALA604\4&1E451BC&0&010000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : disk
+PNPClass               : DiskDrive
+
+Name                   : HID Keyboard Device
+Manufacturer           : (Standard keyboards)
+DeviceID               : HID\HIDCLASS&COL02\1&2D595CA7&0&0001
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : kbdhid
+PNPClass               : Keyboard
+
+Name                   : HID Keyboard Device
+Manufacturer           : (Standard keyboards)
+DeviceID               : HID\VID_046E&PID_550F&MI_00\9&3A5B133&0&0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : kbdhid
+PNPClass               : Keyboard
+
+Name                   : HID-compliant consumer control device
+Manufacturer           : Microsoft
+DeviceID               : HID\HIDCLASS&COL03\1&2D595CA7&0&0002
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : HIDClass
+
+Name                   : HID-compliant consumer control device
+Manufacturer           : Microsoft
+DeviceID               : HID\VID_046E&PID_550F&MI_01&COL02\9&2C105EFC&0&0001
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : HIDClass
+
+Name                   : HID-compliant mouse
+Manufacturer           : Microsoft
+DeviceID               : HID\HIDCLASS&COL05\1&2D595CA7&0&0004
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : mouhid
+PNPClass               : Mouse
+
+Name                   : HID-compliant system controller
+Manufacturer           : (Standard system devices)
+DeviceID               : HID\VID_046E&PID_550F&MI_01&COL01\9&2C105EFC&0&0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : HIDClass
+
+Name                   : HID-compliant vendor-defined device
+Manufacturer           : (Standard system devices)
+DeviceID               : HID\VID_046E&PID_550F&MI_01&COL03\9&2C105EFC&0&0002
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : HIDClass
+
+Name                   : HID-compliant vendor-defined device
+Manufacturer           : (Standard system devices)
+DeviceID               : HID\HIDCLASS&COL01\1&2D595CA7&0&0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : HIDClass
+
+Name                   : High precision event timer
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0103\0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Intel(R) 7 Series/C216 Chipset Family PCI Express Root Port 1 - 1E10
+Manufacturer           : INTEL
+DeviceID               : PCI\VEN_8086&DEV_1E10&SUBSYS_1E108086&REV_C4\3&11583659&0&E0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : pci
+PNPClass               : System
+
+Name                   : Intel(R) 7 Series/C216 Chipset Family PCI Express Root Port 6 - 1E1A
+Manufacturer           : INTEL
+DeviceID               : PCI\VEN_8086&DEV_1E1A&SUBSYS_1E1A8086&REV_C4\3&11583659&0&E5
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : pci
+PNPClass               : System
+
+Name                   : Intel(R) 7 Series/C216 Chipset Family SMBus Host Controller - 1E22
+Manufacturer           : INTEL
+DeviceID               : PCI\VEN_8086&DEV_1E22&SUBSYS_1E228086&REV_04\3&11583659&0&FB
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Intel(R) 7 Series/C216 Chipset Family USB Enhanced Host Controller - 1E26
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_1E26&SUBSYS_1E268086&REV_04\3&11583659&0&E8
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbehci
+PNPClass               : USB
+
+Name                   : Intel(R) 7 Series/C216 Chipset Family USB Enhanced Host Controller - 1E2D
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_1E2D&SUBSYS_1E2D8086&REV_04\3&11583659&0&D0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbehci
+PNPClass               : USB
+
+Name                   : Intel(R) 82579LM Gigabit Network Connection
+Manufacturer           : Intel Corporation
+DeviceID               : PCI\VEN_8086&DEV_1502&SUBSYS_00008086&REV_04\3&11583659&0&C8
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : e1i65x64
+PNPClass               : Net
+
+Name                   : Intel(R) Active Management Technology - SOL (COM7)
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_1E3D&SUBSYS_1E3D8086&REV_04\3&11583659&0&B3
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Serial
+PNPClass               : Ports
+
+Name                   : Intel(R) C216 Chipset LPC Controller - 1E53
+Manufacturer           : INTEL
+DeviceID               : PCI\VEN_8086&DEV_1E53&SUBSYS_1E538086&REV_04\3&11583659&0&F8
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : msisadrv
+PNPClass               : System
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_8
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_3
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_2
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_5
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_7
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_4
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz
+Manufacturer           : Intel
+DeviceID               : ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_58_-_________INTEL(R)_CORE(TM)_I7-3770_CPU_@_3.40GHZ\_6
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : intelppm
+PNPClass               : Processor
+
+Name                   : Intel(R) HD Graphics 4000
+Manufacturer           : Intel Corporation
+DeviceID               : PCI\VEN_8086&DEV_0162&SUBSYS_21118086&REV_09\3&11583659&0&10
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : igfx
+PNPClass               : Display
+
+Name                   : Intel(R) I350 Gigabit Network Connection
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0008
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : e1rexpress
+PNPClass               : Net
+
+Name                   : Intel(R) I350 Gigabit Network Connection #2
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0108
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : e1rexpress
+PNPClass               : Net
+
+Name                   : Intel(R) Management Engine Interface 
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_1E3A&SUBSYS_1E3A8086&REV_04\3&11583659&0&B0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : MEIx64
+PNPClass               : System
+
+Name                   : Intel(R) USB 3.0 eXtensible Host Controller - 1.0 (Microsoft)
+Manufacturer           : Generic USB xHCI Host Controller
+DeviceID               : PCI\VEN_8086&DEV_1E31&SUBSYS_1E318086&REV_04\3&11583659&0&A0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : USBXHCI
+PNPClass               : USB
+
+Name                   : IWD Bus Enumerator
+Manufacturer           : (Standard system devices)
+DeviceID               : ROOT\SYSTEM\0001
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : iwdbus
+PNPClass               : System
+
+Name                   : Legacy device
+Manufacturer           : Intel
+DeviceID               : ACPI\INT0800\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Magic Sound
+Manufacturer           : (Generic USB Audio)
+DeviceID               : USB\VID_058F&PID_3841&MI_02\7&1DFDA3ED&1&0002
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbaudio
+PNPClass               : MEDIA
+
+Name                   : MELFAusb
+Manufacturer           : Jungo
+DeviceID               : ROOT\JUNGO\0003
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : MELFAusb
+PNPClass               : Jungo
+
+Name                   : Microsoft ACPI-Compliant System
+Manufacturer           : Microsoft
+DeviceID               : ACPI_HAL\PNP0C08\0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : ACPI
+PNPClass               : System
+
+Name                   : Microsoft Basic Display Driver
+Manufacturer           : (Standard display types)
+DeviceID               : ROOT\BASICDISPLAY\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : BasicDisplay
+PNPClass               : System
+
+Name                   : Microsoft Basic Render Driver
+Manufacturer           : Microsoft
+DeviceID               : ROOT\BASICRENDER\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : BasicRender
+PNPClass               : System
+
+Name                   : Microsoft GS Wavetable Synth
+Manufacturer           : Microsoft
+DeviceID               : SWD\MMDEVAPI\MICROSOFTGSWAVETABLESYNTH
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : SoftwareDevice
+
+Name                   : Microsoft Hyper-V Virtualization Infrastructure Driver
+Manufacturer           : Microsoft
+DeviceID               : ROOT\VID\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Vid
+PNPClass               : System
+
+Name                   : Microsoft Kernel Debug Network Adapter
+Manufacturer           : Microsoft
+DeviceID               : ROOT\KDNIC\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : kdnic
+PNPClass               : Net
+
+Name                   : Microsoft Passport Container Enumeration Bus
+Manufacturer           : Microsoft
+DeviceID               : SWD\SCDEVICEENUMBUS\1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : SoftwareDevice
+
+Name                   : Microsoft Print to PDF
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{D979F7B5-ABC5-454D-A202-D642B9C04F65}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Microsoft Print to PDF (redirected 1)
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{24DA1C40-8F1F-4CAA-AABF-65ABCEF0A029}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Microsoft PS/2 Mouse
+Manufacturer           : Microsoft
+DeviceID               : ACPI\PNP0F03\4&EDD42F&0
+Status                 : Error
+ConfigManagerErrorCode : 24
+Service                : i8042prt
+PNPClass               : Mouse
+
+Name                   : Microsoft Radio Device Enumeration Bus
+Manufacturer           : Microsoft
+DeviceID               : SWD\RADIO\{3DB5895D-CC28-44B3-AD3D-6F01A782B8D2}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : SoftwareDevice
+
+Name                   : Microsoft Remote Display Adapter
+Manufacturer           : Microsoft
+DeviceID               : SWD\REMOTEDISPLAYENUM\RDPIDD_INDIRECTDISPLAY&SESSIONID_0001
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : WUDFRd
+PNPClass               : Display
+
+Name                   : Microsoft RRAS Root Enumerator
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\{5E259276-BC7E-40E3-B93B-8F89B5F3ABC0}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : SoftwareDevice
+
+Name                   : Microsoft Storage Spaces Controller
+Manufacturer           : Microsoft
+DeviceID               : ROOT\SPACEPORT\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : spaceport
+PNPClass               : SCSIAdapter
+
+Name                   : Microsoft System Management BIOS Driver
+Manufacturer           : (Standard system devices)
+DeviceID               : ROOT\MSSMBIOS\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : mssmbios
+PNPClass               : System
+
+Name                   : Microsoft TCG Storage silo
+Manufacturer           : Microsoft
+DeviceID               : IEEE1667\SILO_104&PROD_CT500MX500SSD1&REV_M3CR023\1904E1E5991B&0&104_1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : EhStorTcgDrv
+PNPClass               : EhStorSilo
+
+Name                   : Microsoft Virtual Drive Enumerator
+Manufacturer           : Microsoft
+DeviceID               : ROOT\VDRVROOT\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : vdrvroot
+PNPClass               : System
+
+Name                   : Microsoft XPS Document Writer
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{E8655A08-1ECD-43A7-A135-688617FAE899}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Microsoft XPS Document Writer (redirected 1)
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{008FDF20-5658-4F2B-9841-D3F03C3BD6E6}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : MITSUBISHI Easysocket Driver
+Manufacturer           : MITSUBISHI ELECTRIC CO.
+DeviceID               : USB\VID_06D3&PID_1800\6&2EC5E233&0&5
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Easysocket
+PNPClass               : USB
+
+Name                   : Motherboard resources
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C02\111
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Motherboard resources
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C02\222
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Motherboard resources
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C02\333
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Motherboard resources
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C02\2
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Motherboard resources
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\INT3F0D\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Motherboard resources
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C02\10
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Motherboard resources
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C02\1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : NDIS Virtual Network Adapter Enumerator
+Manufacturer           : Microsoft
+DeviceID               : ROOT\NDISVIRTUALBUS\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : NdisVirtualBus
+PNPClass               : System
+
+Name                   : Numeric data processor
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C04\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : OneNote (Desktop)
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{45447DFD-E481-4B2B-AE99-CF860EF38EC9}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : OneNote (Desktop) (redirected 1)
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{819DA744-95AF-4D33-A6BE-611AA7782209}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Parsec Virtual Display Adapter
+Manufacturer           : Parsec Cloud, Inc.
+DeviceID               : ROOT\DISPLAY\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : WUDFRd
+PNPClass               : Display
+
+Name                   : Parsec Virtual USB Adapter
+Manufacturer           : Parsec Cloud, Inc.
+DeviceID               : ROOT\USB\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : parsecvusba
+PNPClass               : USB
+
+Name                   : PC Camera
+Manufacturer           : Microsoft
+DeviceID               : USB\VID_058F&PID_3841&MI_00\7&1DFDA3ED&1&0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbvideo
+PNPClass               : Camera
+
+Name                   : PCI Express Root Complex
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0A08\0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : pci
+PNPClass               : System
+
+Name                   : PCI MELSEC CC-LINK Ver.2 Controller
+Manufacturer           : MITSUBISHI ELECTRIC CORPORATION
+DeviceID               : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3E98375&0&78F0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Mccbd2
+PNPClass               : Mccbd2
+
+Name                   : PCI-to-PCI Bridge
+Manufacturer           : (Standard system devices)
+DeviceID               : PCI\VEN_8086&DEV_244E&SUBSYS_244E8086&REV_A4\3&11583659&0&F0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : pci
+PNPClass               : System
+
+Name                   : Philips 193V5 (18.5inch WIDE LCD MONITOR 193V5)
+Manufacturer           : Philips Electronics
+DeviceID               : DISPLAY\PHLC0CD\4&799CDB5&0&UID16843008
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : monitor
+PNPClass               : Monitor
+
+Name                   : Plug and Play Software Device Enumerator
+Manufacturer           : (Standard system devices)
+DeviceID               : ROOT\SYSTEM\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : swenum
+PNPClass               : System
+
+Name                   : Printer Port Logical Interface
+Manufacturer           : (Standard system devices)
+DeviceID               : LPTENUM\MICROSOFTRAWPORT\5&187913DC&0&LPT1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Programmable interrupt controller
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0000\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Remote Audio
+Manufacturer           : Microsoft
+DeviceID               : SWD\MMDEVAPI\{3.0.0.00000001}.{6C26BA7D-F0B2-4225-B422-8168C5261E45}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : AudioEndpoint
+
+Name                   : Remote Desktop Camera Bus
+Manufacturer           : Microsoft
+DeviceID               : UMB\UMB\1&841921D&0&RDCAMERA_BUS
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : umbus
+PNPClass               : System
+
+Name                   : Remote Desktop Device Redirector Bus
+Manufacturer           : Microsoft
+DeviceID               : ROOT\RDPBUS\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : rdpbus
+PNPClass               : System
+
+Name                   : Remote Desktop Keyboard Device
+Manufacturer           : (Standard system devices)
+DeviceID               : TERMINPUT_BUS\UMB\2&2C22BCC9&0&SESSION1KEYBOARD0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : terminpt
+PNPClass               : Keyboard
+
+Name                   : Remote Desktop Mouse Device
+Manufacturer           : (Standard system devices)
+DeviceID               : TERMINPUT_BUS\UMB\2&2C22BCC9&0&SESSION1MOUSE0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : terminpt
+PNPClass               : Mouse
+
+Name                   : Remote Desktop USB Hub
+Manufacturer           : (Standard system devices)
+DeviceID               : TS_USB_HUB_ENUMERATOR\UMB\2&30D3618&0&TS_USB_HUB
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : tsusbhub
+PNPClass               : System
+
+Name                   : Root Print Queue
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\PRINTQUEUES
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : RustDesk Printer
+Manufacturer           : RustDesk
+DeviceID               : SWD\PRINTENUM\{22F49ADA-1A53-49AA-A376-0D7F9F40D45E}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Smart Card Device Enumeration Bus
+Manufacturer           : Microsoft
+DeviceID               : SWD\SCDEVICEENUMBUS\0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : SoftwareDevice
+
+Name                   : Standard PS/2 Keyboard
+Manufacturer           : (Standard keyboards)
+DeviceID               : ACPI\PNP0303\4&EDD42F&0
+Status                 : Error
+ConfigManagerErrorCode : 24
+Service                : i8042prt
+PNPClass               : Keyboard
+
+Name                   : Standard SATA AHCI Controller
+Manufacturer           : Standard SATA AHCI Controller
+DeviceID               : PCI\VEN_8086&DEV_1E02&SUBSYS_1E028086&REV_04\3&11583659&0&FA
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : storahci
+PNPClass               : HDC
+
+Name                   : System board
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C01\2
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : System board
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0C01\1
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : System CMOS/real time clock
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0B00\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : System timer
+Manufacturer           : (Standard system devices)
+DeviceID               : ACPI\PNP0100\4&EDD42F&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Tailscale Tunnel
+Manufacturer           : WireGuard LLC
+DeviceID               : SWD\WINTUN\{37217669-42DA-4657-A55B-0D995D328250}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : wintun
+PNPClass               : Net
+
+Name                   : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00\4&24EEA448&0&00E5
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : TCI8254X
+PNPClass               : Net
+
+Name                   : UMBus Enumerator
+Manufacturer           : Microsoft
+DeviceID               : UMB\UMB\1&841921D&0&TS_USB_HUB_ENUMERATOR
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : umbus
+PNPClass               : System
+
+Name                   : UMBus Enumerator
+Manufacturer           : Microsoft
+DeviceID               : UMB\UMB\1&841921D&0&TSBUS
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : umbus
+PNPClass               : System
+
+Name                   : UMBus Enumerator
+Manufacturer           : Microsoft
+DeviceID               : UMB\UMB\1&841921D&0&TERMINPUT_BUS
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : umbus
+PNPClass               : System
+
+Name                   : UMBus Root Bus Enumerator
+Manufacturer           : Microsoft
+DeviceID               : ROOT\UMBUS\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : umbus
+PNPClass               : System
+
+Name                   : USB Composite Device
+Manufacturer           : (Standard USB Host Controller)
+DeviceID               : USB\VID_058F&PID_3841\6&2EC5E233&0&6
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbccgp
+PNPClass               : USB
+
+Name                   : USB Composite Device
+Manufacturer           : (Standard USB Host Controller)
+DeviceID               : USB\VID_046E&PID_550F\7&36F9BF53&0&3
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbccgp
+PNPClass               : USB
+
+Name                   : USB Input Device
+Manufacturer           : (Standard system devices)
+DeviceID               : USB\VID_046E&PID_550F&MI_01\8&E2B8C32&0&0001
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : HidUsb
+PNPClass               : HIDClass
+
+Name                   : USB Input Device
+Manufacturer           : (Standard system devices)
+DeviceID               : USB\VID_046E&PID_550F&MI_00\8&E2B8C32&0&0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : HidUsb
+PNPClass               : HIDClass
+
+Name                   : USB Root Hub
+Manufacturer           : (Standard USB Host Controller)
+DeviceID               : USB\ROOT_HUB20\4&1266C5E5&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbhub
+PNPClass               : USB
+
+Name                   : USB Root Hub
+Manufacturer           : (Standard USB Host Controller)
+DeviceID               : USB\ROOT_HUB20\4&6F9D612&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : usbhub
+PNPClass               : USB
+
+Name                   : USB Root Hub (USB 3.0)
+Manufacturer           : (Standard USB HUBs)
+DeviceID               : USB\ROOT_HUB30\1&2B53A856&0&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : USBHUB3
+PNPClass               : USB
+
+Name                   : USB Root Hub (USB 3.0)
+Manufacturer           : (Standard USB HUBs)
+DeviceID               : USB\ROOT_HUB30\4&34E2058D&0&0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : USBHUB3
+PNPClass               : USB
+
+Name                   : Volume
+Manufacturer           : Microsoft
+DeviceID               : STORAGE\VOLUME\{F432CC9D-9BE5-11F0-BA95-806E6F6E6963}#0000000000007E00
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : volume
+PNPClass               : Volume
+
+Name                   : Volume
+Manufacturer           : Microsoft
+DeviceID               : STORAGE\VOLUME\{F432CC9C-9BE5-11F0-BA95-806E6F6E6963}#0000000000100000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : volume
+PNPClass               : Volume
+
+Name                   : Volume
+Manufacturer           : Microsoft
+DeviceID               : STORAGE\VOLUME\{F432CC9D-9BE5-11F0-BA95-806E6F6E6963}#0000008000D12C00
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : volume
+PNPClass               : Volume
+
+Name                   : Volume Manager
+Manufacturer           : Microsoft
+DeviceID               : ROOT\VOLMGR\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : volmgr
+PNPClass               : System
+
+Name                   : WAN Miniport (IKEv2)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_AGILEVPNMINIPORT
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : RasAgileVpn
+PNPClass               : Net
+
+Name                   : WAN Miniport (IP)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_NDISWANIP
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : NdisWan
+PNPClass               : Net
+
+Name                   : WAN Miniport (IPv6)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_NDISWANIPV6
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : NdisWan
+PNPClass               : Net
+
+Name                   : WAN Miniport (L2TP)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_L2TPMINIPORT
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Rasl2tp
+PNPClass               : Net
+
+Name                   : WAN Miniport (Network Monitor)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_NDISWANBH
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : NdisWan
+PNPClass               : Net
+
+Name                   : WAN Miniport (PPPOE)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_PPPOEMINIPORT
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : RasPppoe
+PNPClass               : Net
+
+Name                   : WAN Miniport (PPTP)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_PPTPMINIPORT
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : PptpMiniport
+PNPClass               : Net
+
+Name                   : WAN Miniport (SSTP)
+Manufacturer           : Microsoft
+DeviceID               : SWD\MSRRAS\MS_SSTPMINIPORT
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : RasSstp
+PNPClass               : Net
+
+Name                   : Wondershare PDFelement (redirected 1)
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{CBE57A53-6A3F-4FE0-B033-F8B145DEC1CB}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Wondershare PDFelement Toolbox (redirected 1)
+Manufacturer           : Microsoft
+DeviceID               : SWD\PRINTENUM\{22C93E77-AB23-4E0D-975B-36C96DEBFAA1}
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : PrintQueue
+
+Name                   : Xeon(R) processor E3 - 1200 v2/3rd Gen Core processor DRAM Controller - 0150
+Manufacturer           : INTEL
+DeviceID               : PCI\VEN_8086&DEV_0150&SUBSYS_01508086&REV_09\3&11583659&0&00
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : 
+PNPClass               : System
+
+Name                   : Xeon(R) processor E3 - 1200 v2/3rd Gen Core processor PCI Express Root Port - 0151
+Manufacturer           : INTEL
+DeviceID               : PCI\VEN_8086&DEV_0151&SUBSYS_01518086&REV_09\3&11583659&0&08
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : pci
+PNPClass               : System
+
+Name                   : Zuler Vhid Enhance Device(DeskIn)
+Manufacturer           : Zuler
+DeviceID               : HID\HIDCLASS&COL04\1&2D595CA7&0&0003
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : mouhid
+PNPClass               : Mouse
+
+Name                   : Zuler Virtual HID Device (DeskIn)
+Manufacturer           : Zuler (DeskIn)
+DeviceID               : ROOT\HIDCLASS\0000
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : mshidumdf
+PNPClass               : HIDClass
+
+
+
+

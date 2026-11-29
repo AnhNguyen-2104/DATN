@@ -1,0 +1,127 @@
+GANTRY NAVIGATION TREE DUMP  (PID 43688, frame hwnd 5638846)
+Captured: 2026-11-25 ~02:20 local, read-only (no focus, no input)
+Nav tree control: SysTreeView32 hwnd=854982  (left dock, screen rect 1,151 207x748)
+  parent chain: XTPDockingPaneTabbedContainer(793644) > XTPShortcutBar(529510) > Afx(9576326) > SysTreeView32(854982)
+
+Attempt 1 - UIA (AutomationElement.FromHandle(854982), RawViewWalker, depth<=8):
+  ROOT ct=ControlType.Pane  aid='12051'  class='SysTreeView32'  name=''
+  NODES=1  -> UIA exposes NO child tree items for this control (MSAA-backed, item proxy absent).
+
+Attempt 2 - MSAA recursive walk (AccessibleObjectFromWindow OBJID_CLIENT, depth<=8):
+  ROOT name='' children=57
+  All 57 children returned role=36 (ROLE_SYSTEM_OUTLINEITEM) but accName='' and accValue='0'
+  and accLocation=0,0,0,0  -> MSAA exposes the item COUNT but NOT item text or hierarchy.
+  (full raw: _probe/nav_msaa.txt)
+
+Attempt 3 - Win32 TVM_GETNEXTITEM/TVM_GETITEMW cross-process walk (32-bit helper, PTR=4):
+  TVM_GETCOUNT=57  (all 57 items enumerated, hierarchy verified via TVGN_CHILD/TVGN_NEXT)
+  text=ControlType: Win32 TreeView item; class=SysTreeView32; AutomationId: none; Name: item label
+
+===== DEFINITIVE HIERARCHY (TVM_GETITEMW; d=depth, children=N of child count, expanded=state) =====
+TVM_GETCOUNT=57 structSize=40 ptrSize=4
+ROOT_ITEM=0x55D0370
+d0 text='Parameter' children=1 expanded=1 item=0x55D0370
+  d1 text='PLC Parameter' children=0 expanded=0 item=0x55D03A0
+  d1 text='Network Parameter' children=1 expanded=0 item=0x55D0250
+    d2 text='Ethernet / CC IE / MELSECNET' children=0 expanded=0 item=0x55D0280
+    d2 text='CC-Link' children=0 expanded=0 item=0x55D04C0
+  d1 text='Remote Password' children=0 expanded=0 item=0x55D0520
+d0 text='Intelligent Function Module' children=1 expanded=1 item=0x55D0400
+  d1 text='0000:QD75D4 ' children=1 expanded=1 item=0x253F0AB8
+    d2 text='Parameter' children=0 expanded=0 item=0x253F0BA8
+    d2 text='Positioning_Axis_#1_Data' children=0 expanded=0 item=0x253F09C8
+    d2 text='Positioning_Axis_#2_Data' children=0 expanded=0 item=0x253F0B48
+    d2 text='Positioning_Axis_#3_Data' children=0 expanded=0 item=0x253F0B78
+    d2 text='Positioning_Axis_#4_Data' children=0 expanded=0 item=0x253F0BD8
+    d2 text='Starting_Axis_#1_Block_Data' children=0 expanded=0 item=0x253F0C08
+    d2 text='Starting_Axis_#2_Block_Data' children=0 expanded=0 item=0x253F08A8
+    d2 text='Starting_Axis_#3_Block_Data' children=0 expanded=0 item=0x253F08D8
+    d2 text='Starting_Axis_#4_Block_Data' children=0 expanded=0 item=0x253F0908
+    d2 text='Auto_Refresh' children=0 expanded=0 item=0x253F0938
+  d1 text='00A0:QD62D ' children=1 expanded=0 item=0x253F0968
+    d2 text='Switch Setting' children=0 expanded=0 item=0x253F0998
+    d2 text='Parameter' children=0 expanded=0 item=0x255F49D8
+    d2 text='Auto_Refresh' children=0 expanded=0 item=0x255F4A68
+  d1 text='No Setting:QD62D ' children=1 expanded=0 item=0x255F4A08
+    d2 text='Switch Setting' children=0 expanded=0 item=0x255F48E8
+    d2 text='Parameter' children=0 expanded=0 item=0x255F4A98
+    d2 text='Auto_Refresh' children=0 expanded=0 item=0x255F49A8
+d0 text='Global Device Comment' children=0 expanded=0 item=0x255F4918
+d0 text='Global Label' children=1 expanded=0 item=0x2481FBA8
+  d1 text='Global1' children=0 expanded=0 item=0x2481FCC8
+d0 text='Program Setting' children=1 expanded=0 item=0x2481FA88
+  d1 text='Initial Program' children=0 expanded=0 item=0x2481F9C8
+  d1 text='Scan Program' children=1 expanded=0 item=0x2481FA28
+    d2 text='MAIN' children=1 expanded=0 item=0x2481FD28
+      d3 text='MAIN' children=1 expanded=0 item=0x2481FA58
+        d4 text='Program' children=0 expanded=0 item=0x2481FB48
+        d4 text='Local Label' children=0 expanded=0 item=0x55D02E0
+  d1 text='Standby Program' children=0 expanded=0 item=0x55D0430
+  d1 text='Fixed Scan Program' children=0 expanded=0 item=0x55D0550
+  d1 text='No Execution Type' children=1 expanded=0 item=0x55D0490
+    d2 text='Tracking' children=1 expanded=0 item=0x55D0580
+      d3 text='Tracking' children=1 expanded=0 item=0x1D75DC98
+        d4 text='Program' children=0 expanded=0 item=0x1D75DCC8
+        d4 text='Local Label' children=0 expanded=0 item=0x1D75DD58
+d0 text='POU' children=1 expanded=1 item=0x1BAEE6A0
+  d1 text='Program' children=1 expanded=1 item=0x1BAEE850
+    d2 text='MAIN' children=1 expanded=1 item=0x1BAEE730
+      d3 text='Program' children=0 expanded=0 item=0x1BAEE790
+      d3 text='Local Label' children=0 expanded=0 item=0x1BAEE760
+    d2 text='Tracking' children=1 expanded=1 item=0x1BAEE7C0
+      d3 text='Program' children=0 expanded=0 item=0x1BAEE5B0
+      d3 text='Local Label' children=0 expanded=0 item=0x1BAEE700
+  d1 text='FB_Pool' children=0 expanded=0 item=0x1BAEE7F0
+  d1 text='Structured Data Types' children=0 expanded=0 item=0x1BAEE5E0
+  d1 text='Local Device Comment' children=0 expanded=0 item=0x1BAEE610
+d0 text='Device Memory' children=1 expanded=0 item=0x1BAEE820
+  d1 text='MAIN' children=0 expanded=0 item=0x1BAEE640
+d0 text='Device Initial Value' children=0 expanded=0 item=0x1BAEE4C0
+
+
+===== REPORT =====
+Parameter (expanded) children:
+  - PLC Parameter
+  - Network Parameter
+      - Ethernet / CC IE / MELSECNET
+      - CC-Link
+  - Remote Password
+
+Intelligent Function Module (expanded) children:
+  - 0000:QD75D4   (expanded)
+      - Parameter
+      - Positioning_Axis_#1_Data
+      - Positioning_Axis_#2_Data
+      - Positioning_Axis_#3_Data
+      - Positioning_Axis_#4_Data
+      - Starting_Axis_#1_Block_Data
+      - Starting_Axis_#2_Block_Data
+      - Starting_Axis_#3_Block_Data
+      - Starting_Axis_#4_Block_Data
+      - Auto_Refresh
+  - 00A0:QD62D    (collapsed -> expanded=0, 1 child branch visible)
+      - Switch Setting
+      - Parameter
+      - Auto_Refresh
+  - No Setting:QD62D  (collapsed)
+      - Switch Setting
+      - Parameter
+      - Auto_Refresh
+
+POU > Program (expanded) children:
+  - MAIN
+      - Program
+      - Local Label
+  - Tracking
+      - Program
+      - Local Label
+  (POU also has: FB_Pool, Structured Data Types, Local Device Comment)
+
+QD62D node exists: YES, two exact labels (trailing space is part of label):
+  1) '00A0:QD62D '        <- slot 00A0, configured instance (red X error badge in tree icon per 02_gx_navtree.png)
+  2) 'No Setting:QD62D '  <- unassigned placeholder instance
+  Both carry children: Switch Setting, Parameter, Auto_Refresh.
+
+NOTE (Program Setting): Program Setting > 'No Execution Type' > 'Tracking'
+  while 'Scan Program' > 'MAIN'.  i.e. the Tracking program is currently under
+  "No Execution Type" (not scheduled for execution) in this project.

@@ -1,0 +1,19 @@
+=== RED PHASE TEST RUNNER OUTPUT (Baseline PlateDetector before refinement) ===
+
+PASS offline eval: boundary truncated plate rejected fail-closed
+PASS offline eval: minor specular glare sealed without centroid loss
+FAIL reflection test: white plate on dark belt with attached gray reflection center error < 2.5px
+FAIL reflection test: dark plate with attached smudge center error < 2.5px
+PASS reflection test: low-contrast plate with reflection center error < 2.5px
+PASS reflection test: multiple objects detected
+FAIL reflection test: multiple objects centers within tolerance
+PASS offline eval: OfflineCenterAngleResult has no GluePx property
+PASS offline eval: OfflineCenterAngleResult has no GlueMm property
+PASS offline eval: OfflineCenterAngleResult has no Vertices property
+...
+TOTAL_TEST_FAILURES=3
+
+Numerical Details:
+- White Plate + Gray Reflection: True Center (400.0, 300.0), Baseline Center (377.34, 310.01) -> Error = 24.77 px (Aspect = 1.270)
+- Dark Plate + Lighter Smudge: True Center (400.0, 300.0), Baseline Center (418.78, 304.51) -> Error = 19.31 px (Aspect = 1.220)
+- Multiple Objects: Reflection on Object 1 pulled center beyond 3.0 px tolerance

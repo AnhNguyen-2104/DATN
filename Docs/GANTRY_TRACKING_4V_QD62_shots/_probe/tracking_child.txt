@@ -1,0 +1,101 @@
+ROOT=1514488 PID=43688 MAXDEPTH=6
+=== TOP-LEVEL WINDOWS OF PID 43688 ===
+h=139494 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,136x39
+h=25631572 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,136x39
+h=1182618 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=8525338 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=139516 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=2630178 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=1843014 vis=0 en=1 owner=5638846 cls=Afx:00400000:820:00010003:00000000:00000000 txt='' rect=77,187,193x21
+h=1712700 vis=0 en=1 owner=5638846 cls=Afx:00400000:20820:00010003:00000000:00000000 txt='' rect=0,0,0x0
+h=3939826 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=789444 vis=0 en=1 owner=5638846 cls=ListBox txt='' rect=0,0,0x4
+h=920514 vis=0 en=1 owner=5638846 cls=ListBox txt='' rect=0,0,0x4
+h=2887414 vis=0 en=1 owner=5638846 cls=ListBox txt='' rect=0,0,0x4
+h=662556 vis=0 en=1 owner=5638846 cls=XTPDockingPaneMiniWnd txt='' rect=720,358,480x324
+h=793396 vis=0 en=1 owner=5638846 cls=XTPDockingPaneMiniWnd txt='' rect=1218,131,690x930
+h=1186072 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=662624 vis=0 en=1 owner=5638846 cls=#32770 txt='Program Memory Transfer Progress' rect=446,202,248x62
+h=139394 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=139390 vis=0 en=1 owner=5638846 cls=#32770 txt='Offline Simulation' rect=527,241,804x601
+h=23009774 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=859044 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=658708 vis=0 en=1 owner=5638846 cls=Afx:00400000:0 txt='' rect=0,0,0x0
+h=989490 vis=0 en=0 owner=5638846 cls=Afx:00400000:0 txt='' rect=0,0,0x0
+h=5638846 vis=1 en=1 owner=0 cls=GXW2FrameWnd txt='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_GANTRY - [Tracking [PRG] Program [ST] ]' rect=-8,-8,1936x1096
+h=73936 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,171x93
+h=531838 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,222x132
+h=1056098 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,50x80
+h=12324800 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=1056150 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=8526880 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,202x67
+h=2889344 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,116x80
+h=3217046 vis=0 en=1 owner=0 cls=OnlineTimer txt='' rect=52,52,1394x789
+h=10230224 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,171x93
+h=139366 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,65x80
+h=139374 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,68x80
+h=139408 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,222x132
+h=139440 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,50x80
+h=139446 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=139456 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=1711614 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,202x67
+h=7280650 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,72x145
+h=11474538 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=597012 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,72x145
+h=466510 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,255x106
+h=138848 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,105x106
+h=138862 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=138876 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=2296968 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=1056104 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,51x41
+h=7347138 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=4070170 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=138916 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=204510 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=204468 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=5113016 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,159x80
+h=9771672 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,65x80
+h=4988122 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,159x80
+h=9771972 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,65x67
+h=2230864 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=335906 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,51x41
+h=1711248 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=335846 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=335824 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=270382 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=270386 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=335908 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=401448 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=204822 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=4000858 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=6102728 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=39130718 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=925666 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=2756030 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=14687076 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=12459844 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=18680604 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=1580528 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=10230678 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,45x67
+h=4136462 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,130x28
+h=8592460 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,410x80
+h=2629388 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,300x80
+h=1903296 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,397x67
+h=1051522 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,23,0x167
+h=1449810 vis=0 en=1 owner=0 cls=ListBox txt='' rect=0,0,0x4
+h=61282334 vis=0 en=1 owner=0 cls=ListBox txt='' rect=0,0,0x4
+h=1182708 vis=0 en=1 owner=0 cls=ListBox txt='' rect=0,0,0x4
+h=5971444 vis=1 en=1 owner=0 cls=Internet Explorer_Hidden txt='' rect=0,0,0x0
+h=3611928 vis=1 en=1 owner=0 cls=AfxOleControl42u txt='' rect=-1000,-1000,1x1
+h=8389814 vis=0 en=0 owner=1576882 cls=MSCTFIME UI txt='MSCTFIME UI' rect=0,0,0x0
+h=1576882 vis=0 en=0 owner=5638846 cls=IME txt='Default IME' rect=0,0,0x0
+
+=== CHILD WINDOW TREE OF 1514488 (depth<=6) ===
+  d1 h=8328874 pid=43688 vis=1 en=1 cls=ScrollBar txt='' rect=1638,108,17x906
+  d1 h=56104900 pid=43688 vis=1 en=1 cls=RichEdit20W txt='' rect=237,104,1401x910
+  d1 h=1055704 pid=43688 vis=1 en=1 cls=AfxMDIFrame70u txt='' rect=215,102,1442x931
+    d2 h=3151406 pid=43688 vis=1 en=1 cls=AfxFrameOrView70u txt='' rect=217,104,1438x927
+      d3 h=2758280 pid=43688 vis=1 en=1 cls=ScrollBar txt='' rect=217,1014,1421x17
+  d1 h=990160 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=215,102,0x0
+  d1 h=990010 pid=43688 vis=1 en=1 cls=AfxWnd70u txt='' rect=215,102,21x0
+  d1 h=2490876 pid=43688 vis=1 en=1 cls=AfxWnd70u txt='' rect=216,104,21x910

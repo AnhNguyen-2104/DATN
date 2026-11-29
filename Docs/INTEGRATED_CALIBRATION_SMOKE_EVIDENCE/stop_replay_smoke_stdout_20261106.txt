@@ -1,0 +1,46 @@
+======================================================================
+FOCUSED UI SMOKE: --offline-calibration STOP / REPLAY regression
+======================================================================
+Executable: E:\Orca\DATN\App\Vision\bin\Debug\net8.0-windows\PlateVision50_V2.exe
+Video: C:\Users\aml\Desktop\DEMO\2.avi
+Process started with PID: 27192
+Main window title: DATN | OFFLINE CALIBRATION / NO HARDWARE
+
+Locating calibration video controls...
+  Found control: Video path (ID: CalibVideoPathBox)
+  Found control: LOAD (ID: CalibLoadPathBtn)
+  Found control: REPLAY (ID: CalibPlayPauseBtn)
+  Found control: STOP (ID: CalibStopVideoBtn)
+  Found control: Video status (ID: CalibVideoStatusText)
+  Found control: Centroid (ID: CalibCentroidText)
+  Found control: Angle (ID: CalibAngleText)
+  Found control: Metrics (ID: CalibMetricsText)
+  Found control: Empty video notice (ID: CalibVideoEmptyNotice)
+
+Step 1: LOAD 2.avi and wait for active playback with a detected frame...
+  ACTIVE status: Playing: 2.avi (Frame 203)
+  ACTIVE centroid: X = 433.2 px, Y = 944.2 px
+  WARNING: Screenshot unavailable in this desktop session: Exception calling "CopyFromScreen" with "3" argument(s): "The handle is invalid"
+
+Step 2: STOP while video is active...
+  STOPPED status: Video stopped.
+  STOPPED centroid: X = - px, Y = - px [STOPPED]
+  STOPPED angle: ? = -ø
+  STOPPED metrics: Latency: - ms  |  Quality: -
+  Empty-video notice visible after STOP.
+  WARNING: Screenshot unavailable in this desktop session: Exception calling "CopyFromScreen" with "3" argument(s): "The handle is invalid"
+
+Step 3: Verify no stale dispatched frame overwrites STOP UI state...
+ASSERTION PASSED: STOP state remained stable for 1.8s (no stale dispatched frame).
+
+Step 4: REPLAY the active 2.avi...
+  REPLAY status: Playing: 2.avi (Frame 204)
+  REPLAY centroid: X = 432.9 px, Y = 940.3 px
+  WARNING: Screenshot unavailable in this desktop session: Exception calling "CopyFromScreen" with "3" argument(s): "The handle is invalid"
+
+Step 5: STOP again before closing...
+
+======================================================================
+FOCUSED STOP/REPLAY SMOKE PASSED WITH ZERO FAILURES.
+======================================================================
+Closing test process PID: 27192

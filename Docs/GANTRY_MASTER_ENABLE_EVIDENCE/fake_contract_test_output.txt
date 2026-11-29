@@ -1,0 +1,52 @@
+EXCLUDED — NOT ACTUAL ST PROOF (HISTORICAL CLIENT MODEL SIMULATION ONLY):
+The tests in this file were executed by a standalone C# client test harness modeling state transitions and contract rules.
+This test harness does NOT execute, prove, or validate the Beckhoff TwinCAT Structured Text kernel runtime bytecode directly (which requires an active TwinCAT RT kernel runtime).
+ST compilation was verified independently via isolated TcXaeShell COM build (LastBuildInfo = 0, Release|TwinCAT RT (x64)).
+Hardware boot defaults (M10=1 or 0) and vertical Z physical holding remain UNVALIDATED machine facts.
+
+================================================================
+GANTRY SERVO MASTER ENABLE: CONTRACT & TIMING TEST HARNESS
+================================================================
+[PASS] Gate: CommissionPermit=false rejects command with code 11
+[PASS] Gate: ACK seq matches command seq on uncommissioned rejection
+[PASS] Gate: MachineStoppedVerified=false rejects command with code 15
+[PASS] Gate: ACK seq matches command seq on idle rejection
+[PASS] Gate: HeartbeatFresh=false rejects command with code 12
+[PASS] Gate: AuxEstopOk=false rejects command with code 14
+[PASS] Gate: NormalStopLatched=true rejects command with code 14
+[PASS] Gate: PlcQConnected=false rejects command with code 16
+[PASS] Gate: OtherMotionOwnerActive=true rejects command with code 13
+[PASS] Seq: Zero sequence rejects with code 10
+[PASS] Seq: Duplicate sequence rejects with code 10
+[PASS] Command ON: Accepted with code 1
+[PASS] Command ON: M10 set to FALSE (0)
+[PASS] Command ON: Ladder SET M0 to TRUE (1)
+[PASS] Command ON: All Y20..22 outputs active
+[PASS] Command ON: Evaluated state is AllOutputsOn (10)
+[PASS] Command ON: SnapshotValid is TRUE
+[PASS] Command ON: SnapshotSeq incremented
+[PASS] Command OFF: Accepted with code 1
+[PASS] Command OFF: M10 set to TRUE (1)
+[PASS] Command OFF: Ladder RST M0 to FALSE (0)
+[PASS] Command OFF: All Y20..22 outputs dropped
+[PASS] Command OFF: Evaluated state is AllOutputsOff (20)
+[PASS] Command OFF: SnapshotSeq incremented to 2
+[PASS] Override: Master OFF command handled with code 1
+[PASS] Override: M0 is FALSE
+[PASS] Override: Y20 stays ON due to M1 override
+[PASS] Override: Y21 and Y22 are OFF
+[PASS] Override: State is MasterOffOverrideActive (21), NOT fake AllOutputsOff
+[PASS] Mismatch: Stuck coil detected as code 18
+[PASS] Mismatch: State evaluated as ReadbackMismatch (40)
+[PASS] Refresh: Succeeds without write
+[PASS] Refresh: LastAckSeq unchanged
+[PASS] Refresh: SnapshotSeq incremented to 1
+[PASS] Refresh: State evaluated as AllOutputsOn (10)
+[PASS] Refresh: SnapshotValid is TRUE
+[PASS] Freshness: Snapshot still valid at 2.0s
+[PASS] Freshness: Snapshot invalidated after 2.6s
+[PASS] Disconnect: Snapshot valid initially
+[PASS] Disconnect: Snapshot invalidated immediately on PlcQConnected=false
+================================================================
+RESULTS: 40 PASSED, 0 FAILED
+================================================================

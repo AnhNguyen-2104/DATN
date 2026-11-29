@@ -1,0 +1,32 @@
+=== Final Paired Full EOF Video Runs (Baseline vs Refined Detector) ===
+Timestamp: 2026-11-06T02:43:19.6991288Z
+
+--- Video 1.avi (1440x1080, total frames: 1635) ---
+  Frames Read:       1635 / 1635 (100% EOF)
+  Baseline Dets:     1023 / 1635 (62.6%)
+  Refined Dets:      1023 / 1635 (62.6%)
+  Net Delta Dets:    0
+  EOF Paired Time:   57.76 s (28.3 paired fps)
+
+--- Video 2.avi (1440x1080, total frames: 1446) ---
+  Frames Read:       1446 / 1446 (100% EOF)
+  Baseline Dets:     841 / 1446 (58.2%)
+  Refined Dets:      841 / 1446 (58.2%)
+  Net Delta Dets:    0
+  EOF Paired Time:   50.25 s (28.8 paired fps)
+
+--- Video 3.avi (1440x1080, total frames: 1660) ---
+  Frames Read:       1660 / 1660 (100% EOF)
+  Baseline Dets:     1028 / 1660 (61.9%)
+  Refined Dets:      1028 / 1660 (61.9%)
+  Net Delta Dets:    0
+  EOF Paired Time:   58.13 s (28.6 paired fps)
+
+--- Video 4.avi (1440x1080, total frames: 2072) ---
+  Frames Read:       2072 / 2072 (100% EOF)
+  Baseline Dets:     532 / 2072 (25.7%)
+  Refined Dets:      532 / 2072 (25.7%)
+  Net Delta Dets:    0
+  EOF Paired Time:   74.00 s (28.0 paired fps)
+
+=== All 4 Videos Complete ===

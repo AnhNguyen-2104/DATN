@@ -1,0 +1,140 @@
+--- GX saved original
++++ GX diagnostic
+@@ -2,15 +2,15 @@
+ (* No motion and no PLC origin setting. CH2 (U8) is owned only by this POU; *)
+ (* first scan writes U8\G324:=1, U8\G325:=HFFFF. QD75 access is always computed FROM/TO with wBfm. *)
+ (* Flow: 0 init -> 10 startup wait -> 20 two equal 02 reads/axis -> 30 convert + Pr.12/13 -> *)
+-(*       40 Da.6 + Cd.3:=9003 + M11x + Md.20 verify + restore Cd.3 -> 50 ready; 90 fault. *)
++(*       40 Cd.9 + Cd.3:=9003 + M11x + Md.20 verify + restore Cd.3 -> 50 ready; 90 fault. *)
+ (* Errors: 901 QD75, 902 ABS comm, 903 config, 904 limit, 905 start, 906 verify, 908 frame. *)
+ (* Frame: SOH|station|02|STX|91|ETX|checksum; checksum = low byte of sum station..ETX. *)
+-(* Offline source only: no download, RUN/STOP, force, parameter or module write. *)
++(* OFFLINE DIAGNOSTIC EDIT: in State 90, SyncStep 101..109 identifies source of 901. *)
+ 
+ (* --- 0. FIRST SCAN: config + defaults --- *)
+ IF SM402 OR NOT bInit THEN
+     SyncState := 0; SyncStep := 0; AxisIndex := 1; AxisMax := 2;
+-    AbsError := 0; FaultAxis := 1; Confirm := 0;
++    AbsError := 0; FaultAxis := 0; Confirm := 0;
+     bAutoStart := TRUE; bConfigOk := TRUE; bConvFault := FALSE; bSampleValid := FALSE;
+     bReadTimerRun := FALSE; bReadTimerRestart := FALSE;
+     bSyncTimerRun := FALSE; bSyncTimerRestart := FALSE;
+@@ -36,7 +36,7 @@
+ bResetPulse := M131 AND NOT PrevM131;
+ PrevM131 := M131;
+ IF bResetPulse AND NOT M122 AND NOT Busy THEN
+-    AbsError := 0; SyncState := 0; SyncStep := 0; AxisIndex := 1; Confirm := 0;
++    AbsError := 0; FaultAxis := 0; SyncState := 0; SyncStep := 0; AxisIndex := 1; Confirm := 0;
+     bSampleValid := FALSE; bConvFault := FALSE; bAutoStart := TRUE;
+     ReadReq := FALSE; PrevReadReq := FALSE;
+     bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+@@ -69,7 +69,7 @@
+ SyncTimer(IN := bSyncTimerRun, PT := T#2000ms, Q := SyncTimeoutQ);
+ AckTimer(IN := bAckTimerRun, PT := T#100ms, Q := AckTimerQ);
+ IF (M20 OR M21) AND ((SyncState = 20) OR (SyncState = 30)) THEN
+-    AbsError := 901; SyncState := 90; SyncStep := 0; ReadReq := FALSE;
++    AbsError := 901; SyncState := 90; SyncStep := 101; ReadReq := FALSE;
+ END_IF;
+ 
+ (* --- 3. SCHEDULER --- *)
+@@ -106,10 +106,10 @@
+             SyncState := 20; SyncStep := 0;
+         END_IF;
+     END_IF;
+-    IF StartupFault THEN AbsError := 901; SyncState := 90; SyncStep := 0; END_IF;
++    IF StartupFault THEN AbsError := 901; SyncState := 90; SyncStep := 102; END_IF;
+ 20:
+     IF SyncStep = 0 THEN
+-        IF M20 OR M21 THEN AbsError := 901; SyncState := 90; SyncStep := 0;
++        IF M20 OR M21 THEN AbsError := 901; SyncState := 90; SyncStep := 103;
+         ELSE AxisIndex := 1; Confirm := 0; bSampleValid := FALSE; SyncStep := 1; END_IF;
+     ELSIF SyncStep = 1 THEN
+         CfgOfs := (AxisIndex - 1) * 24; AbsStation := awCfg[CfgOfs + 1];
+@@ -118,9 +118,9 @@
+         ReadReq := TRUE; bReadTimerRestart := TRUE; SyncStep := 2;
+     ELSIF SyncStep = 2 THEN
+         IF Busy THEN ReadReq := FALSE; SyncStep := 3; END_IF;
+-        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; SyncState := 90; SyncStep := 0; END_IF;
++        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0; END_IF;
+     ELSIF SyncStep = 3 THEN
+-        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; SyncState := 90; SyncStep := 0;
++        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0;
+         ELSIF NOT Busy THEN
+             IF AbsValid AND NOT AbsAlarm THEN
+                 IF NOT bSampleValid THEN PrevSample := AbsPosition; bSampleValid := TRUE; SyncStep := 1;
+@@ -135,12 +135,12 @@
+                     ELSE SyncState := 30; SyncStep := 0; END_IF;
+                 ELSE
+                     Confirm := Confirm + 1; bSampleValid := FALSE;
+-                    IF Confirm >= 3 THEN AbsError := 902; SyncState := 90; SyncStep := 0;
++                    IF Confirm >= 3 THEN AbsError := 902; FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0;
+                     ELSE SyncStep := 1; END_IF;
+                 END_IF;
+             ELSE
+                 IF (ErrorCode >= 8) AND (ErrorCode <= 11) THEN AbsError := 908; ELSE AbsError := 902; END_IF;
+-                SyncState := 90; SyncStep := 0; ReadReq := FALSE;
++                FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0; ReadReq := FALSE;
+             END_IF;
+         END_IF;
+     END_IF;
+@@ -199,12 +199,12 @@
+     ELSE SyncState := 40; SyncStep := 0; bSyncTimerRestart := TRUE; END_IF;
+ 40:
+     IF SyncStep = 0 THEN
+-        IF M20 OR M21 THEN AbsError := 901; SyncState := 90; SyncStep := 0;
++        IF M20 OR M21 THEN AbsError := 901; SyncState := 90; SyncStep := 104;
+         ELSE AxisIndex := 1; bSyncTimerRestart := TRUE; SyncStep := 1; END_IF;
+     ELSIF SyncStep = 1 THEN
+         bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+         IF M20 OR M21 OR X8 OR X9 OR XA OR XB OR XC OR XD OR XE OR XF THEN
+-            AbsError := 901; SyncState := 90; SyncStep := 0;
++            AbsError := 901; SyncState := 90; SyncStep := 105;
+         ELSE
+             wBfm := 1500 + 100*(AxisIndex-1);
+             FROM(TRUE, H0, wBfm, 1, wPrevStart);
+@@ -223,7 +223,7 @@
+         IF M20 OR M21 OR X8 OR X9 OR XA OR XB OR XC OR XD OR XE OR XF THEN
+             bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+             TO(TRUE, wPrevStart, H0, wBfm, 1);
+-            AbsError := 901; SyncState := 90; SyncStep := 0;
++            AbsError := 901; SyncState := 90; SyncStep := 106;
+         ELSIF wLoInt <> 9003 THEN
+             bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+             TO(TRUE, wPrevStart, H0, wBfm, 1);
+@@ -240,7 +240,7 @@
+             bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+             wBfm := 1500 + 100*(AxisIndex-1);
+             TO(TRUE, wPrevStart, H0, wBfm, 1);
+-            AbsError := 901; SyncState := 90; SyncStep := 0;
++            AbsError := 901; SyncState := 90; SyncStep := 107;
+         ELSIF bAxisStartDone AND NOT bAxisBusy THEN
+             bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+             bAckTimerRestart := TRUE; bSyncTimerRestart := TRUE; SyncStep := 3;
+@@ -255,7 +255,7 @@
+             bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+             wBfm := 1500 + 100*(AxisIndex-1);
+             TO(TRUE, wPrevStart, H0, wBfm, 1);
+-            AbsError := 901; SyncState := 90; SyncStep := 0;
++            AbsError := 901; SyncState := 90; SyncStep := 108;
+         ELSIF SyncTimeoutQ THEN
+             bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+             wBfm := 1500 + 100*(AxisIndex-1);
+@@ -288,7 +288,7 @@
+     END_IF;
+ 50:
+     bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+-    IF M20 OR M21 THEN AbsError := 901; SyncState := 90; SyncStep := 0; END_IF;
++    IF M20 OR M21 THEN AbsError := 901; SyncState := 90; SyncStep := 109; END_IF;
+ 90:
+     bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+     FOR iAxis := 1 TO 4 DO bAxisFresh[iAxis] := FALSE; END_FOR;
+@@ -315,7 +315,8 @@
+ PreviousState := State;
+ RetryTimer(IN := (State = 12) OR (State = 60), PT := T#100ms, Q := RetryExpired, ET := RetryElapsed);
+ IF NOT bReadEnable THEN
+-    Busy := FALSE; AbsValid := FALSE; AbsFresh := FALSE; ErrorCode := 1; State := 0;
++    (* Retain serial ErrorCode for diagnostics until the next request. *)
++    Busy := FALSE; AbsValid := FALSE; AbsFresh := FALSE; State := 0;
+ ELSE
+     IF StartEdge AND NOT Busy THEN
+         IF NOT StartupReady THEN

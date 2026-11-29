@@ -1,0 +1,101 @@
+﻿
+
+DeviceName         : PCI MELSEC CC-LINK Ver.2 Controller
+DeviceID           : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3E98375&0&78F0
+Manufacturer       : MITSUBISHI ELECTRIC CORPORATION
+DriverProviderName : MITSUBISHI ELECTRIC CORPORATION
+DriverVersion      : 1.10.0.20
+DriverDate         : 7/6/2016 7:00:00 AM
+InfName            : oem76.inf
+IsSigned           : False
+Signer             : 
+DeviceClass        : MCCBD2
+DeviceService      : 
+
+DeviceName         : AjinExtek AXT_PCIB_BPHD(64-Bit)
+DeviceID           : PCI\VEN_10B5&DEV_9050&SUBSYS_00835977&REV_02\4&3E98375&0&68F0
+Manufacturer       : Ajinextek Co., Ltd.
+DriverProviderName : AJINEXTEK Co.,Ltd.
+DriverVersion      : 7.25.0.5
+DriverDate         : 4/16/2019 7:00:00 AM
+InfName            : oem78.inf
+IsSigned           : True
+Signer             : Microsoft Windows Hardware Compatibility Publisher
+DeviceClass        : AJINEXTEK
+DeviceService      : 
+
+DeviceName         : MITSUBISHI Easysocket Driver
+DeviceID           : USB\VID_06D3&PID_1800\6&2EC5E233&0&5
+Manufacturer       : MITSUBISHI ELECTRIC CO.
+DriverProviderName : MITSUBISHI ELECTRIC CO.
+DriverVersion      : 4.0.0.1
+DriverDate         : 2/24/2017 7:00:00 AM
+InfName            : oem14.inf
+IsSigned           : True
+Signer             : Microsoft Windows Hardware Compatibility Publisher
+DeviceClass        : USB
+DeviceService      : 
+
+DeviceName         : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+DeviceID           : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00\4&24EEA448&0&00E5
+Manufacturer       : Intel
+DriverProviderName : Beckhoff
+DriverVersion      : 3.1.0.3608
+DriverDate         : 7/25/2024 7:00:00 AM
+InfName            : oem55.inf
+IsSigned           : False
+Signer             : 
+DeviceClass        : NET
+DeviceService      : 
+
+DeviceName         : MELFAusb
+DeviceID           : ROOT\JUNGO\0003
+Manufacturer       : Jungo
+DriverProviderName : Jungo
+DriverVersion      : 10.3.1.0
+DriverDate         : 5/22/2011 7:00:00 AM
+InfName            : oem23.inf
+IsSigned           : False
+Signer             : 
+DeviceClass        : JUNGO
+DeviceService      : 
+
+DeviceName         : EZSocketInv
+DeviceID           : ROOT\JUNGO\0002
+Manufacturer       : Jungo
+DriverProviderName : Jungo
+DriverVersion      : 10.2.1.0
+DriverDate         : 8/31/2010 7:00:00 AM
+InfName            : oem19.inf
+IsSigned           : False
+Signer             : 
+DeviceClass        : JUNGO
+DeviceService      : 
+
+DeviceName         : EZSocketSv
+DeviceID           : ROOT\JUNGO\0001
+Manufacturer       : Jungo Connectivity
+DriverProviderName : Jungo Connectivity
+DriverVersion      : 16.2.0.0
+DriverDate         : 11/16/2023 7:00:00 AM
+InfName            : oem48.inf
+IsSigned           : True
+Signer             : Microsoft Windows Hardware Compatibility Publisher
+DeviceClass        : JUNGO
+DeviceService      : 
+
+DeviceName         : EZSocketGOT
+DeviceID           : ROOT\JUNGO\0000
+Manufacturer       : Jungo Connectivity
+DriverProviderName : Jungo Connectivity
+DriverVersion      : 16.2.0.0
+DriverDate         : 11/16/2023 7:00:00 AM
+InfName            : oem18.inf
+IsSigned           : True
+Signer             : Microsoft Windows Hardware Compatibility Publisher
+DeviceClass        : JUNGO
+DeviceService      : 
+
+
+
+

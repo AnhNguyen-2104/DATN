@@ -102,3 +102,5 @@ secrets.*
 /Docs/*ARCHIVE_STATUS*.json
 /Docs/*_STATUS_*.json
 /Docs/*_RELOCATION_*.json
+# Local scratch/quarantine (see _scratch/README.md); never tracked
+/_scratch/

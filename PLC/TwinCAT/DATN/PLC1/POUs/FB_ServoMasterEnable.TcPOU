@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="FB_ServoMasterEnable" Id="{7d85c9e5-4a92-4650-b3d7-524f01d03720}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_ServoMasterEnable
+VAR_INPUT
+    // WPF command mailbox. bCommandReq is a rising-edge pulse; the
+    // requested level and sequence are latched exactly once.
+    bCommandReq          : BOOL;
+    bRequestedOn         : BOOL;   // TRUE = ON request (M10 := FALSE), FALSE = OFF request (M10 := TRUE)
+    udiCmdSeq            : UDINT;  // WPF-owned, nonzero, changed for every command
+    bRefreshReq          : BOOL;   // rising edge: coherent read-only refresh, no M10 write
+
+    // Hard gates supplied by MAIN. No ADS/WPF proof tag exists.
+    bPermit              : BOOL;   // cServoMasterCommissioned AND cServoIdleMotionVerified
+    bHeartbeatFresh      : BOOL;
+    bEStopOK             : BOOL;
+    bSystemStop          : BOOL;
+    bPlcQConnected       : BOOL;
+    bMachineStoppedVerified : BOOL; // cServoIdleMotionVerified until QD75 idle mapping is reviewed
+    bOtherMotionOwnerActive : BOOL; // publisher/debug/echo/manual/queue owner active
+END_VAR
+VAR_IN_OUT
+    stSession            : ST_MelsecSession;
+END_VAR
+VAR_OUTPUT
+    bBusy                : BOOL;
+    bDone                : BOOL;
+    bError               : BOOL;
+    nCommandResult       : UINT;
+    udiLastAckSeq        : UDINT;
+
+    // Command echo readbacks. These are PLC internal/output images, NOT
+    // physical drive-ready or amplifier feedback.
+    bMasterOnEcho        : BOOL;                 // M0
+    aAxisOverrideEcho    : ARRAY[1..3] OF BOOL;  // M1..M3
+    aServoOutputEcho     : ARRAY[1..3] OF BOOL;  // Y20..Y22
+    bM10Echo             : BOOL;                 // M10
+
+    bAllOutputsOff       : BOOL;
+    bMasterOffOverride   : BOOL;
+    bReadbackMismatch    : BOOL;
+    nServoState          : UINT;
+
+    // Coherent-read generation. The counter increments only after M10,
+    // M0..M3 and Y20..Y22 have all been read successfully in one mailbox
+    // ownership interval. bSnapshotValid expires after 2.5 s without a
+    // successful coherent read, and drops on disconnect/error/refresh start.
+    udiSnapshotSeq       : UDINT;
+    bSnapshotValid       : BOOL;
+
+    nCommError           : UDINT;
+END_VAR
+VAR
+    fbReqEdge            : R_TRIG;
+    fbRefreshEdge        : R_TRIG;
+    fbWrite              : FB_MelsecWrite;
+    fbRead               : FB_MelsecRead;
+
+    tonSettle            : TON;
+    tonFresh             : TON;
+    tonTotal             : TON;
+
+    bActiveIsCommand     : BOOL;
+    bLatchedOn           : BOOL;
+    udiLatchedSeq        : UDINT;
+
+    bM10Write            : BOOL;
+    bWriteReq            : BOOL;
+    bReadReq             : BOOL;
+    bSettleRun           : BOOL;
+    bFreshTimerReset     : BOOL;
+
+    eWriteDevice         : E_MelsecDevice;
+    nWriteAddress        : UDINT;
+    nWritePoints         : UINT;
+    bWriteBitMode        : BOOL;
+    pWriteData           : PVOID;
+    nWriteDataSize       : UDINT;
+
+    eReadDevice          : E_MelsecDevice;
+    nReadAddress         : UDINT;
+    nReadPoints          : UINT;
+    bReadBitMode         : BOOL;
+    pReadData            : PVOID;
+    nReadDataSize        : UDINT;
+
+    bM10Read             : BOOL;
+    aM0M3Read            : ARRAY[0..3] OF BOOL;
+    aY20Y22Read          : ARRAY[0..2] OF BOOL;
+
+    bAxisEchoMismatch    : BOOL;
+    nState               : INT := 0;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[fbReqEdge(CLK := bCommandReq);
+fbRefreshEdge(CLK := bRefreshReq);
+
+// Freshness watchdog: reset for one scan after every successful coherent
+// read, then start a new 2.5 s window. No readback value is ever marked
+// valid just because ADS is connected.
+tonFresh(IN := bSnapshotValid AND NOT bFreshTimerReset, PT := T#2S500MS);
+bFreshTimerReset := FALSE;
+IF tonFresh.Q THEN
+    bSnapshotValid := FALSE;
+    nServoState := 0;
+END_IF;
+
+// Total transaction watchdog (15 s).
+tonTotal(IN := bBusy, PT := T#15S);
+IF tonTotal.Q AND bBusy AND (nState <> 99) THEN
+    bWriteReq := FALSE;
+    bReadReq := FALSE;
+    bSettleRun := FALSE;
+    bSnapshotValid := FALSE;
+    nServoState := 90; // COMM_FAULT
+    nCommError := 16#E104; // Transaction timeout
+    nCommandResult := 17;   // Comm timeout error code
+    bError := TRUE;
+    // Disconnect socket to cleanly abort any hung TCP frame
+    stSession.bConnected := FALSE;
+    nState := 99; // Drain state: udiLastAckSeq released after child FBs clear
+END_IF;
+
+// A session that is disconnected invalidates all old MC echoes.
+IF NOT stSession.bConnected OR NOT bPlcQConnected THEN
+    bSnapshotValid := FALSE;
+    nServoState := 0;
+    bFreshTimerReset := TRUE;
+END_IF;
+
+// Settling timer is held only between the M10 write and the first read.
+tonSettle(IN := bSettleRun, PT := T#200MS);
+
+// ------------------------------------------------------------------
+// IDLE: accept exactly one command or one read-only refresh.
+// No automatic ON/OFF, no boot/reconnect/heartbeat-loss actuation.
+// ------------------------------------------------------------------
+IF (nState = 0) AND NOT bBusy THEN
+    bWriteReq := FALSE;
+    bReadReq := FALSE;
+    bSettleRun := FALSE;
+
+    IF fbReqEdge.Q THEN
+        bDone := FALSE;
+        bError := FALSE;
+        nCommError := 0;
+        bSnapshotValid := FALSE;
+        nServoState := 0;
+
+        IF (udiCmdSeq = 0) OR (udiCmdSeq = udiLastAckSeq) THEN
+            nCommandResult := 10; // Zero or duplicate command sequence
+            bDone := TRUE;
+            bError := TRUE;
+        ELSE
+            bLatchedOn := bRequestedOn;
+            udiLatchedSeq := udiCmdSeq;
+            bActiveIsCommand := TRUE;
+            bBusy := TRUE;
+            nState := 10; // Evaluate prechecks
+        END_IF;
+    ELSIF fbRefreshEdge.Q THEN
+        bDone := FALSE;
+        bError := FALSE;
+        nCommError := 0;
+        bSnapshotValid := FALSE; // Invalidate snapshot immediately on refresh start
+        nServoState := 0;
+        bActiveIsCommand := FALSE;
+        bBusy := TRUE;
+        nState := 70; // Evaluate refresh prechecks
+    END_IF;
+END_IF;
+
+// ------------------------------------------------------------------
+// STATE MACHINE
+// ------------------------------------------------------------------
+CASE nState OF
+    0:
+        ; // Idle
+
+    10: // Command pre-write recheck. If gated, ACK rejection immediately.
+        IF NOT bPermit THEN
+            nCommandResult := 11; // Uncommissioned
+        ELSIF NOT bHeartbeatFresh THEN
+            nCommandResult := 12; // Heartbeat stale
+        ELSIF NOT bEStopOK OR bSystemStop THEN
+            nCommandResult := 14; // E-Stop or global stop active
+        ELSIF NOT bPlcQConnected OR NOT stSession.bConnected THEN
+            nCommandResult := 16; // PLC-Q offline
+        ELSIF NOT bMachineStoppedVerified THEN
+            nCommandResult := 15; // Idle not verified
+        ELSIF bOtherMotionOwnerActive OR stSession.bBusy THEN
+            nCommandResult := 13; // Other producer busy
+        ELSE
+            nCommandResult := 0; // All gates clear
+        END_IF;
+
+        IF nCommandResult <> 0 THEN
+            udiLastAckSeq := udiLatchedSeq;
+            bBusy := FALSE;
+            bDone := TRUE;
+            bError := TRUE;
+            nState := 0;
+        ELSE
+            // ON request -> M10 = FALSE. OFF request -> M10 = TRUE.
+            bM10Write := NOT bLatchedOn;
+            eWriteDevice := DEV_M;
+            nWriteAddress := 10;
+            nWritePoints := 1;
+            bWriteBitMode := TRUE;
+            pWriteData := ADR(bM10Write);
+            nWriteDataSize := SIZEOF(bM10Write);
+            nState := 20; // Transition to write launch state
+        END_IF;
+
+    20: // Launch M10 write pulse
+        // Recheck gates immediately before launch. Gate loss between request
+        // acceptance and child execution must block the unsent write.
+        IF NOT bPermit OR NOT bHeartbeatFresh OR NOT bEStopOK OR bSystemStop
+            OR NOT bPlcQConnected OR NOT stSession.bConnected
+            OR NOT bMachineStoppedVerified OR bOtherMotionOwnerActive
+            OR stSession.bBusy THEN
+            nCommandResult := 14;
+            udiLastAckSeq := udiLatchedSeq;
+            bBusy := FALSE;
+            bDone := TRUE;
+            bError := TRUE;
+            nState := 0;
+        ELSE
+            bWriteReq := TRUE;
+            nState := 21; // Next scan: wait for completion
+        END_IF;
+
+    21: // Wait for M10 write completion
+        bWriteReq := FALSE; // Pulse falling edge
+        IF fbWrite.bDone THEN
+            bSettleRun := TRUE;
+            nState := 25; // Settling delay
+        ELSIF fbWrite.bError THEN
+            nCommError := fbWrite.nErrorID;
+            nCommandResult := 17;
+            udiLastAckSeq := udiLatchedSeq;
+            bBusy := FALSE;
+            bDone := TRUE;
+            bError := TRUE;
+            bSnapshotValid := FALSE;
+            nServoState := 90; // COMM_FAULT
+            nState := 0;
+        END_IF;
+
+    25: // Allow PLC scan to execute SET/RST M0 and OUT Y20..Y22 (200 ms)
+        IF tonSettle.Q THEN
+            bSettleRun := FALSE;
+            nState := 30; // Transition to Read M10 launch
+        END_IF;
+
+    30: // Launch Coherent Read 1/3: M10 (addr 10, 1 point)
+        IF stSession.bBusy OR bOtherMotionOwnerActive THEN
+            ; // Wait if socket temporarily busy
+        ELSE
+            eReadDevice := DEV_M;
+            nReadAddress := 10;
+            nReadPoints := 1;
+            bReadBitMode := TRUE;
+            pReadData := ADR(bM10Read);
+            nReadDataSize := SIZEOF(bM10Read);
+            bReadReq := TRUE;
+            nState := 31; // Next scan: wait for completion
+        END_IF;
+
+    31: // Wait for Read M10 completion
+        bReadReq := FALSE;
+        IF fbRead.bDone THEN
+            bM10Echo := bM10Read;
+            nState := 40; // Transition to Read M0..M3 launch
+        ELSIF fbRead.bError THEN
+            nCommError := fbRead.nErrorID;
+            nCommandResult := 17;
+            IF bActiveIsCommand THEN
+                udiLastAckSeq := udiLatchedSeq;
+            END_IF;
+            bBusy := FALSE;
+            bDone := TRUE;
+            bError := TRUE;
+            bSnapshotValid := FALSE;
+            nServoState := 90; // COMM_FAULT
+            nState := 0;
+        END_IF;
+
+    40: // Launch Coherent Read 2/3: M0..M3 (addr 0, 4 points)
+        IF stSession.bBusy THEN
+            ;
+        ELSE
+            eReadDevice := DEV_M;
+            nReadAddress := 0;
+            nReadPoints := 4;
+            bReadBitMode := TRUE;
+            pReadData := ADR(aM0M3Read);
+            nReadDataSize := SIZEOF(aM0M3Read);
+            bReadReq := TRUE;
+            nState := 41; // Next scan: wait for completion
+        END_IF;
+
+    41: // Wait for Read M0..M3 completion
+        bReadReq := FALSE;
+        IF fbRead.bDone THEN
+            bMasterOnEcho := aM0M3Read[0];
+            aAxisOverrideEcho[1] := aM0M3Read[1];
+            aAxisOverrideEcho[2] := aM0M3Read[2];
+            aAxisOverrideEcho[3] := aM0M3Read[3];
+            nState := 50; // Transition to Read Y20..Y22 launch
+        ELSIF fbRead.bError THEN
+            nCommError := fbRead.nErrorID;
+            nCommandResult := 17;
+            IF bActiveIsCommand THEN
+                udiLastAckSeq := udiLatchedSeq;
+            END_IF;
+            bBusy := FALSE;
+            bDone := TRUE;
+            bError := TRUE;
+            bSnapshotValid := FALSE;
+            nServoState := 90; // COMM_FAULT
+            nState := 0;
+        END_IF;
+
+    50: // Launch Coherent Read 3/3: Y20..Y22 (addr 20, 3 points)
+        IF stSession.bBusy THEN
+            ;
+        ELSE
+            eReadDevice := DEV_Y;
+            nReadAddress := 16#20; // Mitsubishi Y addresses are hexadecimal: Y20 = 16#20
+            nReadPoints := 3;
+            bReadBitMode := TRUE;
+            pReadData := ADR(aY20Y22Read);
+            nReadDataSize := SIZEOF(aY20Y22Read);
+            bReadReq := TRUE;
+            nState := 51; // Next scan: wait for completion
+        END_IF;
+
+    51: // Wait for Read Y20..Y22 completion
+        bReadReq := FALSE;
+        IF fbRead.bDone THEN
+            aServoOutputEcho[1] := aY20Y22Read[0];
+            aServoOutputEcho[2] := aY20Y22Read[1];
+            aServoOutputEcho[3] := aY20Y22Read[2];
+            nState := 60; // Complete and evaluate
+        ELSIF fbRead.bError THEN
+            nCommError := fbRead.nErrorID;
+            nCommandResult := 17;
+            IF bActiveIsCommand THEN
+                udiLastAckSeq := udiLatchedSeq;
+            END_IF;
+            bBusy := FALSE;
+            bDone := TRUE;
+            bError := TRUE;
+            bSnapshotValid := FALSE;
+            nServoState := 90; // COMM_FAULT
+            nState := 0;
+        END_IF;
+
+    60: // Evaluate coherent snapshot
+        IF udiSnapshotSeq = 16#FFFFFFFF THEN
+            udiSnapshotSeq := 1;
+        ELSE
+            udiSnapshotSeq := udiSnapshotSeq + 1;
+        END_IF;
+        bSnapshotValid := TRUE;
+        bFreshTimerReset := TRUE;
+
+        bAllOutputsOff :=
+            NOT aM0M3Read[0] AND NOT aM0M3Read[1]
+            AND NOT aM0M3Read[2] AND NOT aM0M3Read[3]
+            AND NOT aY20Y22Read[0] AND NOT aY20Y22Read[1]
+            AND NOT aY20Y22Read[2];
+
+        bMasterOffOverride :=
+            NOT aM0M3Read[0]
+            AND (aM0M3Read[1] OR aM0M3Read[2] OR aM0M3Read[3]);
+
+        bAxisEchoMismatch :=
+            (aY20Y22Read[0] <> (aM0M3Read[0] OR aM0M3Read[1]))
+            OR (aY20Y22Read[1] <> (aM0M3Read[0] OR aM0M3Read[2]))
+            OR (aY20Y22Read[2] <> (aM0M3Read[0] OR aM0M3Read[3]));
+
+        bReadbackMismatch := bAxisEchoMismatch
+            OR (bM10Read <> (NOT aM0M3Read[0]));
+
+        IF (bM10Read = FALSE) AND aM0M3Read[0] AND (bAxisEchoMismatch = FALSE)
+            AND aY20Y22Read[0] AND aY20Y22Read[1] AND aY20Y22Read[2] THEN
+            nServoState := 10; // ALL_OUTPUTS_ON
+        ELSIF (bM10Read = TRUE) AND NOT aM0M3Read[0]
+            AND NOT aM0M3Read[1] AND NOT aM0M3Read[2] AND NOT aM0M3Read[3]
+            AND NOT aY20Y22Read[0] AND NOT aY20Y22Read[1]
+            AND NOT aY20Y22Read[2] THEN
+            nServoState := 20; // ALL_OUTPUTS_OFF
+        ELSIF (bM10Read = TRUE) AND NOT aM0M3Read[0]
+            AND (aM0M3Read[1] OR aM0M3Read[2] OR aM0M3Read[3])
+            AND (bAxisEchoMismatch = FALSE) THEN
+            nServoState := 21; // MASTER_OFF_OVERRIDE_ACTIVE
+        ELSE
+            nServoState := 40; // READBACK_MISMATCH
+        END_IF;
+
+        IF bActiveIsCommand THEN
+            IF nServoState = 40 THEN
+                nCommandResult := 18; // ERROR_READBACK_MISMATCH
+            ELSIF bLatchedOn AND (nServoState <> 10) THEN
+                nCommandResult := 18;
+            ELSIF (NOT bLatchedOn) AND (nServoState <> 20) AND (nServoState <> 21) THEN
+                nCommandResult := 18;
+            ELSE
+                nCommandResult := 1; // ACCEPTED_ACK
+            END_IF;
+            udiLastAckSeq := udiLatchedSeq;
+        ELSE
+            ; // Read-only refresh updates snapshot only; does not overwrite command ACK/result
+        END_IF;
+        bBusy := FALSE;
+        bDone := TRUE;
+        bError := bActiveIsCommand AND (nCommandResult >= 10);
+        nState := 0;
+
+    70: // Read-only refresh precheck
+        IF NOT bPlcQConnected OR NOT stSession.bConnected THEN
+            nCommError := 16#E101;
+            bBusy := FALSE;
+            bDone := TRUE;
+            bError := TRUE;
+            bSnapshotValid := FALSE;
+            nServoState := 0;
+            nState := 0;
+        ELSIF stSession.bBusy OR bOtherMotionOwnerActive THEN
+            // Do not collide with an active motion owner. Drop refresh pulse.
+            bBusy := FALSE;
+            bDone := FALSE;
+            nState := 0;
+        ELSE
+            nState := 30; // Launch Coherent Read 1/3
+        END_IF;
+
+    99: // Drain state: wait for child FBs to clear before releasing arbiter and sequence ACK
+        IF NOT fbWrite.bBusy AND NOT fbRead.bBusy THEN
+            IF bActiveIsCommand THEN
+                udiLastAckSeq := udiLatchedSeq; // Acknowledge command simultaneously with arbiter release
+            END_IF;
+            bBusy := FALSE;
+            bDone := TRUE;
+            nState := 0;
+        END_IF;
+END_CASE;
+
+// Shared socket transaction execution. Only this FB is active when
+// bWriteReq/bReadReq is set; MAIN inhibits every other MC producer while
+// bBusy is TRUE, and this FB refuses to start while another owner is busy.
+fbWrite(
+    stSession := stSession,
+    bExecute := bWriteReq,
+    eDevice := eWriteDevice,
+    nStartAddr := nWriteAddress,
+    nPoints := nWritePoints,
+    bBitAccess := bWriteBitMode,
+    pData := pWriteData,
+    nDataSize := nWriteDataSize
+);
+
+fbRead(
+    stSession := stSession,
+    bExecute := bReadReq,
+    eDevice := eReadDevice,
+    nStartAddr := nReadAddress,
+    nPoints := nReadPoints,
+    bBitAccess := bReadBitMode,
+    pData := pReadData,
+    nDataSize := nReadDataSize
+);
+]]></ST>
+    </Implementation>
+    <LineIds Name="FB_ServoMasterEnable">
+      <LineId Id="1" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

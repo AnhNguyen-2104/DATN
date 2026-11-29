@@ -1,0 +1,8 @@
+PASS extraction: 476 lines from exact GX snapshot
+PASS output/module instruction comparison
+PASS scale, coordinate limits, existing interlock comparison
+PASS ST control-block token count comparison
+Not a compiler or hardware test. GX project has not been imported or modified.
+Existing 904 still requires verification of actual mechanical datum, direction and limits.
+GX snapshot SHA256: 17d553ef900138c7b3764409f654d4f0c06dfe9ff580db26ec7475b606019e97
+Diagnostic source SHA256: 81e5eac4b15bcfb7008ac659447e3859db08e1e41e33e7f76257612f39e1cea5

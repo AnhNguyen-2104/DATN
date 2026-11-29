@@ -1,0 +1,25 @@
+LD M111
+ANI XC
+ANI X8
+OUT Y10
+LD M112
+ANI XD
+ANI X9
+OUT Y11
+LD M113
+ANI XE
+ANI XA
+OUT Y12
+LD M114
+ANI XF
+ANI XB
+OUT Y13
+
+(* --------------------------------------------------------------------------------------------- *)
+(* M123 operator pulse: press ONLY with the robot on the pin latch, servo OFF, no motion.        *)
+(* M123 is a pulse input (Device Test / HMI), consumed on its rising edge by the deployed        *)
+(* ABS_Home program's CR set-zero FSM (SyncState = 70, bM123Edge := M123 AND NOT PrevM123).      *)
+(* It is NOT mapped to any Y coil here: MAIN keeps exclusive ownership of Y0/Y10..Y13/Y20..Y25.  *)
+(* The four LD/ANI/OUT branches above (M111..M114 -> Y10..Y13) are the restore start impulse   *)
+(* only; leave them unchanged. No IL rung is added for M123 - the HMI/Device Test bit drives it. *)
+(* --------------------------------------------------------------------------------------------- *)

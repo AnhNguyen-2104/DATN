@@ -1,0 +1,428 @@
+﻿=== 1. PCI LOCATION + Mccbd2 DRIVER FILES ===
+
+
+FriendlyName : PCI MELSEC CC-LINK Ver.2 Controller
+InstanceId   : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3E98375&0&78F0
+Status       : OK
+Problem      : CM_PROB_NONE
+Class        : Mccbd2
+ClassGuid    : {88fb5676-5c9c-11d4-badf-b000b0aaf036}
+
+
+
+
+DEVPKEY_Device_LocationInfo = PCI bus 4, device 15, function 0
+DEVPKEY_Device_LocationPaths = PCIROOT(0)#PCI(1E00)#PCI(0F00) ; ACPI(_SB_)#ACPI(PCI0)#ACPI(P0P1)#PCI(0F00)
+DEVPKEY_Device_BusNumber = 4
+DEVPKEY_Device_Address = 983040
+DEVPKEY_Device_DriverInfPath = oem76.inf
+DEVPKEY_Device_DriverVersion = 1.10.0.20
+DEVPKEY_Device_DriverProvider = MITSUBISHI ELECTRIC CORPORATION
+DEVPKEY_Device_DriverDate = 07/06/2016 07:00:00
+DEVPKEY_Device_InstallDate = 07/02/2026 14:25:52
+DEVPKEY_Device_HardwareIds = PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00 ; PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA ; PCI\VEN_10BA&DEV_0616&CC_028000 ; PCI\VEN_10BA&DEV_0616&CC_0280
+DEVPKEY_Device_CompatibleIds = PCI\VEN_10BA&DEV_0616&REV_00 ; PCI\VEN_10BA&DEV_0616 ; PCI\VEN_10BA&CC_028000 ; PCI\VEN_10BA&CC_0280 ; PCI\VEN_10BA ; PCI\CC_028000 ; PCI\CC_0280
+DEVPKEY_Device_Service = Mccbd2
+
+--- Win32_SystemDriver (Mccbd2 and related) ---
+
+
+Name        : Easysocket
+DisplayName : MITSUBISHI Easysocket Driver
+State       : Running
+StartMode   : Manual
+ServiceType : Kernel Driver
+PathName    : C:\Windows\system32\drivers\ECUsbd64.sys
+ExitCode    : 0
+Description : MITSUBISHI Easysocket Driver
+
+Name        : mccbd2
+DisplayName : PCI MELSEC CC-LINK Ver.2 Controller
+State       : Running
+StartMode   : Manual
+ServiceType : Kernel Driver
+PathName    : C:\Windows\system32\drivers\Mccbd22k.sys
+ExitCode    : 0
+Description : PCI MELSEC CC-LINK Ver.2 Controller
+
+Name        : MELFAusb
+DisplayName : MELFAusb
+State       : Running
+StartMode   : Manual
+ServiceType : Kernel Driver
+PathName    : C:\Windows\system32\drivers\MELFAusb.sys
+ExitCode    : 0
+Description : MELFAusb
+
+
+
+
+--- driver file versions ---
+FILE  : C:\Windows\System32\drivers\Mccbd22k.sys
+Size  : 65024
+MTime : 7/24/2024 7:16:42 AM
+Ver   : 
+ProdV : 
+Company: 
+Desc  : 
+Copyright: 
+--- OEM INF oem76.inf ---
+INF: C:\Windows\INF\oem76.inf  Size=2189  MTime=7/2/2026 2:25:52 PM
+
+=== 2. VENDOR FILES (CC-Link utils / DLLs) ===
+[SCAN] C:\Program Files\MELSOFT
+[SCAN] C:\Program Files (x86)\MELSOFT
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink.dll  | ver=1.630.0.1 | size=843776 | 4/16/2025 4:12:56 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField.dll  | ver=1.630.0.1 | size=434176 | 4/16/2025 3:38:16 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_1252.dll  | ver=1.630.0.1 | size=6737920 | 4/23/2025 2:39:52 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_932.dll  | ver=1.630.0.1 | size=6705152 | 4/16/2025 3:37:58 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_936.dll  | ver=1.630.0.1 | size=6701056 | 4/23/2025 1:47:16 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_949.dll  | ver=1.630.0.1 | size=6709248 | 4/23/2025 4:06:02 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLinkIEField_RC_950.dll  | ver=1.630.0.1 | size=6705152 | 4/23/2025 2:59:48 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_1252.dll  | ver=1.630.0.1 | size=798720 | 4/23/2025 2:39:48 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_932.dll  | ver=1.630.0.1 | size=770048 | 4/16/2025 4:12:56 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_936.dll  | ver=1.630.0.1 | size=770048 | 4/23/2025 1:47:12 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_949.dll  | ver=1.630.0.1 | size=774144 | 4/23/2025 4:06:00 PM
+  C:\Program Files (x86)\MELSOFT\DNaviZero\DNaviSatellite\DZDNaviSatellite_CCLink_RC_950.dll  | ver=1.630.0.1 | size=770048 | 4/23/2025 2:59:44 PM
+  C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECCClink.dll  | ver=15.40 | size=44032 | 10/2/2025 3:25:32 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECCPU_BOARD_CCLINK.dll  | ver=15.40 | size=45568 | 10/2/2025 3:25:16 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_A.dll  | ver=15.40 | size=37888 | 10/2/2025 3:25:10 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_LN.dll  | ver=15.40 | size=39936 | 10/2/2025 3:25:10 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_QN.dll  | ver=15.40 | size=41984 | 10/2/2025 3:25:10 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECHEADER_CCLINK_QNA.dll  | ver=15.40 | size=37888 | 10/2/2025 3:25:12 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\Communication\ECUNIT_BOARD_CCLINK.dll  | ver=15.40 | size=120320 | 10/2/2025 3:25:42 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\CommunicationW\ECCClink.dll  | ver=15.40 | size=20992 | 10/2/2025 3:18:10 AM
+  C:\Program Files (x86)\MELSOFT\Easysocket\CommunicationW\ECHEADER_CCLINK_R.dll  | ver=15.40 | size=17920 | 10/2/2025 3:18:00 AM
+  C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment.dll  | ver=1.630.0.1 | size=221184 | 4/16/2025 5:36:38 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_1252.dll  | ver=1.630.0.1 | size=37376 | 4/23/2025 2:38:20 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_932.dll  | ver=1.630.0.1 | size=27136 | 4/16/2025 5:36:38 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_936.dll  | ver=1.630.0.1 | size=29184 | 4/23/2025 1:43:28 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_949.dll  | ver=1.630.0.1 | size=28160 | 4/23/2025 4:07:08 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\GD2MainFrmCCLinkDeviceAssignment_RC_950.dll  | ver=1.630.0.1 | size=28672 | 4/23/2025 3:02:10 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\SCWOCCLinkConfig.dll  | ver=2.110.23.0 (2.110Q) | size=14336 | 4/15/2025 4:20:22 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit.dll  | ver=2.110.23.0 (2.110Q) | size=379392 | 4/15/2025 4:20:26 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkBaseEdit_RC.dll  | ver=2.110.23.0 (2.110Q) | size=120832 | 4/15/2025 4:20:26 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig.dll  | ver=2.110.23.0 (2.110Q) | size=74752 | 4/15/2025 4:20:26 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkConfig_RC.dll  | ver=2.110.23.0 (2.110Q) | size=8704 | 4/15/2025 4:20:26 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog.dll  | ver=2.110.23.0 (2.110Q) | size=191488 | 4/15/2025 4:20:26 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\SystemConfiguration\WOCCLinkDialog_RC.dll  | ver=2.110.23.0 (2.110Q) | size=25600 | 4/15/2025 4:20:28 PM
+  C:\Program Files (x86)\MELSOFT\GPPW3\MELSECLogAnalyzer.exe  | ver=1.0.0.0 | size=282624 | 2/28/2024 11:29:12 AM
+  C:\Program Files (x86)\MELSOFT\GPPW3\DialogPlugin\CCLinkDiag\ICCLinkDiag.dll  | ver=1.120.0.1 | size=5120 | 10/9/2025 3:43:44 AM
+  C:\Program Files (x86)\MELSOFT\GPPW3\Service\Native\Melco.GXW3.Controller.Online.Native.OnlineOperation.CClinkDiag.Impl.dll  | ver=1.120.0.1 | size=88576 | 10/9/2025 3:50:02 AM
+  C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\SCWOCCLinkConfig.dll  | ver=2.114.17.0 (2.114U) | size=17920 | 9/29/2025 4:10:58 PM
+  C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkBaseEdit.dll  | ver=2.114.17.0 (2.114U) | size=396288 | 9/29/2025 4:10:56 PM
+  C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkBaseEdit_RC.dll  | ver=2.114.17.0 (2.114U) | size=123904 | 9/29/2025 4:10:54 PM
+  C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkConfig.dll  | ver=2.114.17.0 (2.114U) | size=68608 | 9/29/2025 4:10:58 PM
+  C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkConfig_RC.dll  | ver=2.114.17.0 (2.114U) | size=11776 | 9/29/2025 4:10:54 PM
+  C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkDialog.dll  | ver=2.114.17.0 (2.114U) | size=191488 | 9/29/2025 4:10:58 PM
+  C:\Program Files (x86)\MELSOFT\GPPW3\SystemConfiguration\WOCCLinkDialog_RC.dll  | ver=2.114.17.0 (2.114U) | size=28160 | 9/29/2025 4:10:54 PM
+  C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\MSF_CCLink.dll  | ver=2.114.0.17(2.114U) | size=299520 | 9/30/2025 10:10:04 AM
+  C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\MSF_CCLinkIEF.dll  | ver=2.114.0.17(2.114U) | size=234496 | 9/30/2025 10:10:04 AM
+  C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\Svc_CCLink.dll  | ver=2.114.0.17(2.114U) | size=3048960 | 9/30/2025 10:10:22 AM
+  C:\Program Files (x86)\MELSOFT\MSF\ServiceManager\Svc_CCLinkIEF.dll  | ver=2.114.0.17(2.114U) | size=2300928 | 9/30/2025 10:10:22 AM
+[MISS DIR] C:\Program Files\Mitsubishi
+[MISS DIR] C:\Program Files (x86)\Mitsubishi
+[SCAN] C:\Windows\System32
+  C:\Windows\System32\drivers\Mccbd22k.sys  | ver= | size=65024 | 7/24/2024 7:16:42 AM
+  C:\Windows\System32\DriverStore\FileRepository\mccbd2.inf_amd64_7b285e1534899d2a\mccbd2.inf  | ver= | size=2189 | 7/24/2024 7:16:45 AM
+  C:\Windows\System32\DriverStore\FileRepository\mccbd2.inf_amd64_7b285e1534899d2a\Mccbd22k.cat  | ver= | size=9917 | 7/24/2024 7:16:41 AM
+[SCAN] C:\Windows\SysWOW64
+
+=== 3. REGISTRY (read-only) ===
+[KEY FOUND] HKLM:\SYSTEM\CurrentControlSet\Services\Mccbd2
+
+
+DisplayName  : @oem76.inf,%Mccbd2.DeviceDesc%;PCI MELSEC CC-LINK Ver.2 Controller
+ErrorControl : 1
+Group        : Extended base
+Start        : 3
+Type         : 1
+Version      : 26C
+TimeOut      : 30
+RetryCount   : 3
+StopBdReset  : 0
+ImagePath    : \SystemRoot\System32\drivers\Mccbd22k.sys
+FileDate     : 150821
+Owners       : {oem76.inf}
+PSPath       : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2
+PSParentPath : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services
+PSChildName  : Mccbd2
+PSDrive      : HKLM
+PSProvider   : Microsoft.PowerShell.Core\Registry
+
+
+
+
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Communication
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk0
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk1
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk3
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\SwInfomation
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Enum
+[KEY FOUND] HKLM:\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters
+
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00081
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00082
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00083
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00084
+[KEY NOT FOUND] HKLM:\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Device
+[KEY NOT FOUND] HKLM:\SYSTEM\CurrentControlSet\Services\Mccbd22k
+[KEY NOT FOUND] HKLM:\SYSTEM\CurrentControlSet\Services\Mccbd22k\Parameters
+[KEY FOUND] HKLM:\SYSTEM\CurrentControlSet\Services\EventLog\System\Mccbd2
+
+
+EventMessageFile : C:\Windows\System32\IoLogMsg.dll;C:\Windows\System32\drivers\Mccbd22k.sys
+TypesSupported   : 7
+PSPath           : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\EventLog\System\Mccbd2
+PSParentPath     : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\EventLog\System
+PSChildName      : Mccbd2
+PSDrive          : HKLM
+PSProvider       : Microsoft.PowerShell.Core\Registry
+
+
+
+
+[KEY FOUND] HKLM:\SOFTWARE\MITSUBISHI
+
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\MITSUBISHI\MelsecEasysocketBD
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\MITSUBISHI\SWnDN-REPROA
+[KEY FOUND] HKLM:\SOFTWARE\WOW6432Node\MITSUBISHI
+
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\COMMON
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DNaviPlus
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DNaviZero
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DZDataNavigatorServer
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\e-Manual Browser2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\e-Manual Viewer
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\Environment of MELSOFT
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSCommon
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketGOT
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketInv
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketMc
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketPc
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketSv
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\GNavi
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\GXSimulator3
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MELFINE
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MelsecEasysocket
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MMSClient
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MMSServer
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNavi
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNCforEIP
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNCforEIP(F)
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MSF
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\NNavi
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\NZDataNavigatorServer
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SNavi
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnD5-ACT
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-GPPW2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-GPPW3
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-LLUTL
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-MRC2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-MUCNF
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-PMCNF
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-UDM
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDNC-CCBD2-B
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDNN-VIEWER
+[KEY NOT FOUND] HKLM:\SOFTWARE\WOW6432Node\MELSOFT
+[KEY NOT FOUND] HKLM:\SOFTWARE\MITSUBISHI ELECTRIC
+[KEY NOT FOUND] HKLM:\SOFTWARE\WOW6432Node\MITSUBISHI ELECTRIC
+[KEY FOUND] HKCU:\SOFTWARE\MITSUBISHI
+
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\DNaviZero
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\e-Manual Browser2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\e-Manual Viewer
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\GXSimulator2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\SWnDN-GPPW2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\SWnDN-GPPW3
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\SWnDN-MRC2
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\SWnDN-PMCNF
+  SUBKEY: Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\SOFTWARE\MITSUBISHI\SystemConfiguration
+[KEY NOT FOUND] HKCU:\SOFTWARE\WOW6432Node\MITSUBISHI
+--- enumerate Mccbd2 service key values explicitly (reg query) ---
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2
+      DisplayName    REG_SZ    @oem76.inf,%Mccbd2.DeviceDesc%;PCI MELSEC CC-LINK Ver.2 Controller
+      ErrorControl    REG_DWORD    0x1
+      Group    REG_SZ    Extended base
+      Start    REG_DWORD    0x3
+      Type    REG_DWORD    0x1
+      Version    REG_SZ    26C
+      TimeOut    REG_DWORD    0x1e
+      RetryCount    REG_DWORD    0x3
+      StopBdReset    REG_DWORD    0x0
+      ImagePath    REG_EXPAND_SZ    \SystemRoot\System32\drivers\Mccbd22k.sys
+      FileDate    REG_SZ    150821
+      Owners    REG_MULTI_SZ    oem76.inf
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Communication
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Communication\CCBD2
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Communication\CCBD2\Parameters
+      Port_00001    REG_BINARY    434342443200000010004402000126200700140016004400480043435053000000000000000043435045
+      Port_00002    REG_BINARY    434342443200000010004402000126200700140016004400480043435053000000000000000043435045
+      Port_00003    REG_BINARY    434342443200000010004402000126200700140016004400480043435053000000000000000043435045
+      Port_00004    REG_BINARY    434342443200000010004402000126200700140016004400480043435053000000000000000043435045
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk0\Parameters
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk1
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk1\Parameters
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk2
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk2\Parameters
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk3
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Mcclnk3\Parameters
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00081
+      ManualFlg    REG_DWORD    0x0
+      IRQ    REG_DWORD    0x0
+      TPortMemoryBase    REG_DWORD    0x0
+      IOBase    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00082
+      ManualFlg    REG_DWORD    0x0
+      IRQ    REG_DWORD    0x0
+      TPortMemoryBase    REG_DWORD    0x0
+      IOBase    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00083
+      ManualFlg    REG_DWORD    0x0
+      IRQ    REG_DWORD    0x0
+      TPortMemoryBase    REG_DWORD    0x0
+      IOBase    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Parameters\Channel_00084
+      ManualFlg    REG_DWORD    0x0
+      IRQ    REG_DWORD    0x0
+      TPortMemoryBase    REG_DWORD    0x0
+      IOBase    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\SwInfomation
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\SwInfomation\Channel_00081
+      Station    REG_DWORD    0x1
+      BaudRate    REG_DWORD    0x4
+      Mode    REG_DWORD    0x200
+      ActionSetting    REG_DWORD    0x1
+      SubMstInfo    REG_DWORD    0x0
+      WdtInterval    REG_DWORD    0x0
+      LinkRefreshCycle    REG_DWORD    0x1
+      DataLinkMode    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\SwInfomation\Channel_00082
+      Station    REG_DWORD    0x1
+      BaudRate    REG_DWORD    0x4
+      Mode    REG_DWORD    0x0
+      ActionSetting    REG_DWORD    0x0
+      SubMstInfo    REG_DWORD    0x0
+      WdtInterval    REG_DWORD    0x0
+      LinkRefreshCycle    REG_DWORD    0x1
+      DataLinkMode    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\SwInfomation\Channel_00083
+      Station    REG_DWORD    0x1
+      BaudRate    REG_DWORD    0x4
+      Mode    REG_DWORD    0x0
+      ActionSetting    REG_DWORD    0x0
+      SubMstInfo    REG_DWORD    0x0
+      WdtInterval    REG_DWORD    0x0
+      LinkRefreshCycle    REG_DWORD    0x1
+      DataLinkMode    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\SwInfomation\Channel_00084
+      Station    REG_DWORD    0x1
+      BaudRate    REG_DWORD    0x4
+      Mode    REG_DWORD    0x0
+      ActionSetting    REG_DWORD    0x0
+      SubMstInfo    REG_DWORD    0x0
+      WdtInterval    REG_DWORD    0x0
+      LinkRefreshCycle    REG_DWORD    0x1
+      DataLinkMode    REG_DWORD    0x0
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Mccbd2\Enum
+      0    REG_SZ    PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3e98375&0&78F0
+      Count    REG_DWORD    0x1
+      NextInstance    REG_DWORD    0x1
+  
+--- enumerate class key MCCBD2 ---
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Class\{88fb5676-5c9c-11d4-badf-b000b0aaf036}
+      Class    REG_SZ    Mccbd2
+      ClassDesc    REG_SZ    @oem76.inf,%Mccbd2.ClassName%;MELSEC CC-Link Device
+  
+  HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Class\{88fb5676-5c9c-11d4-badf-b000b0aaf036}\0000
+      DriverDesc    REG_SZ    PCI MELSEC CC-LINK Ver.2 Controller
+      ProviderName    REG_SZ    MITSUBISHI ELECTRIC CORPORATION
+      DriverDateData    REG_BINARY    0080BF5619D7D101
+      DriverDate    REG_SZ    7-6-2016
+      DriverVersion    REG_SZ    1.10.0.20
+      InfPath    REG_SZ    oem76.inf
+      InfSection    REG_SZ    Mccbd2.INSTALL.NTamd64
+      MatchingDeviceId    REG_SZ    PCI\VEN_10BA&DEV_0616
+  
+
+=== 4. BOARD CONFIG PROJECT FILE SEARCH ===
+[SCAN] C:\Program Files\MELSOFT
+[SCAN] C:\Program Files (x86)\MELSOFT
+  C:\Program Files (x86)\MELSOFT\GPPW2\EXTDEV\extdev_builtinethernet1252.ini | 860 | 11/7/2013 12:00:04 PM
+  C:\Program Files (x86)\MELSOFT\GPPW2\EXTDEV\extdev_ethernet1252.ini | 860 | 11/7/2013 11:56:18 AM
+  C:\Program Files (x86)\MELSOFT\MNavi\CommunicationAbsorber\MNaviMesCCPU_1252.rc.dat | 156224 | 9/10/2019 6:00:50 PM
+  C:\Program Files (x86)\MELSOFT\MNavi\CommunicationAbsorber\MNaviMesCCPU_932.rc.dat | 81242 | 9/10/2019 6:00:50 PM
+  C:\Program Files (x86)\MELSOFT\MNavi\CommunicationAbsorber\MNaviMesCCPU_936.rc.dat | 156212 | 9/10/2019 6:00:50 PM
+  C:\Program Files (x86)\MELSOFT\MNavi\CommunicationAbsorber\MNaviMesCCPU_949.rc.dat | 156212 | 9/10/2019 6:00:50 PM
+  C:\Program Files (x86)\MELSOFT\MNavi\CommunicationAbsorber\MNaviMesCCPU_950.rc.dat | 156212 | 9/10/2019 6:00:50 PM
+  C:\Program Files (x86)\MELSOFT\MUCNF\FrameWindowPlugin\External\DEFITEM_AXIS_VIRTUAL_LINK.dat | 237 | 12/8/2022 9:54:58 AM
+  C:\Program Files (x86)\MELSOFT\PMCNF\Lang\en-US\MNaviMesCCPU.rc.dat | 156224 | 11/25/2022 10:37:44 AM
+  C:\Program Files (x86)\MELSOFT\PMCNF\Lang\ja-JP\MNaviMesCCPU.rc.dat | 81242 | 11/25/2022 10:37:44 AM
+  C:\Program Files (x86)\MELSOFT\PMCNF\Lang\zh-CN\MNaviMesCCPU.rc.dat | 156212 | 11/25/2022 10:37:44 AM
+[SCAN] C:\Users\aml\Documents
+  C:\Users\aml\Documents\server minecraft\ServerFiles-5.4\config\hostilenetworks.cfg | 2246 | 1/19/2026 5:26:45 PM
+[SCAN] C:\Users\Public\Documents
+[SCAN] C:\TwinCAT
+
+=== 5. ALL VEN_10BA DEVICES + OTHER MITSUBISHI FIELDBUS ===
+
+
+Name                   : PCI MELSEC CC-LINK Ver.2 Controller
+Manufacturer           : MITSUBISHI ELECTRIC CORPORATION
+DeviceID               : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3E98375&0&78F0
+Status                 : OK
+ConfigManagerErrorCode : CM_PROB_NONE
+Service                : Mccbd2
+PNPClass               : Mccbd2
+
+Name                   : AjinExtek AXT_PCIB_BPHD(64-Bit)
+Manufacturer           : Ajinextek Co., Ltd.
+DeviceID               : PCI\VEN_10B5&DEV_9050&SUBSYS_00835977&REV_02\4&3E98375&0&68F0
+Status                 : OK
+ConfigManagerErrorCode : CM_PROB_NONE
+Service                : AXTPCIB_64
+PNPClass               : AJINEXTEK
+
+
+
+
+--- all PCI\VEN_10BA* instances (incl non-present) ---
+
+
+Status       : OK
+Class        : Mccbd2
+FriendlyName : PCI MELSEC CC-LINK Ver.2 Controller
+InstanceId   : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3E98375&0&78F0
+Problem      : CM_PROB_NONE
+
+
+
+

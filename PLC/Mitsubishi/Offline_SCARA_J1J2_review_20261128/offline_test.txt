@@ -1,0 +1,19 @@
+OFFLINE ONLY: numerical model, not GX compile or PLC hardware test.
+PASS J1 zero: pulse=0 q=0 error=0
+PASS J2 zero: pulse=0 q=0 error=0
+PASS J1 previous negative: pulse=-3309 q=-99270 error=904
+PASS J2 previous positive: pulse=13649 q=491364 error=0
+PASS J1 upper boundary: pulse=900000 q=27000000 error=0
+PASS J1 above boundary: pulse=900001 q=27000030 error=904
+PASS J2 negative: pulse=-1 q=-36 error=904
+PASS signed hex FFFFFFFF: -1
+PASS signed hex 80000000: -2147483648
+PASS signed hex 7FFFFFFF: 2147483647
+PASS signed hex 00000000: 0
+PASS static output/limit lines unchanged from external 479-line source
+GX compile: NOT RUN
+PLC write: NOT RUN
+Actual geometry/axis direction and scale: NOT VERIFIED
+Existing external source interlock changes vs GX require commissioning review
+Original SHA256: eb5e2d6b2926641ad3366cce8363bf137627c47eb8948eb4855f9a5325f7fe95
+Candidate SHA256: e330d68c91b58581368c9307d68256d91a2feffd3e7cccc4735b1e2d52e058d0

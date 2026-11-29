@@ -1,0 +1,158 @@
+﻿[
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_msclient",
+        "DisplayName":  "Client for Microsoft Networks",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_tcpip",
+        "DisplayName":  "Internet Protocol Version 4 (TCP/IPv4)",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_lltdio",
+        "DisplayName":  "Link-Layer Topology Discovery Mapper I/O Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_implat",
+        "DisplayName":  "Microsoft Network Adapter Multiplexor Protocol",
+        "Enabled":  false
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_server",
+        "DisplayName":  "File and Printer Sharing for Microsoft Networks",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_lldp",
+        "DisplayName":  "Microsoft LLDP Protocol Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "neptunegev",
+        "DisplayName":  "Neptune GigE Vision Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_tcpip6",
+        "DisplayName":  "Internet Protocol Version 6 (TCP/IPv6)",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_rspndr",
+        "DisplayName":  "Link-Layer Topology Discovery Responder",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "HKR_neuGEVFilter",
+        "DisplayName":  "Neu GigEVision Image Filter Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "basler_pylonGEV",
+        "DisplayName":  "pylon GigE Vision Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "StGigE",
+        "DisplayName":  "OMRON SENTECH GigE Vision Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_pacer",
+        "DisplayName":  "QoS Packet Scheduler",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "HKR_neuGEVFilter",
+        "DisplayName":  "Neu GigEVision Image Filter Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "neptunegev",
+        "DisplayName":  "Neptune GigE Vision Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_lltdio",
+        "DisplayName":  "Link-Layer Topology Discovery Mapper I/O Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_implat",
+        "DisplayName":  "Microsoft Network Adapter Multiplexor Protocol",
+        "Enabled":  false
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "StGigE",
+        "DisplayName":  "OMRON SENTECH GigE Vision Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_lldp",
+        "DisplayName":  "Microsoft LLDP Protocol Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_server",
+        "DisplayName":  "File and Printer Sharing for Microsoft Networks",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_msclient",
+        "DisplayName":  "Client for Microsoft Networks",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_tcpip",
+        "DisplayName":  "Internet Protocol Version 4 (TCP/IPv4)",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "basler_pylonGEV",
+        "DisplayName":  "pylon GigE Vision Driver",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_rspndr",
+        "DisplayName":  "Link-Layer Topology Discovery Responder",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_tcpip6",
+        "DisplayName":  "Internet Protocol Version 6 (TCP/IPv6)",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_pacer",
+        "DisplayName":  "QoS Packet Scheduler",
+        "Enabled":  true
+    }
+]

@@ -1,0 +1,341 @@
+﻿
+
+DisplayName     : Beckhoff Support Info Report
+DisplayVersion  : 1.4.8.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\Support-Info-Report\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{DB18944B-3A70-487E-B1BF-CAF69D6AC308}
+
+DisplayName     : Beckhoff Target Browser
+DisplayVersion  : 2.0.126.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\Target-Browser\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{37331E3B-24A2-4C9F-ACFD-5596482DC0E1}
+
+DisplayName     : Beckhoff TE130x Scope View
+DisplayVersion  : 4.49.178.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\TE130x-Scope-View\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{2015137A-98B8-4BB8-BD20-17340B8406A4}
+
+DisplayName     : Beckhoff TE132x Bode Plot
+DisplayVersion  : 4.49.112.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\TE132x-Bode-Plot\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{D9093965-998C-442A-A032-97BD09328EEE}
+
+DisplayName     : Beckhoff TE9000 TwinSAFE Editor
+DisplayVersion  : 1.3.6.1
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\3.1\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{3E3F1B8F-2BA9-4266-9459-ECDD2B7DE914}
+
+DisplayName     : Beckhoff TF3110 TC3 Filter Designer
+DisplayVersion  : 4.49.78.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\TE131x-Filter-Designer\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{6707D6ED-7F68-42B6-9089-792A7D916260}
+
+DisplayName     : Beckhoff TF3300 Scope Server
+DisplayVersion  : 4.49.131.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\TF3300-Scope-Server\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{3D907F50-6FEF-4A2A-8A25-66B99E59DED4}
+
+DisplayName     : Beckhoff TF5210 TwinCAT 3 CNC Export
+DisplayVersion  : 3.1.3129.1
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{58405806-ACB6-46DA-9555-C4BBBDBAF78C}
+
+DisplayName     : Beckhoff TF6100 OPC-UA Server
+DisplayVersion  : 5.4.25.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\TF6100-OPC-UA\
+InstallDate     : 20260929
+UninstallString : MsiExec.exe /I{03EF8058-8427-4040-A24C-C7B4F7EE7ABB}
+
+DisplayName     : Beckhoff TF6310 TCP/IP
+DisplayVersion  : 3.3.26.0
+Publisher       : © Beckhoff Automation GmbH & Co. KG
+InstallLocation : C:\TwinCAT\Functions\TF6310-TCP-IP\
+InstallDate     : 20261015
+UninstallString : MsiExec.exe /I{BED581A4-5D3F-43BF-804A-556FA10DF65F}
+
+DisplayName     : Beckhoff TwinCAT 3 Application Runtime Libraries (x64)
+DisplayVersion  : 1.17.13.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\CommonComServer\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{13C3C61F-A932-4E59-80EF-4F7880F2CC3F}
+
+DisplayName     : Beckhoff TwinCAT 3 BlockDiagram
+DisplayVersion  : 1.5.21.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{37830FCE-19CF-496B-BB6A-195BF05F637F}
+
+DisplayName     : Beckhoff TwinCAT 3 Measurement
+DisplayVersion  : 3.4.3149.24
+Publisher       : Beckhoff Automation
+InstallLocation : 
+InstallDate     : 
+UninstallString : "C:\Program Files (x86)\InstallShield Installation Information\{9E3D9E3D-D0F8-448D-A601-4DE6C3855A94}\TC3-Measurement-Update.exe" -remove -runfromtemp
+
+DisplayName     : Beckhoff TwinCAT 3 Measurement Base
+DisplayVersion  : 4.49.56.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\TwinCAT Measurement\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{F6F89507-02AC-4D5B-9A0B-A53F88432229}
+
+DisplayName     : Beckhoff TwinCAT 3 Type System (x64)
+DisplayVersion  : 1.16.20.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\CommonComServer\TcTypeSystem\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{585E57B8-D549-4C04-AB05-33FFF82E540E}
+
+DisplayName     : Beckhoff TwinCAT 3 Type System (x64)
+DisplayVersion  : 1.17.15.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\CommonComServer\TcTypeSystem\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{C26882A9-0373-47A6-BA19-F298808097A7}
+
+DisplayName     : Beckhoff TwinCAT 3 Type System (x64)
+DisplayVersion  : 2.7.100.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\CommonComServer\TcTypeSystem\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{6FF40CEB-0D0B-4D02-9A0B-C8568701071F}
+
+DisplayName     : Beckhoff TwinCAT 3 x64 Driver Package
+DisplayVersion  : 3.1.4024.76
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{CC04713C-2D1E-46F4-83A6-99D9B6E13709}
+
+DisplayName     : Beckhoff TwinCAT 3.1 (Build 4024)
+DisplayVersion  : 3.1.4024.78
+Publisher       : © Beckhoff Automation GmbH & Co. KG
+InstallLocation : C:\TwinCAT\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /X{76BC4B7D-1608-4C2B-AB16-3711769A1A52}
+
+DisplayName     : Beckhoff TwinCAT AML DataExchange
+DisplayVersion  : 1.22.75.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\3.1\Components\Base\Addins\TwinCAT.AMLDataExchange\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{E6EABCDB-DE91-40D2-A2B9-41D6B3FD562D}
+
+DisplayName     : Beckhoff TwinCAT MeasurementCore
+DisplayVersion  : 3.3.415.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\TwinCAT Measurement\Core\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{6AEF869D-9831-427A-8A33-8F354741605E}
+
+DisplayName     : Beckhoff TwinCAT Multiuser
+DisplayVersion  : 1.0.23.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\Multiuser\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{52E7525C-F201-46A3-8B1D-AB44088F077F}
+
+DisplayName     : Beckhoff TwinCAT Multiuser Git
+DisplayVersion  : 1.0.5.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\TwinCAT\Functions\Multiuser\git\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{631ADEA8-2EAE-4688-8537-D2D7EFDECE97}
+
+DisplayName     : Beckhoff TwinCAT PnP Driver Package
+DisplayVersion  : 4.0.0.0
+Publisher       : Beckhoff Automation
+InstallLocation : C:\Users\aml\AppData\Local\Temp\TcDriver\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{F6B5CC53-7465-44A0-B6FE-2E801AB63AE7}
+
+DisplayName     : Beckhoff TwinCAT XAE Shell
+DisplayVersion  : 1.23.0.0
+Publisher       : Beckhoff Automation
+InstallLocation : 
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{7B6AC232-6EDF-4A31-8046-848D2C02D2AA}
+
+DisplayName     : CX-One_V4
+DisplayVersion  : 4.60.0005
+Publisher       : OMRON
+InstallLocation : C:\Program Files (x86)\OMRON\CX-One\
+InstallDate     : 20260923
+UninstallString : MsiExec.exe /I{FC56C930-5F6D-4002-BEF3-2B24476EFE5E}
+
+DisplayName     : CX-One_V4
+DisplayVersion  : 4.60.0005
+Publisher       : OMRON
+InstallLocation : C:\Program Files (x86)\OMRON\CX-One\
+InstallDate     : 20260923
+UninstallString : "C:\Program Files (x86)\InstallShield Installation Information\{FC56C930-5F6D-4002-BEF3-2B24476EFE5E}\setup.exe" -runfromtemp -l0x0409  -removeonly
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.620.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20250927
+UninstallString : 
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.620.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20250927
+UninstallString : 
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.630.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20260131
+UninstallString : 
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.605.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\GX works 3\
+InstallDate     : 20260111
+UninstallString : 
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.620.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20250927
+UninstallString : 
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.630G
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT
+InstallDate     : 20260131
+UninstallString : "C:\Program Files (x86)\InstallShield Installation Information\{503ECC02-4461-4D63-B587-83C16E944F07}\setup.exe" -runfromtemp -l0x0409 anything -removeonly
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.605.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\GX works 3\
+InstallDate     : 20260111
+UninstallString : 
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.630.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20260131
+UninstallString : 
+
+DisplayName     : GX Works2
+DisplayVersion  : 1.630.00001
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20260131
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.120.04296
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20260131
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.120.04296
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20260131
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.80.03045
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\GX works 3\
+InstallDate     : 20260111
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.96.03541
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20250927
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.96.03541
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20250927
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.80.03045
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\GX works 3\
+InstallDate     : 20260111
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.120.04296
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20260131
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.96.03541
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20250927
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.96.03541
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20250927
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.120.04296
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\
+InstallDate     : 20260131
+UninstallString : 
+
+DisplayName     : GX Works3
+DisplayVersion  : 1.120A
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT
+InstallDate     : 20260131
+UninstallString : "C:\Program Files (x86)\InstallShield Installation Information\{3C1033A8-038C-48CA-9254-1CDE9EEE780A}\setup.exe" -runfromtemp -l0x0409  -removeonly
+
+DisplayName     : GX Works3 Open I/F
+DisplayVersion  : 1.3.0
+Publisher       : MITSUBISHI ELECTRIC CORPORATION
+InstallLocation : C:\Program Files (x86)\MELSOFT\GPPW3\
+InstallDate     : 20260109
+UninstallString : MsiExec.exe /X{14A6B65A-390F-40CB-89E1-CB71DAB00DCF}
+
+
+
+

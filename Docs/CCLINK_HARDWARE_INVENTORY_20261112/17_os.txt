@@ -1,0 +1,12 @@
+﻿
+
+Caption        : Microsoft Windows 10 Enterprise LTSC
+Version        : 10.0.19044
+BuildNumber    : 19044
+OSArchitecture : 64-bit
+InstallDate    : 9/27/2025 1:08:37 PM
+LastBootUpTime : 11/11/2026 4:58:24 PM
+
+
+
+

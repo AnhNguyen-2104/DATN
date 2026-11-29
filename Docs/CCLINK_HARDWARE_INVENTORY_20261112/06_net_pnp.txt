@@ -1,0 +1,110 @@
+﻿
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (PPPOE)
+InstanceId         : SWD\MSRRAS\MS_PPPOEMINIPORT
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : Unknown
+Class              : Net
+FriendlyName       : Realtek USB GbE Family Controller
+InstanceId         : USB\VID_0BDA&PID_8153\DF13EC1AC3022F86
+Problem            : CM_PROB_PHANTOM
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (PPTP)
+InstanceId         : SWD\MSRRAS\MS_PPTPMINIPORT
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (IKEv2)
+InstanceId         : SWD\MSRRAS\MS_AGILEVPNMINIPORT
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : Microsoft Kernel Debug Network Adapter
+InstanceId         : ROOT\KDNIC\0000
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : Tailscale Tunnel
+InstanceId         : SWD\WINTUN\{37217669-42DA-4657-A55B-0D995D328250}
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (Network Monitor)
+InstanceId         : SWD\MSRRAS\MS_NDISWANBH
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (IP)
+InstanceId         : SWD\MSRRAS\MS_NDISWANIP
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : Intel(R) 82579LM Gigabit Network Connection
+InstanceId         : PCI\VEN_8086&DEV_1502&SUBSYS_00008086&REV_04\3&11583659&0&C8
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (SSTP)
+InstanceId         : SWD\MSRRAS\MS_SSTPMINIPORT
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : Intel(R) I350 Gigabit Network Connection
+InstanceId         : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0008
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : Intel(R) I350 Gigabit Network Connection #2
+InstanceId         : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0108
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+InstanceId         : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00\4&24EEA448&0&00E5
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (IPv6)
+InstanceId         : SWD\MSRRAS\MS_NDISWANIPV6
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+Status             : OK
+Class              : Net
+FriendlyName       : WAN Miniport (L2TP)
+InstanceId         : SWD\MSRRAS\MS_L2TPMINIPORT
+Problem            : CM_PROB_NONE
+ProblemDescription : 
+
+
+
+

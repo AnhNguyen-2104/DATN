@@ -1,0 +1,76 @@
+======================================================================
+STRICT UI SMOKE VERIFICATION: --offline-calibration
+======================================================================
+Starting isolated offline process: PlateVision50_V2.exe --offline-calibration
+Process started with PID: 25956
+Found main window title: DATN | OFFLINE CALIBRATION / NO HARDWARE
+
+Verifying required visual tree controls...
+  Found control: Video File Path TextBox (ID: CalibVideoPathBox)
+  Found control: LOAD Path Button (ID: CalibLoadPathBtn)
+  Found control: BROWSE Button (ID: CalibOpenVideoBtn)
+  Found control: DEMO 1.avi Button (ID: CalibLoadDemoBtn)
+  Found control: REPLAY Button (ID: CalibPlayPauseBtn)
+  Found control: STOP Button (ID: CalibStopVideoBtn)
+  Found control: Video Status Text (ID: CalibVideoStatusText)
+  Found control: Centroid Text (ID: CalibCentroidText)
+  Found control: Tilt Angle Text (ID: CalibAngleText)
+  Found control: Metrics Text (ID: CalibMetricsText)
+  Found control: Video Preview Image (ID: CalibVideoPreview)
+
+Step 1: Set persistent path to nondefault '2.avi' and click LOAD...
+Status after LOAD: Playing: 2.avi (Frame 9)
+ASSERTION PASSED: Video status reflects '2.avi'.
+
+Waiting for 2.avi frames to advance to positive workpiece detection (up to 60s)...
+Detected workpiece at 14s! Centroid: X = 432.6 px, Y = 936.3 px, Angle: ? = 3.7ø (modulo 90ø), Metrics: Latency: 13 ms  |  Quality: 95 % (Frame 205)
+ASSERTION PASSED: Positive numeric centroid and angle verified in 2.avi.
+  Screenshot saved: E:\Orca\DATN\Docs\INTEGRATED_CALIBRATION_SMOKE_EVIDENCE\01_calibration_video_2_avi_detection.png
+
+Step 2: Test 'REPLAY' Button...
+Status after clicking Replay: Playing: 2.avi (Frame 10)
+ASSERTION PASSED: Replay retained the active nondefault file '2.avi'.
+
+Step 3: Switch to Gantry 4-Corner Preview and Test Blank Input (Fail-Closed)...
+  Found control: EVALUATE 4 CORNERS Button (ID: CalibEvaluateCornersBtn)
+  Found control: CLEAR Button (ID: CalibClearCornersBtn)
+  Found control: Gantry Status Banner (ID: CalibStatusBanner)
+  Found control: Center X TextBox (ID: CalibCenterXBox)
+  Found control: Center Y TextBox (ID: CalibCenterYBox)
+  Found control: Angle TextBox (ID: CalibAngleBox)
+  Found control: Pitch X TextBox (ID: CalibPitchXBox)
+  Found control: Pitch Y TextBox (ID: CalibPitchYBox)
+  Found control: Min X TextBox (ID: CalibBoundMinXBox)
+  Found control: Max X TextBox (ID: CalibBoundMaxXBox)
+  Found control: Min Y TextBox (ID: CalibBoundMinYBox)
+  Found control: Max Y TextBox (ID: CalibBoundMaxYBox)
+  Found control: P1 Text (ID: CalibP1Text)
+  Found control: P2 Text (ID: CalibP2Text)
+  Found control: P3 Text (ID: CalibP3Text)
+  Found control: P4 Text (ID: CalibP4Text)
+  Found control: Pitch Verify Text (ID: CalibPitchVerifyText)
+Clicking 'EVALUATE 4 CORNERS' with blank fields...
+Status with blank input: INPUT ERROR: All input fields are required and must not be blank.
+ASSERTION PASSED: Blank fields fail closed with explicit input error.
+  Screenshot saved: E:\Orca\DATN\Docs\INTEGRATED_CALIBRATION_SMOKE_EVIDENCE\02_gantry_invalid_blank.png
+
+Step 4: Populate Valid Sample Corner Geometry...
+Status with valid input: ALL 4 CORNERS IN BOUNDS: Inside entered bounds (not machine-verified).
+  P1: X =   114.14 mm, Y =   124.49 mm  [IN BOUNDS]
+  P2: X =    75.51 mm, Y =   114.14 mm  [IN BOUNDS]
+  P3: X =    85.86 mm, Y =    75.51 mm  [IN BOUNDS]
+  P4: X =   124.49 mm, Y =    85.86 mm  [IN BOUNDS]
+  Pitch: Calculated pitch / arithmetic consistency: X = 40.00 mm, Y = 40.00 mm
+ASSERTION PASSED: 4-corner coordinates and pitch consistency verified.
+  Screenshot saved: E:\Orca\DATN\Docs\INTEGRATED_CALIBRATION_SMOKE_EVIDENCE\03_gantry_valid_sample.png
+
+Step 5: Test Workspace Envelope Violation (MaxX = 110 mm)...
+Status with out-of-bounds input: OUT OF BOUNDS: P1 (114.14, 124.49) mm outside bounds [X: -500.0..110.0, Y: -500.0..500.0]
+P1 with out-of-bounds input: X =   114.14 mm, Y =   124.49 mm  [OUT OF BOUNDS]
+ASSERTION PASSED: Workspace envelope violation rejected with specific corner named.
+  Screenshot saved: E:\Orca\DATN\Docs\INTEGRATED_CALIBRATION_SMOKE_EVIDENCE\04_gantry_out_of_bounds.png
+
+======================================================================
+ALL STRICT UI SMOKE ASSERTIONS COMPLETED SUCCESSFULLY WITH ZERO FAILURES.
+======================================================================
+Closing test process PID: 25956

@@ -1,0 +1,248 @@
+GANTRY MENU BAR ENUMERATION  (PID 43688, frame hwnd 5638846)
+Captured: 2026-11-25 ~02:20 local, read-only.
+
+===== ROUTE A: Win32 HMENU (GetMenu / GetMenuItemCount / GetMenuItemStringW) =====
+GetMenu(5638846) returned HMENU = 0x0  (NULL).
+=> The GX Works2 frame has NO Win32 HMENU.  GetMenuItemCount/GetMenuStringW are inapplicable.
+=> VERDICT for the HMENU route: "not enumerable via HMENU".
+
+===== ROUTE B: MSAA OBJID_MENU on the frame =====
+AccessibleObjectFromWindow(5638846, OBJID_MENU=0xFFFFFFFD):
+  ROOT name='Application' children=0   -> no menu items exposed.
+
+===== ROUTE C: MSAA OBJID_CLIENT on the frame =====
+AccessibleObjectFromWindow(5638846, OBJID_CLIENT): 34 children, all role=0, name='' -> useless.
+
+===== ROUTE D (WORKS): MSAA on the XTPToolBar 'MenuBar' window =====
+The menu bar is actually a custom-drawn XTPToolBar:
+  XTPDockBar 'xtpBarBottom' hwnd=7278092 (0,1035,1920x25)
+    > XTPToolBar 'MenuBar' hwnd=794308 (0,1035,1920x25)
+AccessibleObjectFromWindow(794308, OBJID_CLIENT) yields:
+  ROOT name='MenuBar' children=14
+Top-level menus found (role=12 MENUITEM, with screen rects):
+  [1]  Project         loc=10,1037,53,21
+  [2]  Edit            loc=63,1037,36,21
+  [3]  Find/Replace    loc=99,1037,85,21
+  [4]  Compile         loc=184,1037,59,21
+  [5]  View            loc=243,1037,41,21
+  [6]  Online          loc=284,1037,51,21
+  [7]  Debug           loc=335,1037,51,21
+  [8]  Diagnostics     loc=386,1037,77,21
+  [9]  Tool            loc=463,1037,39,21
+  [10] Window          loc=502,1037,60,21
+  [11] Help            loc=562,1037,41,21
+  [12] Minimize Window loc=1870,1039,16,16
+  [13] Restore Window  loc=1886,1039,16,16
+  [14] Close Window    loc=1902,1039,16,16
+
+Compile menu submenu (exact strings):
+  Compile > Build
+  Compile > Online Program Change
+  Compile > Rebuild All
+  ('Display Compile Result...' is under the View menu, not Compile)
+
+Project menu: EXISTS ("Project").  It does NOT contain 'Rebuild All';
+'Rebuild All' lives under Compile.  Project submenu items (exact):
+  New..., Open..., Close, Save, Save As..., Compress/Unpack, Delete..., Verify...,
+  Project Revision, Change PLC Type..., Change Project Type, Object,
+  Intelligent Function Module, Open Other Data, Export to GX Developer Format File...,
+  Library, Security, Print(J)..., Print Preview(B)..., Print Window...,
+  Print Window Preview..., Printer Setup..., The Latest File, Start GX Developer(Z),
+  Exit (Q)
+
+===== RAW: Route A output =====
+HMENU=0
+
+===== RAW: Route D output (full MSAA MenuBar dump, depth 3) =====
+ROOT name='MenuBar' children=14
+[1] role=12 st=3145728 loc=10,1037,53,21 name='Project'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='New...'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Open...'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Close'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Save'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Save As...'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='Compress/Unpack'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [7] role=12 st=3178496 loc=0,0,0,0 name='Delete...'
+    [8] role=12 st=3178496 loc=0,0,0,0 name='Verify...'
+    [9] role=12 st=3178496 loc=0,0,0,0 name='Project Revision'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [10] role=12 st=3178496 loc=0,0,0,0 name='Change PLC Type...'
+    [11] role=12 st=3178496 loc=0,0,0,0 name='Change Project Type'
+    [12] role=12 st=3178496 loc=0,0,0,0 name='Object'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [13] role=12 st=3178496 loc=0,0,0,0 name='Intelligent Function Module'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [14] role=12 st=3178496 loc=0,0,0,0 name='Open Other Data'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [15] role=12 st=3178496 loc=0,0,0,0 name='Export to GX Developer Format File...'
+    [16] role=12 st=3178496 loc=0,0,0,0 name='Library'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [17] role=12 st=3178496 loc=0,0,0,0 name='Security'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [18] role=12 st=3178496 loc=0,0,0,0 name='Print(J)...'
+    [19] role=12 st=3178496 loc=0,0,0,0 name='Print Preview(B)...'
+    [20] role=12 st=3178496 loc=0,0,0,0 name='Print Window...'
+    [21] role=12 st=3178496 loc=0,0,0,0 name='Print Window Preview...'
+    [22] role=12 st=3178496 loc=0,0,0,0 name='Printer Setup...'
+    [23] role=12 st=3178496 loc=0,0,0,0 name='The Latest File'
+    [24] role=12 st=3178496 loc=0,0,0,0 name='Start GX Developer(Z)'
+    [25] role=12 st=3178496 loc=0,0,0,0 name='Exit (Q)'
+[2] role=12 st=3145728 loc=63,1037,36,21 name='Edit'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='Undo'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Redo'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Cut'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Copy'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Paste'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='Delete'
+    [7] role=12 st=3178496 loc=0,0,0,0 name='List Operands...'
+    [8] role=12 st=3178496 loc=0,0,0,0 name='Display Template'
+    [9] role=12 st=3178496 loc=0,0,0,0 name='Mark Template(Left)'
+    [10] role=12 st=3178496 loc=0,0,0,0 name='Mark Template(Right)'
+[3] role=12 st=3145728 loc=99,1037,85,21 name='Find/Replace'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='Cross Reference'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Device List'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Find Device'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Find Instruction'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Find Contact or Coil'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='Find String'
+    [7] role=12 st=3178496 loc=0,0,0,0 name='Replace Device'
+    [8] role=12 st=3178496 loc=0,0,0,0 name='Replace Instruction'
+    [9] role=12 st=3178496 loc=0,0,0,0 name='Replace String'
+    [10] role=12 st=3178496 loc=0,0,0,0 name='Change Open/Close Contact'
+    [11] role=12 st=3178496 loc=0,0,0,0 name='Device Batch Replace'
+    [12] role=12 st=3178496 loc=0,0,0,0 name='Register to Device Batch Replace'
+    [13] role=12 st=3178496 loc=0,0,0,0 name='Jump...'
+    [14] role=12 st=3178496 loc=0,0,0,0 name='Bookmark'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+[4] role=12 st=3145728 loc=184,1037,59,21 name='Compile'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='Build'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Online Program Change'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Rebuild All'
+[5] role=12 st=3145728 loc=243,1037,41,21 name='View'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='Toolbar'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Statusbar'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Color and Font...'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Docking Window'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Switch User Authentication Mode(J)...'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='Display Compile Result...'
+    [7] role=12 st=3178496 loc=0,0,0,0 name='Zoom'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [8] role=12 st=3178496 loc=0,0,0,0 name='Zoom Header/Body'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [9] role=12 st=3178496 loc=0,0,0,0 name='Open Header'
+    [10] role=12 st=3178496 loc=0,0,0,0 name='ST Monochrome Display'
+[6] role=12 st=3145728 loc=284,1037,51,21 name='Online'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='Read from PLC...'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Write to PLC...'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Verify with PLC...'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Remote Operation(S)...'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Redundant Operation...'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='Password/Keyword'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [7] role=12 st=3178496 loc=0,0,0,0 name='Soft Security Key Management...'
+    [8] role=12 st=3178496 loc=0,0,0,0 name='PLC Memory Operation'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [9] role=12 st=3178496 loc=0,0,0,0 name='Delete PLC Data...'
+    [10] role=12 st=3178496 loc=0,0,0,0 name='PLC User Data'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [11] role=12 st=3178496 loc=0,0,0,0 name='Export to ROM Format...'
+    [12] role=12 st=3178496 loc=0,0,0,0 name='Program Memory Batch Download'
+    [13] role=12 st=3178496 loc=0,0,0,0 name='Latch Data Backup'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [14] role=12 st=3178496 loc=0,0,0,0 name='PLC Module Change'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [15] role=12 st=3178496 loc=0,0,0,0 name='Set Clock...'
+    [16] role=12 st=3178496 loc=0,0,0,0 name='Register/Cancel Display Module Menu...'
+    [17] role=12 st=3178496 loc=0,0,0,0 name='Monitor'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [18] role=12 st=3178496 loc=0,0,0,0 name='Watch'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [19] role=12 st=3178496 loc=0,0,0,0 name='Local Device Batch Read +Save CSV'
+[7] role=12 st=3145728 loc=335,1037,51,21 name='Debug'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='Start/Stop Simulation'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Instructions Unsupported by Simulation'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Modify Value...'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Forced Input Output Registration/Cancellation...'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Device Test with Execution Condition'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [6] role=12 st=3178496 loc=0,0,0,0 name='Sampling Trace'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [7] role=12 st=3178496 loc=0,0,0,0 name='Scan Time Measurement...'
+    [8] role=12 st=3178496 loc=0,0,0,0 name='Step Execution'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [9] role=12 st=3178496 loc=0,0,0,0 name='Break Setting'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [10] role=12 st=3178496 loc=0,0,0,0 name='Skip Setting'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+[8] role=12 st=3145728 loc=386,1037,77,21 name='Diagnostics'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='PLC Diagnostics...'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Ethernet Diagnostics...'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='CC IE Control Diagnostics...'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='CC IE Field Diagnostics...'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='CC-Link IEF Basic Diagnostics...'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='MELSECNET Diagnostics...'
+    [7] role=12 st=3178496 loc=0,0,0,0 name='CC-Link Diagnostics...'
+    [8] role=12 st=3178496 loc=0,0,0,0 name='Sensor/Device Monitor...'
+    [9] role=12 st=3178496 loc=0,0,0,0 name='System Monitor...'
+    [10] role=12 st=3178496 loc=0,0,0,0 name='Online Module Change...'
+[9] role=12 st=3145728 loc=463,1037,39,21 name='Tool'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='IC Memory Card'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Check Program...'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Check Parameter...'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Clear All Parameters(F)...'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Check Device Duplication of Global Label'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='Device/Label Automatic-Assign Setting...'
+    [7] role=12 st=3178496 loc=0,0,0,0 name='Block Password...'
+    [8] role=12 st=3178496 loc=0,0,0,0 name='Confirm Memory Size...'
+    [9] role=12 st=3178496 loc=0,0,0,0 name='Delete Unused Device Comment(J)'
+    [10] role=12 st=3178496 loc=0,0,0,0 name='Merge Data...'
+    [11] role=12 st=3178496 loc=0,0,0,0 name='Set TEL Data/Connect via Modem'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [12] role=12 st=3178496 loc=0,0,0,0 name='Logging Configuration Tool...'
+    [13] role=12 st=3178496 loc=0,0,0,0 name='Realtime Monitor Function(Q)...'
+    [14] role=12 st=3178496 loc=0,0,0,0 name='Ethernet Adapter Module Configuration Tool...'
+    [15] role=12 st=3178496 loc=0,0,0,0 name='Built-in I/O Module Tool'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [16] role=12 st=3178496 loc=0,0,0,0 name='Check Intelligent Function Module Parameter'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [17] role=12 st=3178496 loc=0,0,0,0 name='Intelligent Function Module Tool'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [18] role=12 st=3178496 loc=0,0,0,0 name='Predefined Protocol Support Function'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [19] role=12 st=3178496 loc=0,0,0,0 name='Language Selection...'
+    [20] role=12 st=3178496 loc=0,0,0,0 name='Profile Management'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [21] role=12 st=3178496 loc=0,0,0,0 name='Key Customize...'
+    [22] role=12 st=3178496 loc=0,0,0,0 name='Options...'
+[10] role=12 st=3145728 loc=502,1037,60,21 name='Window'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='Cascade'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Tile Vertically'
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Tile Horizontally'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='Arrange Icons'
+    [5] role=12 st=3178496 loc=0,0,0,0 name='Close All'
+    [6] role=12 st=3178496 loc=0,0,0,0 name='More Window'
+    [7] role=12 st=3178496 loc=0,0,0,0 name='Other Window...'
+[11] role=12 st=3145728 loc=562,1037,41,21 name='Help'
+  [1] role=0 st=0 loc=0,0,0,0 name=''
+    [1] role=12 st=3178496 loc=0,0,0,0 name='GX Works2 Help...'
+    [2] role=12 st=3178496 loc=0,0,0,0 name='Operating Manual'
+      [1] role=0 st=0 loc=0,0,0,0 name=''
+    [3] role=12 st=3178496 loc=0,0,0,0 name='Connection to MITSUBISHI ELECTRIC FA Global Website...'
+    [4] role=12 st=3178496 loc=0,0,0,0 name='About...'
+[12] role=12 st=3145728 loc=1870,1039,16,16 name='Minimize Window'
+[13] role=12 st=3145728 loc=1886,1039,16,16 name='Restore Window'
+[14] role=12 st=3145728 loc=1902,1039,16,16 name='Close Window'

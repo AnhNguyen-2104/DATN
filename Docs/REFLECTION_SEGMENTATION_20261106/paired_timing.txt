@@ -1,0 +1,16 @@
+=== Paired Detector Timing Benchmark (100 Iterations in Release x64) ===
+
+1. User Screenshot (807x474):
+  Baseline Detector: 5.441 ms/call (183.8 fps)
+  Refined Detector:  5.172 ms/call (193.4 fps)
+  Delta:             -0.269 ms (-5.0%)
+
+2. Synthetic Reflection (800x600):
+  Baseline Detector: 6.130 ms/call (163.1 fps)
+  Refined Detector:  6.156 ms/call (162.4 fps)
+  Delta:             +0.025 ms (+0.4%)
+
+3. Raw Video Frame 464 (1440x1080):
+  Baseline Detector: 16.045 ms/call (62.3 fps)
+  Refined Detector:  16.490 ms/call (60.6 fps)
+  Delta:             +0.445 ms (+2.8%)

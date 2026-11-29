@@ -1,0 +1,12 @@
+flowchart LR
+    CAM1["Camera 01 - Basler USB (Station 1)"] --> WPF["WPF C#: PlateDetector, MidlineTracker, X/Y/theta"]
+    WPF -. "offline / supervised FIFO BENCH only" .-> TC["TwinCAT 3: ADS 851, FIFO, Encoder"]
+    TC -. "MC Protocol 3E TCP / not yet commissioned for AUTO" .-> Q["Mitsubishi PLC-Q: D100..D114 / M1000, M1001"]
+    Q -. "source design, field commissioning pending" .-> GANTRY["QD75 - Gantry XYZ - Glue Y25"]
+    WPF -- "CALIB manual commands (SET/START/STOP)" --> TC
+    TC --> IO["Crevis AO1 / DO0"]
+    IO --> MD["Inovance MD200"]
+    MD --> BELT["Conveyor"]
+    BELT --> ENC["Crevis ST-5114 encoder"]
+    ENC --> TC
+    CAM2["Camera 02 - Hikrobot GigE"] --> VIEW["WPF display only; SCARA reserved"]

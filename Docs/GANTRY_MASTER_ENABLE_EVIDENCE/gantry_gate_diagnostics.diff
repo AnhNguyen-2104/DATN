@@ -1,0 +1,670 @@
+# DIFF ARTIFACT: diagnostics fix against pre-diagnostic backup
+# Generated: 2026-11-06T17:17:11Z
+
+--- Docs/BACKUP_20261106_GANTRY_GATE_DIAGNOSTICS/GantryMasterEnableController.cs	2026-11-06 23:53:38.556211000 +0700
++++ App/Vision/Vision/GantryMasterEnableController.cs	2026-11-07 00:12:03.103074000 +0700
+@@ -31,6 +31,36 @@
+     CommFault = 90
+ }
+ 
++public enum GantryAdsTransportObservedState
++{
++    Unknown = 0,
++    Disconnected = 1,
++    ConnectedNotRun = 2,
++    ConnectedRun = 3,
++    OfflineInhibited = 4
++}
++
++public sealed record GantryMasterDiagnostics(
++    GantryAdsTransportObservedState AdsTransport,
++    bool RequiredSymbolsAvailable,
++    string[] MissingSymbols,
++    bool? PermitObserved,
++    bool? IdleVerifiedObserved,
++    bool? BusyObserved,
++    bool? SnapshotValidObserved,
++    uint? SnapshotSeqObserved)
++{
++    public static GantryMasterDiagnostics Unknown =>
++        new(GantryAdsTransportObservedState.Unknown, false, Array.Empty<string>(), null, null, null, null, null);
++
++    public static GantryMasterDiagnostics OfflineInhibited =>
++        new(GantryAdsTransportObservedState.OfflineInhibited, false, Array.Empty<string>(), null, null, null, null, null);
++
++    public static GantryMasterDiagnostics ForLink(GantryAdsTransportObservedState link) =>
++        new(link, false, Array.Empty<string>(), null, null, null, null, null);
++}
++
++
+ public sealed record GantryMasterEnableStatus(
+     bool SnapshotValid,
+     uint SnapshotSeq,
+@@ -46,6 +76,9 @@
+     bool IdleVerified,
+     uint CommErrorId)
+ {
++    public bool RequiredSymbolsAvailable { get; init; } = false;
++    public GantryMasterDiagnostics Diagnostics { get; init; } = GantryMasterDiagnostics.Unknown;
++
+     public static GantryMasterEnableStatus InitialOffline =>
+         new(
+             SnapshotValid: false,
+@@ -60,7 +93,11 @@
+             OutputEcho: new bool[] { false, false, false },
+             Permit: false,
+             IdleVerified: false,
+-            CommErrorId: 0);
++            CommErrorId: 0)
++        {
++            RequiredSymbolsAvailable = false,
++            Diagnostics = GantryMasterDiagnostics.Unknown
++        };
+ 
+     public string StateDescription =>
+         !SnapshotValid
+@@ -82,6 +119,77 @@
+                 ? FormattableString.Invariant($"OVERRIDES: M1={(AxisOverrideEcho[0] ? "ON" : "OFF")}, M2={(AxisOverrideEcho[1] ? "ON" : "OFF")}, M3={(AxisOverrideEcho[2] ? "ON" : "OFF")}")
+                 : "OVERRIDES: NONE";
+ }
++public static class GantryMasterGateDiagnostics
++{
++    public static string BuildDiagnosticsText(
++        GantryMasterEnableStatus status,
++        bool cacheStale,
++        bool neverPolled,
++        bool clientGateApproved = false)
++    {
++        var link = status.Diagnostics.AdsTransport;
++        string ads = link switch
++        {
++            GantryAdsTransportObservedState.OfflineInhibited => "OFFLINE (NO ADS SOCKETS / HEARTBEAT INHIBITED)",
++            GantryAdsTransportObservedState.Disconnected => "DISCONNECTED",
++            GantryAdsTransportObservedState.ConnectedNotRun => "CONNECTED (PLC NOT IN RUN)",
++            GantryAdsTransportObservedState.ConnectedRun => cacheStale
++                ? "CONNECTED (RUN) — OBSERVATION STALE >2.5S"
++                : "CONNECTED (RUN)",
++            _ => neverPolled ? "UNKNOWN (AWAITING FIRST COMPLETED POLL)" : "UNKNOWN (LAST POLL DID NOT OBSERVE LINK)"
++        };
++
++        string contract = link switch
++        {
++            GantryAdsTransportObservedState.OfflineInhibited => "NOT CHECKED (OFFLINE)",
++            GantryAdsTransportObservedState.ConnectedRun => status.RequiredSymbolsAvailable
++                ? "AVAILABLE (13/13 REQUIRED SYMBOLS)"
++                : "UNAVAILABLE / REQUIRED SYMBOLS UNREADABLE — verify deployed project/version",
++            _ => "NOT READ (NO ADS RUN LINK)"
++        };
++
++        string snapshot = !status.RequiredSymbolsAvailable
++            ? (link == GantryAdsTransportObservedState.ConnectedRun
++                ? "UNKNOWN (REQUIRED SYMBOLS UNREADABLE)"
++                : "UNKNOWN (NO RUNTIME CONTRACT)")
++            : cacheStale
++                ? $"STALE (CACHE >2.5S, gen={status.SnapshotSeq})"
++                : status.SnapshotValid
++                    ? $"VALID (gen={status.SnapshotSeq})"
++                    : $"INVALID / NOT REFRESHED (gen={status.SnapshotSeq})";
++
++        string permit = status.RequiredSymbolsAvailable && status.Diagnostics.PermitObserved.HasValue
++            ? (cacheStale
++                ? (status.Diagnostics.PermitObserved.Value ? "OPEN (LAST OBSERVED STALE >2.5S)" : "CLOSED (LAST OBSERVED STALE >2.5S)")
++                : (status.Diagnostics.PermitObserved.Value ? "OPEN" : "CLOSED"))
++            : "UNKNOWN (NO REMOTE VALUE)";
++
++        string idle = status.RequiredSymbolsAvailable && status.Diagnostics.IdleVerifiedObserved.HasValue
++            ? (cacheStale
++                ? (status.Diagnostics.IdleVerifiedObserved.Value ? "IDLE VERIFIED (LAST OBSERVED STALE >2.5S)" : "NOT IDLE / UNVERIFIED (LAST OBSERVED STALE >2.5S)")
++                : (status.Diagnostics.IdleVerifiedObserved.Value ? "IDLE VERIFIED" : "NOT IDLE / UNVERIFIED"))
++            : "UNKNOWN (NO REMOTE VALUE)";
++
++        string busy = status.RequiredSymbolsAvailable && status.Diagnostics.BusyObserved.HasValue
++            ? (cacheStale
++                ? (status.Diagnostics.BusyObserved.Value ? "BUSY (LAST OBSERVED STALE >2.5S)" : "READY (LAST OBSERVED STALE >2.5S)")
++                : (status.Diagnostics.BusyObserved.Value ? "BUSY" : "READY"))
++            : "UNKNOWN (NO REMOTE VALUE)";
++
++        return string.Join(Environment.NewLine, new[]
++        {
++            "CLIENT GATE: " + (clientGateApproved
++                ? "APPROVED (SOURCE ONLY; PHYSICAL READINESS NOT VERIFIED)"
++                : "LOCKED — SOURCE GATE PENDING; NOT COMMISSIONED FOR PHYSICAL ACTUATION."),
++            "ADS LINK: " + ads,
++            "RUNTIME CONTRACT: " + contract,
++            "MC SNAPSHOT: " + snapshot,
++            "REMOTE PERMIT: " + permit,
++            "REMOTE MOTION: " + idle,
++            "REMOTE MAILBOX: " + busy
++        });
++    }
++}
+ 
+ public sealed class GantryMasterEnableController
+ {
+@@ -473,45 +581,92 @@
+         }
+     }
+ 
++    public GantryMasterDiagnostics InspectDiagnostics() => ReadCurrentStatus().Diagnostics;
++
+     public GantryMasterEnableStatus ReadCurrentStatus()
+     {
++        if (!AppHardwareCapabilities.AllowAdsPolling)
++        {
++            return GantryMasterEnableStatus.InitialOffline with
++            {
++                Diagnostics = GantryMasterDiagnostics.OfflineInhibited
++            };
++        }
++
+         if (!_transport.IsConnected)
+         {
+-            return GantryMasterEnableStatus.InitialOffline;
++            return GantryMasterEnableStatus.InitialOffline with
++            {
++                Diagnostics = GantryMasterDiagnostics.ForLink(GantryAdsTransportObservedState.Disconnected)
++            };
+         }
+ 
+-        // W-05: Coherent status read - require ALL reads to succeed; reject partial/failed reads
+-        bool snapValid = false;
+-        uint sSeq = 0;
+-        uint ackSeq = 0;
+-        ushort resCode = 0;
+-        ushort stateCode = 0;
+-        bool busy = false;
+-        bool m10 = false;
+-        bool m0 = false;
+-        bool[]? ovs = null;
+-        bool[]? outs = null;
+-        bool permit = false;
+-        bool idle = false;
+-        uint commErr = 0;
++        if (!_transport.IsInRunState)
++        {
++            return GantryMasterEnableStatus.InitialOffline with
++            {
++                Diagnostics = GantryMasterDiagnostics.ForLink(GantryAdsTransportObservedState.ConnectedNotRun)
++            };
++        }
+ 
+-        bool ok = _transport.TryRead<bool>(SymSnapshotValid, out snapValid)
+-            && _transport.TryRead<uint>(SymSnapshotSeq, out sSeq)
+-            && _transport.TryRead<uint>(SymAckSeq, out ackSeq)
+-            && _transport.TryRead<ushort>(SymResult, out resCode)
+-            && _transport.TryRead<ushort>(SymState, out stateCode)
+-            && _transport.TryRead<bool>(SymBusy, out busy)
+-            && _transport.TryRead<bool>(SymM10Echo, out m10)
+-            && _transport.TryRead<bool>(SymMasterOnEcho, out m0)
+-            && _transport.TryRead<bool[]>(SymAxisOverrideEcho, out ovs)
+-            && _transport.TryRead<bool[]>(SymOutputEcho, out outs)
+-            && _transport.TryRead<bool>(SymPermit, out permit)
+-            && _transport.TryRead<bool>(SymIdleVerified, out idle)
+-            && _transport.TryRead<uint>(SymCommErrorId, out commErr);
++        // Execute EXACTLY ONE single-pass read of the 13 required symbols:
++        bool rSnapValid = _transport.TryRead<bool>(SymSnapshotValid, out bool snapValid);
++        bool rSnapSeq = _transport.TryRead<uint>(SymSnapshotSeq, out uint sSeq);
++        bool rAckSeq = _transport.TryRead<uint>(SymAckSeq, out uint ackSeq);
++        bool rRes = _transport.TryRead<ushort>(SymResult, out ushort resCode);
++        bool rState = _transport.TryRead<ushort>(SymState, out ushort stateCode);
++        bool rBusy = _transport.TryRead<bool>(SymBusy, out bool busy);
++        bool rM10 = _transport.TryRead<bool>(SymM10Echo, out bool m10);
++        bool rM0 = _transport.TryRead<bool>(SymMasterOnEcho, out bool m0);
++        bool rOvs = _transport.TryRead<bool[]>(SymAxisOverrideEcho, out var ovs) && ovs != null && ovs.Length >= 3;
++        bool rOuts = _transport.TryRead<bool[]>(SymOutputEcho, out var outs) && outs != null && outs.Length >= 3;
++        bool rPermit = _transport.TryRead<bool>(SymPermit, out bool permit);
++        bool rIdle = _transport.TryRead<bool>(SymIdleVerified, out bool idle);
++        bool rCommErr = _transport.TryRead<uint>(SymCommErrorId, out uint commErr);
++
++        bool allPresent = rSnapValid && rSnapSeq && rAckSeq && rRes && rState && rBusy && rM10 && rM0 && rOvs && rOuts && rPermit && rIdle && rCommErr;
++
++        string[] missingSymbols;
++        if (allPresent)
++        {
++            missingSymbols = Array.Empty<string>();
++        }
++        else
++        {
++            var missing = new System.Collections.Generic.List<string>(4);
++            if (!rSnapValid) missing.Add(SymSnapshotValid);
++            if (!rSnapSeq) missing.Add(SymSnapshotSeq);
++            if (!rAckSeq) missing.Add(SymAckSeq);
++            if (!rRes) missing.Add(SymResult);
++            if (!rState) missing.Add(SymState);
++            if (!rBusy) missing.Add(SymBusy);
++            if (!rM10) missing.Add(SymM10Echo);
++            if (!rM0) missing.Add(SymMasterOnEcho);
++            if (!rOvs) missing.Add(SymAxisOverrideEcho);
++            if (!rOuts) missing.Add(SymOutputEcho);
++            if (!rPermit) missing.Add(SymPermit);
++            if (!rIdle) missing.Add(SymIdleVerified);
++            if (!rCommErr) missing.Add(SymCommErrorId);
++            missingSymbols = missing.ToArray();
++        }
+ 
+-        if (!ok || !snapValid || ovs == null || ovs.Length < 3 || outs == null || outs.Length < 3)
++        var diag = new GantryMasterDiagnostics(
++            AdsTransport: GantryAdsTransportObservedState.ConnectedRun,
++            RequiredSymbolsAvailable: allPresent,
++            MissingSymbols: missingSymbols,
++            PermitObserved: rPermit ? permit : null,
++            IdleVerifiedObserved: rIdle ? idle : null,
++            BusyObserved: rBusy ? busy : null,
++            SnapshotValidObserved: rSnapValid ? snapValid : null,
++            SnapshotSeqObserved: rSnapSeq ? sSeq : null);
++
++        if (!allPresent)
+         {
+-            return GantryMasterEnableStatus.InitialOffline;
++            return GantryMasterEnableStatus.InitialOffline with
++            {
++                RequiredSymbolsAvailable = false,
++                Diagnostics = diag
++            };
+         }
+ 
+         return new GantryMasterEnableStatus(
+@@ -523,11 +678,15 @@
+             Busy: busy,
+             M10Echo: m10,
+             MasterOnEcho: m0,
+-            AxisOverrideEcho: ovs,
+-            OutputEcho: outs,
++            AxisOverrideEcho: ovs!,
++            OutputEcho: outs!,
+             Permit: permit,
+             IdleVerified: idle,
+-            CommErrorId: commErr);
++            CommErrorId: commErr)
++        {
++            RequiredSymbolsAvailable = true,
++            Diagnostics = diag
++        };
+     }
+ 
+     public static string DescribeResult(ServoCommandResult result) => result switch
+
+--- Docs/BACKUP_20261106_GANTRY_GATE_DIAGNOSTICS/MainWindow.OfflineEval.cs	2026-11-06 23:53:38.558229300 +0700
++++ App/Vision/MainWindow.OfflineEval.cs	2026-11-07 00:09:44.259237700 +0700
+@@ -360,15 +360,23 @@
+     private bool _isGantryMasterBusy;
+     private int _gantryStatusPollInFlight;
+     private volatile GantryMasterUiCache _gantryMasterUiCache =
+-        new(GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
++        new(GantryMasterEnableStatus.InitialOffline, DateTime.MinValue);
+     private DateTime _lastGantryPollAttemptUtc = DateTime.MinValue;
+     private string? _lastGantryMasterError;
+ 
+     private sealed record GantryMasterUiCache(
+         GantryMasterEnableStatus Status,
+-        bool TransportConnected,
+         DateTime CapturedUtc);
+ 
++    private const string GantryOfflineDiagnosticsText =
++        "CLIENT GATE: LOCKED — SOURCE GATE PENDING; NOT COMMISSIONED FOR PHYSICAL ACTUATION.\n" +
++        "ADS LINK: OFFLINE (NO ADS SOCKETS / HEARTBEAT INHIBITED)\n" +
++        "RUNTIME CONTRACT: NOT CHECKED (OFFLINE)\n" +
++        "MC SNAPSHOT: UNKNOWN (OFFLINE)\n" +
++        "REMOTE PERMIT: UNKNOWN (OFFLINE)\n" +
++        "REMOTE MOTION: UNKNOWN (OFFLINE)\n" +
++        "REMOTE MAILBOX: UNKNOWN (OFFLINE)";
++
+     // Hard client-side safety gate: uncommissioned by default (const false)
+     public const bool ClientGantryMasterCommissioningApproved = false;
+ 
+@@ -378,7 +386,7 @@
+         _gantryMasterCts?.Dispose();
+         _gantryMasterCts = null;
+         _lastGantryMasterError = null;
+-        _gantryMasterUiCache = new(GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
++        _gantryMasterUiCache = new(GantryMasterEnableStatus.InitialOffline, DateTime.MinValue);
+     }
+ 
+     private GantryMasterEnableController GetGantryMasterController() =>
+@@ -390,6 +398,13 @@
+         RenderGantryMasterUi();
+     }
+ 
++    private static string BuildGantryMasterDiagnosticsText(
++        GantryMasterEnableStatus status,
++        bool cacheStale,
++        bool neverPolled) =>
++        GantryMasterGateDiagnostics.BuildDiagnosticsText(
++            status, cacheStale, neverPolled, ClientGantryMasterCommissioningApproved);
++
+     private void RenderGantryMasterUi()
+     {
+         if (_closing || _isWindowClosed) return;
+@@ -407,19 +422,21 @@
+                 GantryMasterStatusText.Text = "COMMAND ECHO: UNKNOWN (NO SNAPSHOT / OFFLINE)";
+             if (GantryMasterOverrideText != null)
+                 GantryMasterOverrideText.Text = "OVERRIDES: STALE / UNKNOWN (SNAPSHOT INVALID)";
++            if (GantryMasterDiagnosticsText != null)
++                GantryMasterDiagnosticsText.Text = GantryOfflineDiagnosticsText;
+             return;
+         }
+ 
+-        // Local freshness: if older than 2.5s or transport disconnected, invalidate to InitialOffline
+         var cache = _gantryMasterUiCache;
+-        bool isStale = (DateTime.UtcNow - cache.CapturedUtc) > TimeSpan.FromMilliseconds(2500);
+-        var status = (!cache.TransportConnected || isStale)
+-            ? GantryMasterEnableStatus.InitialOffline
+-            : cache.Status;
++        bool neverPolled = cache.CapturedUtc == DateTime.MinValue;
++        bool cacheStale = neverPolled || (DateTime.UtcNow - cache.CapturedUtc) > TimeSpan.FromMilliseconds(2500);
++        var status = cache.Status;
++        bool clientApproved = ClientGantryMasterCommissioningApproved;
+ 
+-        bool canDispatch = ClientGantryMasterCommissioningApproved
+-            && cache.TransportConnected
+-            && !isStale
++        bool canDispatch = clientApproved
++            && status.Diagnostics.AdsTransport == GantryAdsTransportObservedState.ConnectedRun
++            && !cacheStale
++            && status.RequiredSymbolsAvailable
+             && status.SnapshotValid
+             && status.Permit
+             && status.IdleVerified
+@@ -428,18 +445,26 @@
+ 
+         GantryMasterOnBtn.IsEnabled = canDispatch;
+         GantryMasterOffBtn.IsEnabled = canDispatch;
+-        GantryMasterRefreshBtn.IsEnabled = cache.TransportConnected && !_isGantryMasterBusy;
++        GantryMasterRefreshBtn.IsEnabled = status.Diagnostics.AdsTransport == GantryAdsTransportObservedState.ConnectedRun
++            && !_isGantryMasterBusy;
+ 
+         if (GantryMasterStatusText != null)
+         {
+-            if (!string.IsNullOrEmpty(_lastGantryMasterError) && !status.SnapshotValid)
+-                GantryMasterStatusText.Text = "COMMAND ECHO: UNKNOWN / ERROR";
+-            else
+-                GantryMasterStatusText.Text = status.StateDescription;
++            GantryMasterStatusText.Text = !status.RequiredSymbolsAvailable
++                ? "COMMAND ECHO: UNKNOWN (RUNTIME CONTRACT UNAVAILABLE / SYMBOLS UNREADABLE)"
++                : cacheStale
++                    ? "COMMAND ECHO: STALE / UNKNOWN (CACHE >2.5S)"
++                    : status.StateDescription;
+         }
+ 
+         if (GantryMasterOverrideText != null)
+-            GantryMasterOverrideText.Text = status.OverrideDescription;
++        {
++            GantryMasterOverrideText.Text = !status.RequiredSymbolsAvailable
++                ? "OVERRIDES: UNKNOWN (RUNTIME CONTRACT UNAVAILABLE / SYMBOLS UNREADABLE)"
++                : cacheStale
++                    ? "OVERRIDES: STALE / UNKNOWN (CACHE >2.5S)"
++                    : status.OverrideDescription;
++        }
+ 
+         if (GantryMasterGateText != null)
+         {
+@@ -448,21 +473,20 @@
+                 // Preserve distinct error message; periodic UI updater must NOT overwrite
+                 GantryMasterGateText.Text = _lastGantryMasterError;
+             }
++            else if (!clientApproved)
++            {
++                GantryMasterGateText.Text = "CLIENT GATE: LOCKED — SOURCE GATE PENDING; NOT COMMISSIONED FOR PHYSICAL ACTUATION.";
++            }
+             else
+             {
+                 GantryMasterGateText.Text = canDispatch
+-                    ? "COMMISSIONED: Ready for Master Enable commands."
+-                    : !ClientGantryMasterCommissioningApproved
+-                        ? "COMMISSIONING PENDING: Client safety gate locked. Physical Z-hold unverified."
+-                        : ("REMOTE GATE LOCKED: " +
+-                            (!cache.TransportConnected ? "Transport offline" :
+-                             isStale ? "Telemetry stale (>2.5s)" :
+-                             !status.SnapshotValid ? "Snapshot invalid" :
+-                             status.Busy ? "Busy" :
+-                             !status.Permit ? "Permit closed" :
+-                             !status.IdleVerified ? "Not idle" : "Pending"));
++                    ? "CLIENT GATE APPROVED: command dispatch permitted (source only; physical readiness not verified)."
++                    : "CLIENT GATE APPROVED: transport/remote gates block dispatch.";
+             }
+         }
++
++        if (GantryMasterDiagnosticsText != null)
++            GantryMasterDiagnosticsText.Text = BuildGantryMasterDiagnosticsText(status, cacheStale, neverPolled);
+     }
+ 
+     internal void UpdateGantryMasterUiState(LineStatus? lineStatus = null)
+@@ -489,23 +513,8 @@
+                 try
+                 {
+                     if (_closing || _isWindowClosed) return;
+-                    var transport = LineMailboxGateway.Instance.Transport;
+-                    bool connected = transport.IsConnected && transport.IsInRunState;
+-                    GantryMasterEnableStatus st;
+-                    if (!connected)
+-                    {
+-                        st = GantryMasterEnableStatus.InitialOffline;
+-                    }
+-                    else
+-                    {
+-                        var ctrl = GetGantryMasterController();
+-                        st = ctrl.ReadCurrentStatus();
+-                    }
+-
+-                    _gantryMasterUiCache = new GantryMasterUiCache(
+-                        (connected && st.SnapshotValid) ? st : GantryMasterEnableStatus.InitialOffline,
+-                        connected,
+-                        DateTime.UtcNow);
++                    var st = GetGantryMasterController().ReadCurrentStatus();
++                    _gantryMasterUiCache = new GantryMasterUiCache(st, DateTime.UtcNow);
+ 
+                     if (!_closing && !_isWindowClosed)
+                     {
+@@ -515,7 +524,7 @@
+                 catch
+                 {
+                     _gantryMasterUiCache = new GantryMasterUiCache(
+-                        GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
++                        GantryMasterEnableStatus.InitialOffline, DateTime.UtcNow);
+                 }
+                 finally
+                 {
+@@ -545,18 +554,14 @@
+             SetGantryMasterButtonsBusy(true);
+ 
+             // Execute BOTH dispatch and status read on background worker thread (zero ADS on dispatcher)
+-            var (res, status, isConn) = await Task.Run(async () =>
++            var (res, status) = await Task.Run(async () =>
+             {
+                 var r = await ctrl.RequestMasterEnableAsync(true, token);
+                 var s = ctrl.ReadCurrentStatus();
+-                bool c = LineMailboxGateway.Instance.Transport.IsConnected;
+-                return (r, s, c);
++                return (r, s);
+             }, token);
+ 
+-            _gantryMasterUiCache = new GantryMasterUiCache(
+-                status.SnapshotValid ? status : GantryMasterEnableStatus.InitialOffline,
+-                isConn,
+-                DateTime.UtcNow);
++            _gantryMasterUiCache = new GantryMasterUiCache(status, DateTime.UtcNow);
+ 
+             if (res.Success)
+             {
+@@ -604,18 +609,14 @@
+             SetGantryMasterButtonsBusy(true);
+ 
+             // Execute BOTH dispatch and status read on background worker thread (zero ADS on dispatcher)
+-            var (res, status, isConn) = await Task.Run(async () =>
++            var (res, status) = await Task.Run(async () =>
+             {
+                 var r = await ctrl.RequestMasterEnableAsync(false, token);
+                 var s = ctrl.ReadCurrentStatus();
+-                bool c = LineMailboxGateway.Instance.Transport.IsConnected;
+-                return (r, s, c);
++                return (r, s);
+             }, token);
+ 
+-            _gantryMasterUiCache = new GantryMasterUiCache(
+-                status.SnapshotValid ? status : GantryMasterEnableStatus.InitialOffline,
+-                isConn,
+-                DateTime.UtcNow);
++            _gantryMasterUiCache = new GantryMasterUiCache(status, DateTime.UtcNow);
+ 
+             if (res.Success)
+             {
+@@ -663,24 +664,24 @@
+             SetGantryMasterButtonsBusy(true);
+ 
+             // Execute BOTH refresh and status read on background worker thread (zero ADS on dispatcher)
+-            var (ok, status, isConn) = await Task.Run(async () =>
++            var (ok, status) = await Task.Run(async () =>
+             {
+                 bool refreshed = await ctrl.RequestRefreshAsync(token);
+                 var s = ctrl.ReadCurrentStatus();
+-                bool c = LineMailboxGateway.Instance.Transport.IsConnected;
+-                return (refreshed, s, c);
++                return (refreshed, s);
+             }, token);
+ 
+             if (ok && status.SnapshotValid)
+             {
+-                _gantryMasterUiCache = new GantryMasterUiCache(status, isConn, DateTime.UtcNow);
++                _gantryMasterUiCache = new GantryMasterUiCache(status, DateTime.UtcNow);
+                 _lastGantryMasterError = null;
+             }
+             else
+             {
+                 // R-3: If refresh failed or was unacknowledged, invalidate cached snapshot and show error
+                 _gantryMasterUiCache = new GantryMasterUiCache(
+-                    GantryMasterEnableStatus.InitialOffline, isConn, DateTime.MinValue);
++                    GantryMasterEnableStatus.InitialOffline with { Diagnostics = status.Diagnostics },
++                    DateTime.MinValue);
+                 _lastGantryMasterError = "REFRESH FAILED: Echo refresh request unacknowledged or invalid snapshot.";
+             }
+         }
+@@ -691,7 +692,7 @@
+         catch (Exception ex)
+         {
+             _gantryMasterUiCache = new GantryMasterUiCache(
+-                GantryMasterEnableStatus.InitialOffline, false, DateTime.MinValue);
++                GantryMasterEnableStatus.InitialOffline, DateTime.MinValue);
+             _lastGantryMasterError = "REFRESH ERROR: " + ex.Message;
+         }
+         finally
+
+--- Docs/BACKUP_20261106_GANTRY_GATE_DIAGNOSTICS/MainWindow.xaml	2026-11-06 23:53:38.560301800 +0700
++++ App/Vision/MainWindow.xaml	2026-11-07 00:01:04.251964800 +0700
+@@ -593,7 +593,7 @@
+                   <TextBlock x:Name="CalibModeBadge" Text="OFFLINE EVALUATION &amp; GEOMETRIC PREVIEW" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource ScadaTeal}"/>
+                 </Border>
+               </StackPanel>
+-              <TextBlock Grid.Column="1" Text="[PURE MATHEMATICAL PREVIEW ONLY · NO LIVE MC / ADS ROBOT WRITER]" Foreground="{StaticResource ScadaAmber}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0"/>
++              <TextBlock Grid.Column="1" Text="[4-CORNER GEOMETRIC PREVIEW ONLY · MASTER ENABLE SOURCE GATED PENDING COMMISSIONING]" Foreground="{StaticResource ScadaAmber}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0"/>
+               <Button Grid.Column="2" Content="RETURN TO AUTO / LINE OVERVIEW" Click="ReturnToAuto_Click" MinHeight="26" Padding="12,2" FontSize="10" Background="#1B2B3A" Foreground="{StaticResource ScadaTextPrimary}"/>
+             </Grid>
+           </Border>
+@@ -768,6 +768,7 @@
+                               <TextBlock x:Name="GantryMasterStatusText" Text="COMMAND ECHO: UNKNOWN (NO SNAPSHOT / OFFLINE)" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource ScadaAmber}" TextWrapping="Wrap" Margin="0,2,0,4"/>
+                               <TextBlock x:Name="GantryMasterOverrideText" Text="OVERRIDES: STALE / UNKNOWN (SNAPSHOT INVALID)" FontSize="9" Foreground="{StaticResource ScadaTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                               <TextBlock x:Name="GantryMasterGateText" Text="COMMISSIONING PENDING: Live gate closed · No UI bypass" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource ScadaRed}" TextWrapping="Wrap"/>
++                              <TextBlock x:Name="GantryMasterDiagnosticsText" Text="DIAGNOSTICS: INITIALIZING" FontSize="8.5" FontFamily="Consolas" Foreground="{StaticResource ScadaTextSecondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                             </StackPanel>
+                           </Border>
+                         </StackPanel>
+
+--- Docs/BACKUP_20261106_GANTRY_GATE_DIAGNOSTICS/Program.cs	2026-11-06 23:53:38.563171800 +0700
++++ App/Tests/Program.cs	2026-11-07 00:12:42.983516000 +0700
+@@ -4448,6 +4448,97 @@
+ var resRefreshPulseFail = gmeCtrlRefreshPulseFail.RequestRefreshAsync(new CancellationTokenSource(150).Token).GetAwaiter().GetResult();
+ Check("gme refresh pulse fail: unconfirmed release returns false (R-1)", !resRefreshPulseFail);
+ 
++// =====================================================================
++// 12. GANTRY MASTER ENABLE DIAGNOSTICS & TRUTH TABLE TESTS
++// =====================================================================
++Console.WriteLine("GANTRY MASTER ENABLE DIAGNOSTICS TRUTH TABLE TESTS:");
++
++// Test 23: InitialOffline before poll
++var initStatus = PlateVision50.Vision.GantryMasterEnableStatus.InitialOffline;
++Check("gme diag: InitialOffline has AdsTransport=Unknown",
++    initStatus.Diagnostics.AdsTransport == PlateVision50.Vision.GantryAdsTransportObservedState.Unknown);
++Check("gme diag: InitialOffline has RequiredSymbolsAvailable=false",
++    !initStatus.RequiredSymbolsAvailable);
++var diagTextInit = PlateVision50.Vision.GantryMasterGateDiagnostics.BuildDiagnosticsText(
++    initStatus, cacheStale: false, neverPolled: true, clientGateApproved: false);
++Check("gme diag: InitialOffline text shows awaiting first poll",
++    diagTextInit.Contains("AWAITING FIRST COMPLETED POLL"));
++
++// Test 24: Actual ReadCurrentStatus on disconnected transport returns Diagnostics.AdsTransport=Disconnected
++var gmeTransDisc = new FakeAdsMailboxTransport { IsConnected = false, IsInRunState = false };
++var gmeCtrlDisc = new PlateVision50.Vision.GantryMasterEnableController(gmeTransDisc);
++var statusDisc = gmeCtrlDisc.ReadCurrentStatus();
++Check("gme diag disconnected: ReadCurrentStatus reports AdsTransport=Disconnected",
++    statusDisc.Diagnostics.AdsTransport == PlateVision50.Vision.GantryAdsTransportObservedState.Disconnected);
++Check("gme diag disconnected: RequiredSymbolsAvailable is false",
++    !statusDisc.RequiredSymbolsAvailable);
++var diagTextDisc = PlateVision50.Vision.GantryMasterGateDiagnostics.BuildDiagnosticsText(statusDisc, false, false);
++Check("gme diag disconnected: DiagnosticsText shows DISCONNECTED",
++    diagTextDisc.Contains("ADS LINK: DISCONNECTED"));
++
++// Test 25: Actual ReadCurrentStatus on connected transport but not in RUN returns ConnectedNotRun
++var gmeTransNotRun = new FakeAdsMailboxTransport { IsConnected = true, IsInRunState = false };
++var gmeCtrlNotRun = new PlateVision50.Vision.GantryMasterEnableController(gmeTransNotRun);
++var statusNotRun = gmeCtrlNotRun.ReadCurrentStatus();
++Check("gme diag not in RUN: ReadCurrentStatus reports AdsTransport=ConnectedNotRun",
++    statusNotRun.Diagnostics.AdsTransport == PlateVision50.Vision.GantryAdsTransportObservedState.ConnectedNotRun);
++Check("gme diag not in RUN: RequiredSymbolsAvailable is false",
++    !statusNotRun.RequiredSymbolsAvailable);
++var diagTextNotRun = PlateVision50.Vision.GantryMasterGateDiagnostics.BuildDiagnosticsText(statusNotRun, false, false);
++Check("gme diag not in RUN: DiagnosticsText shows PLC NOT IN RUN",
++    diagTextNotRun.Contains("CONNECTED (PLC NOT IN RUN)"));
++
++// Test 26: Actual ReadCurrentStatus on Connected RUN with missing required symbols
++var gmeTransMissingMailbox = new FakeAdsMailboxTransport { IsConnected = true, IsInRunState = true };
++// Only set SymPermit=true, omitting other 12 symbols
++gmeTransMissingMailbox.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymPermit, true);
++var gmeCtrlMissingMailbox = new PlateVision50.Vision.GantryMasterEnableController(gmeTransMissingMailbox);
++var statusMissingMailbox = gmeCtrlMissingMailbox.ReadCurrentStatus();
++Check("gme diag missing mailbox: reports AdsTransport=ConnectedRun",
++    statusMissingMailbox.Diagnostics.AdsTransport == PlateVision50.Vision.GantryAdsTransportObservedState.ConnectedRun);
++Check("gme diag missing mailbox: RequiredSymbolsAvailable is false",
++    !statusMissingMailbox.RequiredSymbolsAvailable);
++Check("gme diag missing mailbox: MissingSymbols is non-empty",
++    statusMissingMailbox.Diagnostics.MissingSymbols.Length > 0);
++Check("gme diag missing mailbox: unread idle is null not inferred false",
++    statusMissingMailbox.Diagnostics.IdleVerifiedObserved == null);
++var diagTextMissing = PlateVision50.Vision.GantryMasterGateDiagnostics.BuildDiagnosticsText(statusMissingMailbox, false, false);
++Check("gme diag missing mailbox: Diagnostics text reports symbols unreadable and verify deployed project",
++    diagTextMissing.Contains("UNAVAILABLE / REQUIRED SYMBOLS UNREADABLE — verify deployed project/version"));
++
++// Test 27: Stale snapshot with remote permit open preserves valid remote observation
++var gmeTransStalePreserve = new FakeAdsMailboxTransport();
++InitHealthyGmeTransport(gmeTransStalePreserve);
++gmeTransStalePreserve.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymSnapshotValid, false); // Stale/invalid MC
++gmeTransStalePreserve.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymPermit, true); // Remote permit OPEN
++var gmeCtrlStalePreserve = new PlateVision50.Vision.GantryMasterEnableController(gmeTransStalePreserve);
++var statusStalePreserve = gmeCtrlStalePreserve.ReadCurrentStatus();
++Check("gme diag stale snapshot: RequiredSymbolsAvailable is true when all 13 read",
++    statusStalePreserve.RequiredSymbolsAvailable);
++Check("gme diag stale snapshot: MissingSymbols is empty array (zero allocation)",
++    statusStalePreserve.Diagnostics.MissingSymbols.Length == 0);
++Check("gme diag stale snapshot: SnapshotValid is false",
++    !statusStalePreserve.SnapshotValid);
++Check("gme diag stale snapshot: preserves read Permit=true without defaulting to false",
++    statusStalePreserve.Permit && statusStalePreserve.Diagnostics.PermitObserved == true);
++var diagTextFresh = PlateVision50.Vision.GantryMasterGateDiagnostics.BuildDiagnosticsText(statusStalePreserve, cacheStale: false, neverPolled: false);
++Check("gme diag fresh: shows OPEN when fresh",
++    diagTextFresh.Contains("REMOTE PERMIT: OPEN"));
++var diagTextStale = PlateVision50.Vision.GantryMasterGateDiagnostics.BuildDiagnosticsText(statusStalePreserve, cacheStale: true, neverPolled: false);
++Check("gme diag stale: qualifies remote permit as LAST OBSERVED STALE >2.5S",
++    diagTextStale.Contains("OPEN (LAST OBSERVED STALE >2.5S)"));
++
++// Test 28: Tri-state remote gates (unreadable = null vs readable closed = false)
++var gmeTransPermitClosed = new FakeAdsMailboxTransport();
++InitHealthyGmeTransport(gmeTransPermitClosed);
++gmeTransPermitClosed.SetSymbol(PlateVision50.Vision.GantryMasterEnableController.SymPermit, false); // Explicitly closed
++var gmeCtrlPermitClosed = new PlateVision50.Vision.GantryMasterEnableController(gmeTransPermitClosed);
++var statusPermitClosed = gmeCtrlPermitClosed.ReadCurrentStatus();
++Check("gme diag tri-state: readable closed permit yields PermitObserved=false",
++    statusPermitClosed.Diagnostics.PermitObserved == false);
++var diagTextClosed = PlateVision50.Vision.GantryMasterGateDiagnostics.BuildDiagnosticsText(statusPermitClosed, false, false);
++Check("gme diag tri-state: shows REMOTE PERMIT: CLOSED when explicitly false",
++    diagTextClosed.Contains("REMOTE PERMIT: CLOSED"));
+ PlateVision50.Vision.LineMailboxProtocol.ProductionCommandSourceApproved = true;
+ 
+ Console.WriteLine("TOTAL_TEST_FAILURES="+failed);

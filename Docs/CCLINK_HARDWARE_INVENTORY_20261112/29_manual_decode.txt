@@ -1,0 +1,113 @@
+CC-Link board manual decode — raw evidence
+Source: C:\MELSEC\CCBD2\Manual\sh080527engaf.pdf (6,778,341 bytes, 352 PDF pages)
+Read-only text extraction; page cites are printed page + PDF page marker.
+
+=== 1. Station number / type ===
+Section 6.1, Table 6.1 "Parameter setting items list", printed p.6-2 (PDF p.130):
+"1) Sta. No./Type
+Sets a station No. and a type of the own station.
+Setting range Sta. No.: 0, 1 to 64 (Default: 1)
+Type: When Sta. No. is 0: Master station,
+When Sta. No. is 1 to 64: Local station (Default), Standby master station"
+
+Section 5.5 "Station Number Setting", printed p.5-14 (PDF p.126) only explains assignment rules
+(sequential, unused = reserved, unique); it does not override the 0=master / 1-64=local rule.
+
+Appendix 2.1, SB0061 "Host type (5E6H, b1)", printed p.App-19 (PDF p.285):
+"Indicates the station type of the host. OFF: Master station (station number 0)
+ON: Local station (station numbers 1 to 64)"
+
+=== 2. Transmission rate ===
+Section 6.1, Table 6.1 item 2), printed p.6-2 (PDF p.130):
+"2) Transmission rate Set the transmission speed of the CC-Link Ver.2 board.
+Setting item: 156kbps, 625kbps, 2.5Mbps, 5Mbps, 10Mbps (Default)"
+Manual gives SELECTABLE LABELS only; no numeric code/bit encoding is published.
+Section 5.6 "Transmission Rate and Mode Settings", printed p.5-15 (PDF p.127):
+"The transmission rate and mode settings are specified with the CC-Link Ver.2 Utility."
+
+=== 3. Mode ===
+Section 6.1, Table 6.1 item 3), printed p.6-2 (PDF p.130):
+"3) Mode Set the operation mode of the own station.
+Setting item: Remote net ver.1 mode (Default), Remote net ver.2 mode,
+Remote net additional mode, Offline"
+Manual defines mode as an enumerated selection; no numeric/bit encoding is published.
+
+=== 4. Occupied stations / standby master / link refresh / WDT ===
+Table 6.1, printed p.6-2 (PDF p.130):
+"5) Occupied Sta. Set the occupied station count by the own station.
+Setting item: occupies 1 station (Default), occupies 2 stations,
+occupies 3 stations, occupies 4 stations"
+"9) Standby master station No. Setting range: 0 to 64 (Default: 0)"
+"11) Driver WDT Monitoring Time (Unit: 8ms) Setting range: 1 to 32767 (Default: No setting)"
+"13) Link refresh cycle Setting range: 1 to 1000 (Default: No setting) (Unit: ms)"
+"6) Input for Err. Sta. Setting item: Hold, Clear (Default)"
+
+=== 5. ActionSetting ===
+No parameter or signal named "ActionSetting" exists in Table 6.1 (p.6-2) or in the
+SB/SW lists in Appendix 2 (pp.App-17 to App-28). NOT DEFINED in this manual.
+
+=== 6. Q80BD-J61BT11N capability ===
+Introduction, printed p.A-14 (PDF p.16):
+"Thank you for purchasing the Type Q80BD-J61BT11N, Q81BD-J61BT11
+CC-Link System Master/Local Interface Board."
+=> Master and Local supported.
+
+Appendix 11 "CC-Link Version", printed p.App-70 (PDF p.336):
+"The CC-Link Ver.2 board is defined as the Q80BD-J61BT11N /Q81BD-J61BT11 type
+CC-Link system master/local interface board supporting the extended cyclic points."
+=> Ver.1 and Ver.2 supported; Table 6.1 item 3 lists Ver.1/Ver.2/Additional/Offline.
+
+Section 3.2 Table 3.1, printed p.3-2 (PDF p.48):
+"Maximum number of connected stations 64"
+"Occupied station count (when mounted to local station)
+ In remote net ver.1 mode: 1 or 4 station(s)
+ In remote net ver.2 mode, remote net additional mode: 1 to 4 station(s)"
+"Number of boards that may be used in one system Maximum 4"
+
+Section 3.2.1, printed p.3-4 (PDF p.50):
+"Total 64"; limits: Remote I/O stations <= 64, Remote device stations <= 42,
+Local stations + standby master stations + intelligent device stations <= 26.
+
+Section 3.2 Table 3.2, printed p.3-3 (PDF p.49):
+Ver.2/additional max per system: RX/RY 8192 points, RWw 2048 points, RWr 2048 points.
+
+=== 7. Parameter backup tool / .cbd format ===
+Appendix 7 "Parameter backup/restore tool", printed p.App-56 to App-61 (PDF pp.322-327):
+documents the tool and file-name rules only; it does NOT publish the backup file
+format, extension, or field layout. Appendix 8 "Setting Checklists" (App-62..App-66)
+are paper forms, not a binary format.
+
+=== 8. Test_CC-Link.cbd observed structure (UNDECODED) ===
+File: C:\Users\aml\Desktop\Test_CC-Link.cbd
+Size: 704 bytes (0x2C0)
+Offsets of ASCII "CCBD2" within file: 0x00A, 0x023, 0x0FC, 0x18A, 0x210, 0x296
+(0x00A and 0x023 are the header signature + product string; 0x0FC/0x18A/0x210/0x296
+ are four identical 42-byte parameter records.)
+
+Header bytes:
+  0x000: 40 00 00 00 80 02 00 00 02 00
+  0x00A: "CCBD2" 00 01 00 00 00
+  0x010: 1A 07 02 11 18 33 02 00   (matches file mtime 2026-07-02 17:24:51 -> [INFERENCE] timestamp)
+  0x01C: "SWnDNC-CCBD2-B"
+  0x040: 20 00 00 00 20 00 00 00 60 02 00 00
+
+Parameter record skeleton (identical at 0x0FC, 0x18A, 0x210, 0x296), 42 bytes:
+  43 43 42 44 32 00 00 00 10 00 44 02 00 01 00 00 00 00 00 00 00 00 00 00 00 00
+  43 43 50 53 00 00 00 00 00 00 00 00 43 43 50 45
+  = "CCBD2" + 00 00 00 + 10 00 44 02 00 01 + 12x00 + "CCPS" + 8x00 + "CCPE"
+  Preceded by: 32-bit 0x40 / 0x1C / 0x2A length fields and 01 00 00 00 (meaning unknown).
+
+Structural observation (not manual-documented):
+Registry HKLM\SYSTEM\CurrentControlSet\Services\Mccbd2\Communication\CCBD2\Parameters
+  Port_00001..Port_00004 = 42-byte REG_BINARY:
+  43 43 42 44 32 00 00 00 10 00 44 02 00 01 26 20 07 00 14 00 16 00 44 00 48 00
+  43 43 50 53 00 00 00 00 00 00 00 00 43 43 50 45
+  Same "CCBD2"/"CCPS"/"CCPE" skeleton; the .cbd record has zeros in the 12 bytes
+  where the registry blob has 26 20 07 00 14 00 16 00 44 00 48 00.
+  Record semantics NOT documented -> UNDECODED.
+
+=== 9. Conclusion on manual bitfield coverage ===
+The manual does NOT define the Windows registry SwInfomation DWORD schema
+(Station, BaudRate, Mode, ActionSetting, SubMstInfo, WdtInterval, LinkRefreshCycle,
+DataLinkMode). It defines only the human-facing parameter items and their labels.
+Therefore numeric codes 0x4 / 0x200 / 0x1 cannot be decoded from this manual.

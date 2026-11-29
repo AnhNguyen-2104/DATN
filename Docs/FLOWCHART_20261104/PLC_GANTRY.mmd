@@ -1,0 +1,12 @@
+flowchart TD
+    S["TwinCAT chooses vertex 1..4"] --> READY{"PLC-Q idle, no alarm, previous ACK low?"}
+    READY -- No --> FAULT["Reject or latch fault"]
+    READY -- Yes --> PACK["Compute target X/Y/Z, V and DeltaX; D100..D114"]
+    PACK --> M0["Set and hold M1000=TRUE"]
+    M0 --> Q["PLC-Q / QD75: approach, synchronous glide/glue, retract Z"]
+    Q --> ACK{"M1001 high within timeout?"}
+    ACK -- No --> ABORT["M105 software abort, fault; NOT hardware E-STOP"]
+    ACK -- Yes --> RELEASE["Set M1000=FALSE; wait M1001 low"]
+    RELEASE --> NEXT{"Vertex < 4?"}
+    NEXT -- Yes --> S
+    NEXT -- No --> DONE["Product cycle complete"]

@@ -1,0 +1,95 @@
+# Refinement Guard Mutation Verification Evidence
+**Date:** 2026-11-06  
+**Component:** `PlateVision50.Vision.PlateDetector` (public API `Analyze` / `AnalyzeAll`)
+
+## 1. Problem & Context
+Current `PlateDetector.cs` line 119 specifies:
+```csharp
+if(c.Aspect <= 1.06) return c;
+```
+Prior synthetic tests in `Program.cs` drew square outer plates ($180 \times 180$ px) and square halos ($65 \times 65$ px), which had coarse aspect ratio $\approx 1.000 \le 1.06$ and thus bypassed candidate refinement entirely. Those tests validated clean square preservation, but did not exercise or prove the body-support guards (lines 203, 206) or the candidate min-area guard (line 178).
+
+To provide regression coverage and prove the guards actually matter, elongated coarse fixtures (aspect $> 1.06$ and $\le 1.30$) were implemented and verified with targeted mutation testing.
+
+---
+
+## 2. Fixture Numeric Parameters & Coarse Shapes
+
+### Fixture 1a: Elongated Bright Halo + Offset Inner Bright Highlight
+- **Image:** $800 \times 600$, dark belt background (intensity 30).
+- **Workpiece Body:** $180 \times 180$ px centered at $(400, 300)$, intensity 200.
+- **Attached Halo:** $40 \times 120$ px attached on left at $(270, 240)$, intensity 120.
+- **Coarse Contour Shape:** Bounding box $218.0 \times 179.0$ px, center $(380.0, 299.5)$ px, area $36,605$ px, aspect **1.218** (comfortably $> 1.06$ and $\le 1.30$), fill $0.938$. Triggers refinement.
+- **Inner Highlight:** $60 \times 60$ px at $(430, 320)$ px, intensity 250 (area $3,600$ px $> \text{minArea } 2,880$ px).
+- **VisionOptions:** `ThresholdMode = 2` (explicit bright mode).
+
+### Fixture 1b: Elongated Dark Smudge + Offset Inner Dark Spot
+- **Image:** $800 \times 600$, light background (intensity 220).
+- **Workpiece Body:** $180 \times 180$ px centered at $(400, 300)$, intensity 70.
+- **Attached Smudge:** $50 \times 120$ px attached on left at $(260, 240)$, intensity 100.
+- **Coarse Contour Shape:** Bounding box $229.0 \times 179.0$ px, center $(374.5, 299.5)$ px, area $36,608$ px, aspect **1.279** (comfortably $> 1.06$ and $\le 1.30$), fill $0.893$. Triggers refinement.
+- **Inner Dark Spot:** $60 \times 60$ px at $(430, 320)$ px, intensity 10 (area $3,600$ px $> \text{minArea } 2,880$ px).
+- **VisionOptions:** `ThresholdMode = 1` (explicit inverted dark mode).
+
+### Fixture 2: Elongated Halo with Undersized Core (< minArea)
+- **Image:** $800 \times 600$, dark background (intensity 30).
+- **Coarse Halo:** $75 \times 60$ px centered at $(400, 300)$, intensity 120 (nominal area $4,500$ px $> \text{minArea } 2,880$ px).
+- **Coarse Contour Shape:** Bounding box $74.0 \times 59.0$ px, aspect **1.254** (comfortably $> 1.06$ and $\le 1.30$), area $4,364$ px. Triggers refinement.
+- **Inner Core:** $35 \times 35$ px centered at $(400, 300)$, intensity 220 (nominal area $1,225$ px, refined contour area $1,024$ px $< \text{minArea } 2,880$ px).
+- **VisionOptions:** `ThresholdMode = 2` (explicit bright mode to prevent opposite-polarity fallback masking rejection).
+
+---
+
+## 3. Targeted Mutation Experiments & Failure Outputs
+
+### Mutation 1: Body-Support Guards Removed
+**Mutated Code:** Lines 203 & 206 commented out in `RefineCandidate`:
+```csharp
+// MUTATION: if(area<coarseArea*0.50||w<coarseMaxSide*0.60||h<coarseMinSide*0.60)return c;
+// MUTATION: if(centerShift>w*0.35)return c;
+```
+**Outcome:**
+```
+FAIL refinement guard: elongated halo with inner bright highlight preserves outer body without false-locking on highlight
+  -> Expected outer body side > 150px, center ~(380, 300), dist to highlight > 30px.
+  -> Actual under mutation: false-locks onto 60x60 inner highlight at (430.0, 320.0), side = 60.0 px.
+FAIL refinement guard: dark plate with elongated smudge preserves outer body without false-locking on inner spot
+  -> Expected outer body side > 150px, center ~(374.5, 300), dist to spot > 30px.
+  -> Actual under mutation: false-locks onto 60x60 inner spot at (429.5, 319.5), side = 59.0 px.
+PASS refinement guard: elongated halo with undersized core rejected fail-closed (!Found)
+Total failures: 2
+```
+**Result:** Both body-support guard tests were mutation-killed.
+
+### Mutation 2: Configured Min-Area Guard Removed
+**Mutated Code:** Line 178 commented out in `RefineCandidate`:
+```csharp
+// MUTATION: if(area<minArea)return null;
+```
+**Outcome:**
+```
+PASS refinement guard: elongated halo with inner bright highlight preserves outer body without false-locking on highlight
+PASS refinement guard: dark plate with elongated smudge preserves outer body without false-locking on inner spot
+FAIL refinement guard: elongated halo with undersized core rejected fail-closed (!Found)
+  -> Expected !res.Found (explicit rejection of undersized target).
+  -> Actual under mutation: falls through to coarse candidate fallback; res.Found == True (side = 74.0 px).
+Total failures: 1
+```
+**Result:** Min-area guard test was mutation-killed.
+
+### Restored Baseline Execution
+**Mutated Code:** Fully restored to unmodified production `PlateDetector.cs`.
+**Outcome:**
+```
+PASS refinement guard: elongated halo with inner bright highlight preserves outer body without false-locking on highlight
+PASS refinement guard: dark plate with elongated smudge preserves outer body without false-locking on inner spot
+PASS refinement guard: elongated halo with undersized core rejected fail-closed (!Found)
+TOTAL_TEST_FAILURES=0
+```
+**Result:** All tests pass with zero failures.
+
+---
+
+## 4. Production Code Integrity
+- `App/Vision/Vision/PlateDetector.cs` SHA256: `771122FCC1C21D1B247A934BD1F46ADBE319440C34D5DD399EFE75E3F4EB8360` (identical to pre-edit backup).
+- Production detector was NOT modified (tests-only change); no application build was required.

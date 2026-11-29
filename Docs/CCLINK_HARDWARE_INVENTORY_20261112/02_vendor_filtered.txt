@@ -1,0 +1,45 @@
+﻿
+
+Name                   : MELFAusb
+Manufacturer           : Jungo
+DeviceID               : ROOT\JUNGO\0003
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : MELFAusb
+PNPClass               : Jungo
+
+Name                   : PCI MELSEC CC-LINK Ver.2 Controller
+Manufacturer           : MITSUBISHI ELECTRIC CORPORATION
+DeviceID               : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3E98375&0&78F0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Mccbd2
+PNPClass               : Mccbd2
+
+Name                   : AjinExtek AXT_PCIB_BPHD(64-Bit)
+Manufacturer           : Ajinextek Co., Ltd.
+DeviceID               : PCI\VEN_10B5&DEV_9050&SUBSYS_00835977&REV_02\4&3E98375&0&68F0
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : AXTPCIB_64
+PNPClass               : AJINEXTEK
+
+Name                   : MITSUBISHI Easysocket Driver
+Manufacturer           : MITSUBISHI ELECTRIC CO.
+DeviceID               : USB\VID_06D3&PID_1800\6&2EC5E233&0&5
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : Easysocket
+PNPClass               : USB
+
+Name                   : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+Manufacturer           : Intel
+DeviceID               : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00\4&24EEA448&0&00E5
+Status                 : OK
+ConfigManagerErrorCode : 0
+Service                : TCI8254X
+PNPClass               : Net
+
+
+
+

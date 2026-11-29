@@ -1,0 +1,40 @@
+﻿
+
+Name          : Axt9050_64bit.sys
+Length        : 75656
+LastWriteTime : 4/16/2019 7:25:24 AM
+Version       : 7.25.0.5
+Company       : AJINEXTEK. Co., LTD.
+Desc          : Axt9050 driver for Win10
+
+Name          : CxDevice.sys
+Length        : 89720
+LastWriteTime : 8/4/2025 3:05:06 PM
+Version       : 3.1.0.1036
+Company       : Beckhoff Automation GmbH
+Desc          : CxDevice driver for x64
+
+Name          : Mccbd22k.sys
+Length        : 65024
+LastWriteTime : 7/24/2024 7:16:42 AM
+Version       : 
+Company       : 
+Desc          : 
+
+Name          : MELFAusb.sys
+Length        : 257536
+LastWriteTime : 10/7/2025 2:59:22 PM
+Version       : 10.31 built by: WinDDK
+Company       : Jungo
+Desc          : WinDriver Device Driver 10.31
+
+Name          : TcI8254x.sys
+Length        : 154720
+LastWriteTime : 7/21/2026 5:39:20 PM
+Version       : 3, 1, 0, 3608
+Company       : Beckhoff Automation GmbH
+Desc          : TwinCAT Driver for Intel 8254x PCI Adapters
+
+
+
+

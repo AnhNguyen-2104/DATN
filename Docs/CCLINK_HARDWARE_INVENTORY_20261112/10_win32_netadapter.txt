@@ -1,0 +1,200 @@
+﻿
+
+Name                : Microsoft Kernel Debug Network Adapter
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : 
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : ROOT\KDNIC\0000
+AdapterType         : 
+ServiceName         : kdnic
+PhysicalAdapter     : False
+DeviceID            : 0
+
+Name                : Intel(R) 82579LM Gigabit Network Connection
+NetConnectionID     : Ethernet
+Manufacturer        : Intel Corporation
+MACAddress          : C4:00:AD:2B:34:24
+Speed               : 1000000000
+NetEnabled          : True
+NetConnectionStatus : 2
+PNPDeviceID         : PCI\VEN_8086&DEV_1502&SUBSYS_00008086&REV_04\3&11583659&0&C8
+AdapterType         : Ethernet 802.3
+ServiceName         : e1i65x64
+PhysicalAdapter     : True
+DeviceID            : 1
+
+Name                : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+NetConnectionID     : Ethernet 2
+Manufacturer        : Intel
+MACAddress          : C4:00:AD:2B:34:25
+Speed               : 100000000
+NetEnabled          : True
+NetConnectionStatus : 2
+PNPDeviceID         : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00\4&24EEA448&0&00E5
+AdapterType         : Ethernet 802.3
+ServiceName         : TCI8254X
+PhysicalAdapter     : True
+DeviceID            : 2
+
+Name                : Intel(R) I350 Gigabit Network Connection
+NetConnectionID     : Ethernet 3
+Manufacturer        : Intel
+MACAddress          : 78:D0:04:2B:02:3A
+Speed               : 9223372036854775807
+NetEnabled          : False
+NetConnectionStatus : 7
+PNPDeviceID         : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0008
+AdapterType         : Ethernet 802.3
+ServiceName         : e1rexpress
+PhysicalAdapter     : True
+DeviceID            : 3
+
+Name                : Intel(R) I350 Gigabit Network Connection #2
+NetConnectionID     : Ethernet 4
+Manufacturer        : Intel
+MACAddress          : 78:D0:04:2B:02:3B
+Speed               : 1000000000
+NetEnabled          : True
+NetConnectionStatus : 2
+PNPDeviceID         : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0108
+AdapterType         : Ethernet 802.3
+ServiceName         : e1rexpress
+PhysicalAdapter     : True
+DeviceID            : 4
+
+Name                : WAN Miniport (SSTP)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : 
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_SSTPMINIPORT
+AdapterType         : 
+ServiceName         : RasSstp
+PhysicalAdapter     : False
+DeviceID            : 5
+
+Name                : WAN Miniport (IKEv2)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : 
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_AGILEVPNMINIPORT
+AdapterType         : 
+ServiceName         : RasAgileVpn
+PhysicalAdapter     : False
+DeviceID            : 6
+
+Name                : WAN Miniport (L2TP)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : 
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_L2TPMINIPORT
+AdapterType         : 
+ServiceName         : Rasl2tp
+PhysicalAdapter     : False
+DeviceID            : 7
+
+Name                : WAN Miniport (PPTP)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : 
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_PPTPMINIPORT
+AdapterType         : 
+ServiceName         : PptpMiniport
+PhysicalAdapter     : False
+DeviceID            : 8
+
+Name                : WAN Miniport (PPPOE)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : 
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_PPPOEMINIPORT
+AdapterType         : 
+ServiceName         : RasPppoe
+PhysicalAdapter     : False
+DeviceID            : 9
+
+Name                : WAN Miniport (IP)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : BA:3A:20:52:41:53
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_NDISWANIP
+AdapterType         : Ethernet 802.3
+ServiceName         : NdisWan
+PhysicalAdapter     : False
+DeviceID            : 10
+
+Name                : WAN Miniport (IPv6)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : BE:33:20:52:41:53
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_NDISWANIPV6
+AdapterType         : Ethernet 802.3
+ServiceName         : NdisWan
+PhysicalAdapter     : False
+DeviceID            : 11
+
+Name                : WAN Miniport (Network Monitor)
+NetConnectionID     : 
+Manufacturer        : Microsoft
+MACAddress          : C2:6F:20:52:41:53
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : SWD\MSRRAS\MS_NDISWANBH
+AdapterType         : Ethernet 802.3
+ServiceName         : NdisWan
+PhysicalAdapter     : False
+DeviceID            : 12
+
+Name                : Tailscale Tunnel
+NetConnectionID     : Tailscale
+Manufacturer        : WireGuard LLC
+MACAddress          : 
+Speed               : 100000000000
+NetEnabled          : True
+NetConnectionStatus : 2
+PNPDeviceID         : SWD\WINTUN\{37217669-42DA-4657-A55B-0D995D328250}
+AdapterType         : 
+ServiceName         : wintun
+PhysicalAdapter     : True
+DeviceID            : 13
+
+Name                : Realtek USB GbE Family Controller
+NetConnectionID     : 
+Manufacturer        : 
+MACAddress          : 
+Speed               : 
+NetEnabled          : 
+NetConnectionStatus : 
+PNPDeviceID         : 
+AdapterType         : 
+ServiceName         : 
+PhysicalAdapter     : False
+DeviceID            : 14
+
+
+
+

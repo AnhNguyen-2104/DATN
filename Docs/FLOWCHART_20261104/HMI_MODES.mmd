@@ -1,0 +1,13 @@
+flowchart TD
+    OP["Operator: LINE OVERVIEW mode selector"] --> MODE{"Selected mode?"}
+    MODE -- Calibration --> CALIB{"ADS fresh, mailbox tags, heartbeat, E-STOP aux, speed map and arm OK?"}
+    CALIB -- No --> REJECT["Reject start, explain why"]
+    CALIB -- Yes --> SET["RequestManualBeltSetAsync / StartAsync with sequence"]
+    SET --> ACK{"PLC ACK and result accepted?"}
+    ACK -- No --> REJECT
+    ACK -- Yes --> BELT["TwinCAT controls MD200 AO1 + DO0"]
+    BELT --> ENC["Encoder speed & distance feedback"]
+    MODE -- Production AUTO --> AUTO{"Camera fresh, PLC-Q OK, Gantry no fault, AUTO commissioned?"}
+    AUTO -- No --> REJECT
+    AUTO -- Yes --> REQ["RequestLineStartAsync - command acceptance only"]
+    REQ --> NOTE["Not proof of physical Gantry motion; final commissioning pending"]

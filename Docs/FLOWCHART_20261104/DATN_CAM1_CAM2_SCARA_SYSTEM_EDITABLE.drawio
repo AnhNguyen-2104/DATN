@@ -1,0 +1,436 @@
+<mxfile host="app.diagrams.net" agent="DATN-Angent" pages="4">
+  <diagram id="DATN_0" name="01 - CAMERA 1 BASLER - VISION C#">
+    <mxGraphModel dx="2828" dy="1590" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1550" pageHeight="1560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg_0" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="1560" width="1550" as="geometry" />
+        </mxCell>
+        <mxCell id="banner_0" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=32;fontColor=#FFFFFF;fontFamily=Arial;fontSize=30;fontStyle=1;fillColor=#123565;strokeColor=#123565;" value="01 - CAMERA 1 BASLER - VISION C#" vertex="1">
+          <mxGeometry height="68" width="1500" x="25" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle_0" parent="1" style="text;html=1;whiteSpace=wrap;align=left;fontSize=16;fontColor=#54708A;" value="Mã nguồn: StationCameraController, MainWindow.ProcessFrame, RecordTrigger, MidlineTracker" vertex="1">
+          <mxGeometry height="27" width="1460" x="49" y="98" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_0_0" parent="1" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#F0F7FF;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=18;fontStyle=1;fontSize=17;fontColor=#123565;" value="STATION 01 | BASLER USB / WPF / VISION — ĐÃ CÓ LUỒNG PHẦN MỀM" vertex="1">
+          <mxGeometry height="1325" width="1480" x="38" y="127" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_0" edge="1" parent="1" source="a0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_1" edge="1" parent="1" source="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a1no" value="KHÔNG">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_2" edge="1" parent="1" source="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a2" value="CÓ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_3" edge="1" parent="1" source="a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_4" edge="1" parent="1" source="a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a3no" value="KHÔNG">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_5" edge="1" parent="1" source="a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a4" value="CÓ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_6" edge="1" parent="1" source="a4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a4no" value="KHÔNG">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_7" edge="1" parent="1" source="a4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a5" value="CÓ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_8" edge="1" parent="1" source="a5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_9" edge="1" parent="1" source="a6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_10" edge="1" parent="1" source="a7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a7no" value="KHÔNG">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_11" edge="1" parent="1" source="a7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a8" value="CÓ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_12" edge="1" parent="1" source="a8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a9" value="DỮ LIỆU">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_13" edge="1" parent="1" source="a9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#63819E;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" target="a7no" value="TRỞ LẠI">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a0" parent="1" style="rounded=1;arcSize=28;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="Khởi động HMI&lt;br&gt;SCAN USB bằng pylon SDK" vertex="1">
+          <mxGeometry height="77" width="455" x="365" y="181" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="Tìm thấy Basler USB&lt;br&gt;đúng Station 01?" vertex="1">
+          <mxGeometry height="104" width="345" x="420" y="299" as="geometry" />
+        </mxCell>
+        <mxCell id="a1no" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFE6E3;strokeColor=#D77873;fontColor=#173657;strokeWidth=2;" value="Không tìm thấy camera thật&lt;br&gt;Báo lỗi • kiểm tra cáp / nguồn" vertex="1">
+          <mxGeometry height="88" width="386" x="1010" y="305" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="Kết nối • mở stream camera&lt;br&gt;Đảm bảo quyền sở hữu độc quyền" vertex="1">
+          <mxGeometry height="74" width="455" x="365" y="447" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="Có frame mới&lt;br&gt;và còn fresh?" vertex="1">
+          <mxGeometry height="104" width="345" x="420" y="551" as="geometry" />
+        </mxCell>
+        <mxCell id="a3no" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFE6E3;strokeColor=#D77873;fontColor=#173657;strokeWidth=2;" value="Frame stale / missing&lt;br&gt;Không sử dụng tọa độ cũ" vertex="1">
+          <mxGeometry height="82" width="388" x="1009" y="567" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="START TRACKING&lt;br&gt;đang bật?" vertex="1">
+          <mxGeometry height="102" width="345" x="420" y="703" as="geometry" />
+        </mxCell>
+        <mxCell id="a4no" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#F1F4F8;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="LIVE VIEW only&lt;br&gt;Không nhận diện / không trigger" vertex="1">
+          <mxGeometry height="80" width="386" x="1010" y="719" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="PlateDetector.AnalyzeAll&lt;br&gt;Nhận diện vật thể, tâm và góc" vertex="1">
+          <mxGeometry height="74" width="455" x="365" y="851" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="MidlineTracker.Update&lt;br&gt;Track ID theo từng nguồn camera" vertex="1">
+          <mxGeometry height="75" width="455" x="365" y="957" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="Sản phẩm cắt vạch&lt;br&gt;trigger 50% FOV?" vertex="1">
+          <mxGeometry height="104" width="345" x="420" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="a7no" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#F1F4F8;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="Tiếp tục track / overlay&lt;br&gt;Chờ frame tiếp theo" vertex="1">
+          <mxGeometry height="79" width="388" x="1009" y="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="BeltCoordinates + MapVertices&lt;br&gt;Đổi pixel → mm / θ / P1..P4" vertex="1">
+          <mxGeometry height="94" width="455" x="365" y="1207" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" value="RecordTrigger → log, CSV, UI&lt;br&gt;Virtual FIFO hoặc BENCH có điều kiện" vertex="1">
+          <mxGeometry height="104" width="430" x="995" y="1207" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="DATN_1" name="02 - CAMERA 2 HIKROBOT - SCARA">
+    <mxGraphModel dx="1250" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1550" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg_1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1550" height="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="banner_1" value="02 - CAMERA 2 HIKROBOT - SCARA" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=32;fontColor=#FFFFFF;fontFamily=Arial;fontSize=30;fontStyle=1;fillColor=#123565;strokeColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="25" y="20" width="1500" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle_1" value="Hiện trạng: Camera 2 dùng để hiển thị. SCARA và logic chuyển tọa độ/điều khiển còn RESERVED." style="text;html=1;whiteSpace=wrap;align=left;fontSize=16;fontColor=#54708A;" vertex="1" parent="1">
+          <mxGeometry x="49" y="98" width="1460" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1_0" value="NHÁNH HIỆN TẠI | STATION 02" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#F0F7FF;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=18;fontStyle=1;fontSize=17;fontColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="45" y="137" width="710" height="866" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1_1" value="NHÁNH ĐỀ XUẤT | TÍCH HỢP SCARA" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#FFF6E9;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=18;fontStyle=1;fontSize=17;fontColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="790" y="137" width="718" height="866" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_100" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b0" target="b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_101" value="KHÔNG" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b1" target="b1no">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_102" value="CÓ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b1" target="b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_103" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b2" target="b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_104" value="KHÔNG" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b3" target="b3no">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_105" value="CÓ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b3" target="b4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_106" value="CHƯA TRIỂN KHAI" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b4" target="f0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_107" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f0" target="f1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_108" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f1" target="f2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_109" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f2" target="f3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_110" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f3" target="f4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b0" value="Chọn CAMERA 02 / HIKROBOT GigE&lt;br&gt;MVS SDK • SCAN IP/GVCP" style="rounded=1;arcSize=28;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="196" y="195" width="412" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="Đúng hãng, IP/NIC&lt;br&gt;và truy cập được?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="258" y="318" width="285" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="b1no" value="Lỗi cấu hình/kết nối&lt;br&gt;Không gán sang Basler" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFE6E3;strokeColor=#D77873;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="79" y="472" width="322" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="Mở stream Hikrobot&lt;br&gt;FrameNumber thay đổi" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="431" y="477" width="297" height="79" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="Frame mới và&lt;br&gt;được giải mã?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="417" y="599" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b3no" value="Frame stale / không có ảnh&lt;br&gt;Hiển thị mất tín hiệu" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFE6E3;strokeColor=#D77873;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="621" width="320" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" value="Station2Preview + Overview&lt;br&gt;CHỈ HIỂN THỊ ẢNH" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="243" y="785" width="395" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" value="DỰ KIẾN: nhận diện tại Camera 2&lt;br&gt;Track sản phẩm, hiệu chuẩn hệ tọa độ" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="917" y="197" width="459" height="87" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="DỰ KIẾN: trạng thái, ID và&lt;br&gt;pose X/Y/θ của Station 02" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="950" y="351" width="394" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="DỰ KIẾN: hàng đợi SCARA,&lt;br&gt;kiểm tra vùng làm việc + interlock" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="950" y="498" width="394" height="89" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="DỰ KIẾN: PLC / driver SCARA&lt;br&gt;lệnh chuyển động + ACK" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="950" y="654" width="394" height="89" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" value="ROBOT SCARA • STATION 02&lt;br&gt;CHƯA COMMISSIONING" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="950" y="812" width="394" height="89" as="geometry" />
+        </mxCell>
+        <mxCell id="txt_1_0" value="Đường nét đứt = kiến trúc dự kiến, không phải hiện trạng điều khiển robot SCARA. Không có lệnh chạy SCARA nào được phát từ luồng Camera 2 hiện tại." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#A73535;" vertex="1" parent="1">
+          <mxGeometry x="78" y="996" width="1390" height="51" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="DATN_2" name="03 - WORKFLOW TOAN HE THONG">
+    <mxGraphModel dx="1250" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="1390" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg_2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1960" height="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="banner_2" value="03 - WORKFLOW TOAN HE THONG" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=32;fontColor=#FFFFFF;fontFamily=Arial;fontSize=30;fontStyle=1;fillColor=#123565;strokeColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="25" y="20" width="1910" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle_2" value="Tuyến dữ liệu và luồng điều khiển: C# WPF ↔ TwinCAT ↔ Mitsubishi/Gantry; Station 02/SCARA dự kiến" style="text;html=1;whiteSpace=wrap;align=left;fontSize=16;fontColor=#54708A;" vertex="1" parent="1">
+          <mxGeometry x="49" y="98" width="1870" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2_0" value="TẦNG CAMERA / VISION / HMI" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#F0F7FF;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=18;fontStyle=1;fontSize=17;fontColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="30" y="127" width="1900" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2_1" value="TẦNG ĐIỀU KHIỂN PLC / GIAO THỨC" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#EAF4FC;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=18;fontStyle=1;fontSize=17;fontColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="30" y="410" width="1900" height="352" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2_2" value="THIẾT BỊ THỰC / THỰC THI" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#F0F7FF;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=18;fontStyle=1;fontSize=17;fontColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="30" y="788" width="1900" height="471" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_200" value="FRAME" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_c1" target="sys_vision">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_201" value="TRIGGER" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_vision" target="sys_pose">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_202" value="FRAME" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_c2" target="sys_view2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_203" value="DỰ KIẾN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_view2" target="sys_p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_204" value="ADS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_ui" target="sys_plc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_205" value="THÔNG TIN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_pose" target="sys_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_206" value="GATE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_plc" target="sys_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_207" value="AUTO: CHƯA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_gate" target="sys_proto">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_208" value="CMD" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_proto" target="sys_q">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_209" value="QD75" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_q" target="sys_gantry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_210" value="DỰ KIẾN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_p2" target="sys_scctrl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_211" value="DỰ KIẾN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_scctrl" target="sys_scara">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_212" value="CALIB" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_plc" target="sys_calib">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_213" value="SET/START" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_calib" target="sys_md">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_214" value="RUN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_md" target="sys_conveyor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_215" value="QUAY" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_conveyor" target="sys_enc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_216" value="FEEDBACK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_enc" target="sys_plc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_217" value="PHẢN HỒI PHỤ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sys_safety" target="sys_monitor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_ui" value="LINE OVERVIEW&lt;br&gt;WPF SCADA / ADS 851" style="rounded=1;arcSize=28;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="191" width="263" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_c1" value="CAM 01&lt;br&gt;Basler USB" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="410" y="188" width="249" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_vision" value="PlateDetector&lt;br&gt;MidlineTracker • ID" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="733" y="188" width="294" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_pose" value="X/Y/θ • P1..P4&lt;br&gt;CSV + FIFO BENCH" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1094" y="188" width="288" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_c2" value="CAM 02&lt;br&gt;Hikrobot GigE" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="412" y="308" width="248" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_view2" value="Station 02 Preview&lt;br&gt;Đang ở chế độ hiển thị" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#F1F4F8;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="733" y="309" width="292" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_p2" value="Vision SCARA&lt;br&gt;DỰ KIẾN" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="307" width="291" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_plc" value="TwinCAT 3 / EtherCAT&lt;br&gt;Encoder + FIFO + MD200" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="84" y="484" width="333" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_gate" value="AUTO INTERLOCK&lt;br&gt;Chưa đủ commissioning" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="479" y="485" width="310" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_proto" value="MC Protocol 3E TCP&lt;br&gt;D100–D114; M1000/M1001" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="862" y="487" width="296" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_q" value="Mitsubishi PLC Q&lt;br&gt;QD75D4" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1221" y="485" width="296" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_scctrl" value="SCARA controller&lt;br&gt;CHƯA TÍCH HỢP" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1577" y="490" width="283" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_calib" value="CALIB MANUAL&lt;br&gt;SET / START / STOP" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="95" y="643" width="295" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_conveyor" value="BĂNG TẢI CHUNG&lt;br&gt;Sản phẩm di chuyển" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#F1F4F8;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="235" y="854" width="270" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_enc" value="Encoder ST-5114&lt;br&gt;Tốc độ và quãng đường" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="551" y="847" width="284" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_md" value="MD200 + Crevis&lt;br&gt;AO1 Hz / DO0 RUN" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="901" y="851" width="273" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_gantry" value="GANTRY XYZ&lt;br&gt;Bôi keo Y25" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1257" y="850" width="270" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_scara" value="ROBOT SCARA&lt;br&gt;STATION 02&lt;br&gt;DỰ KIẾN" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1602" y="850" width="258" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_safety" value="CHUỖI AN TOÀN PHẦN CỨNG&lt;br&gt;E-STOP / relay / giới hạn hành trình&lt;br&gt;KHÔNG thay bằng phản hồi HMI" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFE6E3;strokeColor=#D77873;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="89" y="1053" width="471" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_monitor" value="Giám sát: bHmiLinkFresh / E-STOP AUX / lỗi&lt;br&gt;STOP thường / WATCHDOG • không chứng nhận an toàn" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#F1F4F8;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="679" y="1070" width="449" height="87" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_note" value="Tình trạng: C# Vision + Bench đã có logic.&lt;br&gt;AUTO Gantry chưa nghiệm thu máy thật;&lt;br&gt;SCARA chưa được tích hợp điều khiển." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1268" y="1065" width="573" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="txt_2_0" value="Quy ước: xanh = luồng phần mềm/giao tiếp có mã nguồn; cam = hiệu chuẩn và cảm biến; cam nhạt = phần cứng; cam vàng &amp; đường nét đứt = nhánh dự kiến/chưa nghiệm thu." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#566C84;" vertex="1" parent="1">
+          <mxGeometry x="55" y="1276" width="1830" height="65" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="DATN_3" name="04 - MODE AUTO / BELT CALIBRATION">
+    <mxGraphModel dx="1250" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg_3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1600" height="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="banner_3" value="04 - MODE AUTO / BELT CALIBRATION" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=32;fontColor=#FFFFFF;fontFamily=Arial;fontSize=30;fontStyle=1;fillColor=#123565;strokeColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="25" y="20" width="1550" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle_3" value="Phân luồng rõ hai chế độ và điều kiện START; SCARA không được phép điều khiển từ HMI hiện tại" style="text;html=1;whiteSpace=wrap;align=left;fontSize=16;fontColor=#54708A;" vertex="1" parent="1">
+          <mxGeometry x="49" y="98" width="1510" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_3_0" value="CONVEYOR CALIBRATION | ĐỘC LẬP CAMERA" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#E8F9F5;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=18;fontStyle=1;fontSize=17;fontColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="36" y="139" width="741" height="832" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_3_1" value="PRODUCTION AUTO | GATE KHÓA" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#FFF4EB;strokeColor=#C8D8E7;strokeWidth=1;align=left;verticalAlign=top;spacingTop=17;spacingLeft=300;fontStyle=1;fontSize=17;fontColor=#123565;" vertex="1" parent="1">
+          <mxGeometry x="809" y="139" width="746" height="832" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_300" value="CALIB" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mroot" target="mc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_301" value="AUTO" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mroot" target="ma">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_302" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mc" target="mcg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_303" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ma" target="mag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_304" value="KHÔNG" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mcg" target="mcf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_305" value="ĐỦ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mcg" target="mcrun">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_306" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mcrun" target="mcend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_307" value="CHƯA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#286AAB;strokeWidth=2;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mag" target="maf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_308" value="NẾU ĐỦ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mag" target="maaccept">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_309" value="SAU NGHIỆM THU" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#C6883A;strokeWidth=2;dashed=1;dashPattern=8 6;fontFamily=Arial;fontSize=14;fontColor=#284A72;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="maaccept" target="maend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mroot" value="HMI: chọn MODE&lt;br&gt;Không chuyển khi hệ thống còn chuyển động" style="rounded=1;arcSize=28;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="565" y="156" width="460" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="mc" value="Chế độ CALIB&lt;br&gt;Arm + speed mm/s" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="137" y="299" width="398" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="ma" value="Chế độ AUTO&lt;br&gt;Cần Camera 1 + tracking" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="299" width="385" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="mcg" value="ADS fresh / heartbeat&lt;br&gt;E-STOP AUX / mapReady&lt;br&gt;và đã Arm?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="184" y="447" width="316" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="mag" value="ADS / Cam fresh / PLC-Q&lt;br&gt;Gantry no fault / AUTO&lt;br&gt;commissioned?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FCE9D7;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1072" y="448" width="312" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="mcf" value="TỪ CHỐI START&lt;br&gt;Hiển thị lý do" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFE6E3;strokeColor=#D77873;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="100" y="622" width="279" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="maf" value="TỪ CHỐI AUTO&lt;br&gt;Chưa nghiệm thu" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFE6E3;strokeColor=#D77873;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="924" y="623" width="287" height="79" as="geometry" />
+        </mxCell>
+        <mxCell id="mcrun" value="RequestManualBeltSetAsync&lt;br&gt;RequestManualBeltStartAsync" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DCF6F3;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="431" y="626" width="302" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="maaccept" value="RequestLineStartAsync&lt;br&gt;Nhận ACK ≠ robot chạy" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1268" y="637" width="250" height="87" as="geometry" />
+        </mxCell>
+        <mxCell id="mcend" value="TwinCAT → MD200&lt;br&gt;Encoder feedback → HMI" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#DDEBFA;strokeColor=#9AB4CC;fontColor=#173657;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="378" y="814" width="355" height="89" as="geometry" />
+        </mxCell>
+        <mxCell id="maend" value="Gantry / SCARA&lt;br&gt;GATE thực thi không mở" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=9;fontSize=17;fontFamily=Arial;fontStyle=1;fillColor=#FFF7EB;strokeColor=#CF913F;fontColor=#173657;strokeWidth=2;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="1094" y="817" width="345" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="txt_3_0" value="E-STOP phần cứng là độc lập; phản hồi DI0 trên HMI không phải chức năng safety chứng nhận. Camera 02 và SCARA hiện ở trạng thái RESERVED." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#A73535;" vertex="1" parent="1">
+          <mxGeometry x="76" y="989" width="1450" height="49" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

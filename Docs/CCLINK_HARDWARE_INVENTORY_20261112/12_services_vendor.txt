@@ -1,0 +1,65 @@
+﻿
+
+Name        : MELSECPowerManager
+DisplayName : MELSECPowerManager
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : ProfSvc
+DisplayName : User Profile Service
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess, Win32ShareProcess
+
+Name        : TcAdsGitServer
+DisplayName : TwinCAT3 AdsGitServer
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : TcMcGst
+DisplayName : TwinCAT Motion Control GST
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : TcMeasurementCore
+DisplayName : TwinCAT Measurement Core
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : TcNcI
+DisplayName : TwinCAT Nc Interpreter
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : TcReportingServer
+DisplayName : TwinCAT3 Reporting Server
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : TcSysSrv
+DisplayName : TwinCAT3 System Service
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : TF3300 Scope Server
+DisplayName : TwinCAT3 Scope Server
+Status      : Running
+StartType   : Automatic
+ServiceType : Win32OwnProcess
+
+Name        : wlpasvc
+DisplayName : Local Profile Assistant Service
+Status      : Stopped
+StartType   : Manual
+ServiceType : Win32ShareProcess
+
+
+
+

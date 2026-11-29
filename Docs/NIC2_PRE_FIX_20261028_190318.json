@@ -1,0 +1,16 @@
+﻿[
+    {
+        "InterfaceAlias":  "Ethernet 2",
+        "IPAddress":  "169.254.113.20",
+        "PrefixLength":  16,
+        "PrefixOrigin":  1,
+        "SkipAsSource":  false
+    },
+    {
+        "InterfaceAlias":  "Ethernet 2",
+        "IPAddress":  "169.254.29.19",
+        "PrefixLength":  16,
+        "PrefixOrigin":  1,
+        "SkipAsSource":  false
+    }
+]

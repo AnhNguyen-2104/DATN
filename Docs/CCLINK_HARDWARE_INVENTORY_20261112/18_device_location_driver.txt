@@ -1,0 +1,157 @@
+﻿
+
+Name          : MELFAusb
+InstanceId    : ROOT\JUNGO\0003
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : 
+LocationPaths : 
+BusNumber     : 
+Address       : 
+BusType       : 
+DriverInf     : oem23.inf
+DriverVer     : 10.3.1.0
+DriverProv    : Jungo
+DriverDate    : 5/22/2011 7:00:00 AM
+InstallDate   : 10/7/2025 2:59:55 PM
+HardwareIds   : *MELFAusb
+CompatibleIds : 
+Class         : Jungo
+ClassGuid     : {c671678c-82c1-43f3-d700-0049433e9a4b}
+
+Name          : PCI MELSEC CC-LINK Ver.2 Controller
+InstanceId    : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00\4&3E98375&0&78F0
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : PCI bus 4, device 15, function 0
+LocationPaths : PCIROOT(0)#PCI(1E00)#PCI(0F00) | ACPI(_SB_)#ACPI(PCI0)#ACPI(P0P1)#PCI(0F00)
+BusNumber     : 4
+Address       : 983040
+BusType       : {C8EBDFB0-B510-11D0-80E5-00A0C92542E3}
+DriverInf     : oem76.inf
+DriverVer     : 1.10.0.20
+DriverProv    : MITSUBISHI ELECTRIC CORPORATION
+DriverDate    : 7/6/2016 7:00:00 AM
+InstallDate   : 7/2/2026 2:25:52 PM
+HardwareIds   : PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA&REV_00 ; PCI\VEN_10BA&DEV_0616&SUBSYS_060110BA ; PCI\VEN_10BA&DEV_0616&CC_028000 ; PCI\VEN_10BA&DEV_0616&CC_0280
+CompatibleIds : PCI\VEN_10BA&DEV_0616&REV_00 ; PCI\VEN_10BA&DEV_0616 ; PCI\VEN_10BA&CC_028000 ; PCI\VEN_10BA&CC_0280 ; PCI\VEN_10BA ; PCI\CC_028000 ; PCI\CC_0280
+Class         : Mccbd2
+ClassGuid     : {88fb5676-5c9c-11d4-badf-b000b0aaf036}
+
+Name          : AjinExtek AXT_PCIB_BPHD(64-Bit)
+InstanceId    : PCI\VEN_10B5&DEV_9050&SUBSYS_00835977&REV_02\4&3E98375&0&68F0
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : PCI bus 4, device 13, function 0
+LocationPaths : PCIROOT(0)#PCI(1E00)#PCI(0D00) | ACPI(_SB_)#ACPI(PCI0)#ACPI(P0P1)#PCI(0D00)
+BusNumber     : 4
+Address       : 851968
+BusType       : {C8EBDFB0-B510-11D0-80E5-00A0C92542E3}
+DriverInf     : oem78.inf
+DriverVer     : 7.25.0.5
+DriverProv    : AJINEXTEK Co.,Ltd.
+DriverDate    : 4/16/2019 7:00:00 AM
+InstallDate   : 7/28/2026 11:37:10 AM
+HardwareIds   : PCI\VEN_10B5&DEV_9050&SUBSYS_00835977&REV_02 ; PCI\VEN_10B5&DEV_9050&SUBSYS_00835977 ; PCI\VEN_10B5&DEV_9050&CC_080100 ; PCI\VEN_10B5&DEV_9050&CC_0801
+CompatibleIds : PCI\VEN_10B5&DEV_9050&REV_02 ; PCI\VEN_10B5&DEV_9050 ; PCI\VEN_10B5&CC_080100 ; PCI\VEN_10B5&CC_0801 ; PCI\VEN_10B5 ; PCI\CC_080100 ; PCI\CC_0801
+Class         : AJINEXTEK
+ClassGuid     : {cfb15040-5bc7-11d3-b194-0060b0efd4ab}
+
+Name          : Intel(R) 82579LM Gigabit Network Connection
+InstanceId    : PCI\VEN_8086&DEV_1502&SUBSYS_00008086&REV_04\3&11583659&0&C8
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : PCI bus 0, device 25, function 0
+LocationPaths : PCIROOT(0)#PCI(1900) | ACPI(_SB_)#ACPI(PCI0)#ACPI(GBE_) | ACPI(_SB_)#ACPI(PCI0)#ACPI(GLAN)
+BusNumber     : 0
+Address       : 1638400
+BusType       : {C8EBDFB0-B510-11D0-80E5-00A0C92542E3}
+DriverInf     : net1ic64.inf
+DriverVer     : 12.17.10.8
+DriverProv    : Microsoft
+DriverDate    : 6/12/2018 7:00:00 AM
+InstallDate   : 9/28/2025 3:07:49 AM
+HardwareIds   : PCI\VEN_8086&DEV_1502&SUBSYS_00008086&REV_04 ; PCI\VEN_8086&DEV_1502&SUBSYS_00008086 ; PCI\VEN_8086&DEV_1502&CC_020000 ; PCI\VEN_8086&DEV_1502&CC_0200
+CompatibleIds : PCI\VEN_8086&DEV_1502&REV_04 ; PCI\VEN_8086&DEV_1502 ; PCI\VEN_8086&CC_020000 ; PCI\VEN_8086&CC_0200 ; PCI\VEN_8086 ; PCI\CC_020000 ; PCI\CC_0200
+Class         : Net
+ClassGuid     : {4d36e972-e325-11ce-bfc1-08002be10318}
+
+Name          : MITSUBISHI Easysocket Driver
+InstanceId    : USB\VID_06D3&PID_1800\6&2EC5E233&0&5
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : Port_#0005.Hub_#0006
+LocationPaths : PCIROOT(0)#PCI(1D00)#USBROOT(0)#USB(1)#USB(5) | ACPI(_SB_)#ACPI(PCI0)#ACPI(EHC1)#ACPI(HUBN)#ACPI(PR01)#ACPI(PR15)
+BusNumber     : 0
+Address       : 5
+BusType       : {9D7DEBBC-C85D-11D1-9EB4-006008C3A19A}
+DriverInf     : oem14.inf
+DriverVer     : 4.0.0.1
+DriverProv    : MITSUBISHI ELECTRIC CO.
+DriverDate    : 2/24/2017 7:00:00 AM
+InstallDate   : 11/11/2026 5:41:56 PM
+HardwareIds   : USB\VID_06D3&PID_1800&REV_0100 ; USB\VID_06D3&PID_1800
+CompatibleIds : USB\Class_FF&SubClass_FF&Prot_FF ; USB\Class_FF&SubClass_FF ; USB\Class_FF
+Class         : USB
+ClassGuid     : {36fc9e60-c465-11cf-8056-444553540000}
+
+Name          : Intel(R) I350 Gigabit Network Connection
+InstanceId    : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0008
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : PCI bus 1, device 0, function 0
+LocationPaths : PCIROOT(0)#PCI(0100)#PCI(0000) | ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#PCI(0000)
+BusNumber     : 1
+Address       : 0
+BusType       : {C8EBDFB0-B510-11D0-80E5-00A0C92542E3}
+DriverInf     : oem95.inf
+DriverVer     : 14.0.7.0
+DriverProv    : Intel
+DriverDate    : 4/8/2025 7:00:00 AM
+InstallDate   : 11/2/2026 4:10:27 PM
+HardwareIds   : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01 ; PCI\VEN_8086&DEV_1521&SUBSYS_00000000 ; PCI\VEN_8086&DEV_1521&REV_01 ; PCI\VEN_8086&DEV_1521 ; PCI\VEN_8086&DEV_1521&CC_020000 ; PCI\VEN_8086&DEV_1521&CC_0200
+CompatibleIds : PCI\VEN_8086&CC_020000 ; PCI\VEN_8086&CC_0200 ; PCI\VEN_8086 ; PCI\CC_020000 ; PCI\CC_0200
+Class         : Net
+ClassGuid     : {4d36e972-e325-11ce-bfc1-08002be10318}
+
+Name          : Intel(R) I350 Gigabit Network Connection #2
+InstanceId    : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01\4&382692A7&0&0108
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : PCI bus 1, device 0, function 1
+LocationPaths : PCIROOT(0)#PCI(0100)#PCI(0001) | ACPI(_SB_)#ACPI(PCI0)#ACPI(PEG0)#PCI(0001)
+BusNumber     : 1
+Address       : 1
+BusType       : {C8EBDFB0-B510-11D0-80E5-00A0C92542E3}
+DriverInf     : oem95.inf
+DriverVer     : 14.0.7.0
+DriverProv    : Intel
+DriverDate    : 4/8/2025 7:00:00 AM
+InstallDate   : 11/2/2026 4:10:28 PM
+HardwareIds   : PCI\VEN_8086&DEV_1521&SUBSYS_00000000&REV_01 ; PCI\VEN_8086&DEV_1521&SUBSYS_00000000 ; PCI\VEN_8086&DEV_1521&REV_01 ; PCI\VEN_8086&DEV_1521 ; PCI\VEN_8086&DEV_1521&CC_020000 ; PCI\VEN_8086&DEV_1521&CC_0200
+CompatibleIds : PCI\VEN_8086&CC_020000 ; PCI\VEN_8086&CC_0200 ; PCI\VEN_8086 ; PCI\CC_020000 ; PCI\CC_0200
+Class         : Net
+ClassGuid     : {4d36e972-e325-11ce-bfc1-08002be10318}
+
+Name          : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+InstanceId    : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00\4&24EEA448&0&00E5
+Status        : OK
+Problem       : CM_PROB_NONE
+LocationInfo  : PCI bus 3, device 0, function 0
+LocationPaths : PCIROOT(0)#PCI(1C05)#PCI(0000) | ACPI(_SB_)#ACPI(PCI0)#ACPI(RP06)#ACPI(PXSX)
+BusNumber     : 3
+Address       : 0
+BusType       : {C8EBDFB0-B510-11D0-80E5-00A0C92542E3}
+DriverInf     : oem55.inf
+DriverVer     : 3.1.0.3608
+DriverProv    : Beckhoff
+DriverDate    : 7/25/2024 7:00:00 AM
+InstallDate   : 11/2/2026 4:10:24 PM
+HardwareIds   : PCI\VEN_8086&DEV_10D3&SUBSYS_00008086&REV_00 ; PCI\VEN_8086&DEV_10D3&SUBSYS_00008086 ; PCI\VEN_8086&DEV_10D3&CC_020000 ; PCI\VEN_8086&DEV_10D3&CC_0200
+CompatibleIds : PCI\VEN_8086&DEV_10D3&REV_00 ; PCI\VEN_8086&DEV_10D3 ; PCI\VEN_8086&CC_020000 ; PCI\VEN_8086&CC_0200 ; PCI\VEN_8086 ; PCI\CC_020000 ; PCI\CC_0200
+Class         : Net
+ClassGuid     : {4d36e972-e325-11ce-bfc1-08002be10318}
+
+
+
+

@@ -1,0 +1,19 @@
+﻿
+
+Name                   : Microsoft PS/2 Mouse
+DeviceID               : ACPI\PNP0F03\4&EDD42F&0
+Status                 : Error
+ConfigManagerErrorCode : 24
+Service                : i8042prt
+PNPClass               : Mouse
+
+Name                   : Standard PS/2 Keyboard
+DeviceID               : ACPI\PNP0303\4&EDD42F&0
+Status                 : Error
+ConfigManagerErrorCode : 24
+Service                : i8042prt
+PNPClass               : Keyboard
+
+
+
+

@@ -1,0 +1,65 @@
+﻿[MISS] C:\TwinCAT\3.1\System\TcVersion.txt
+[MISS] C:\TwinCAT\3.1\Components\TcVersion.txt
+[MISS] C:\TwinCAT\3.1\System\TcRegistry.xml
+[DIR ] C:\TwinCAT\3.1\Driver
+       System
+       TcAnalytics.sys
+       TcCnc.sys
+       TcIo.sys
+       TcIoBACnetR9.sys
+       TcIoCCAT.sys
+       TcIoDrivers.sys
+       TcIoECat.sys
+       TcIoECatSimu.sys
+       TcIoESlv.sys
+       TcIoEth.sys
+       TcIoEthIp.sys
+       TcIoPNet.sys
+       TcIotDrivers.sys
+       TcNc.sys
+       TcPlc30.sys
+       TcRouter.sys
+       TcRTime.sys
+       TcRtsObjects.sys
+[MISS] C:\Program Files\Beckhoff
+[DIR ] C:\Program Files (x86)\Beckhoff
+       TcXaeShell
+[DIR ] C:\Program Files\MELSOFT
+       REPROA
+[DIR ] C:\Program Files (x86)\MELSOFT
+       DNaviZero
+       e-Manual Viewer
+       Easysocket
+       GNavi
+       GPPW2
+       GPPW3
+       LLUTL
+       MNavi
+       MNCforEIP
+       MNCforEIP(F)
+       MRC2
+       MSF
+       MUCNF
+       NNavi
+       PMCNF
+       SNavi
+       VIEWER
+[MISS] C:\Program Files\Mitsubishi
+[MISS] C:\Program Files (x86)\Mitsubishi
+[MISS] C:\Program Files (x86)\MELSOFT\GPPW
+[MISS] C:\Program Files (x86)\MELSOFT\GX Works2
+[MISS] C:\Program Files (x86)\MELSOFT\GX Works3
+
+FullName                  
+--------                  
+C:\TwinCAT\3.1            
+C:\TwinCAT\AdsApi         
+C:\TwinCAT\Common32       
+C:\TwinCAT\Common64       
+C:\TwinCAT\CommonComServer
+C:\TwinCAT\Functions      
+C:\TwinCAT\Mc             
+C:\TwinCAT\TcSwitchRuntime
+
+
+

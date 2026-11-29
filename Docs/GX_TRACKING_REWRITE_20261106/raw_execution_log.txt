@@ -1,0 +1,39 @@
+RAW EXECUTION LOG & CANONICAL VERIFICATION
+==========================================
+Timestamp: 2026-11-06T16:05:03
+Window HWND: 658624
+Window PID:  27112
+Window Title verbatim: MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_GANTRY - [Tracking [PRG] Program [ST] ]
+
+DISK PERSISTENCE VERIFICATION:
+-----------------------------
+Project Path: E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_GANTRY
+Compound File: E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_GANTRY\_hdb
+File Size: 1996288 bytes
+File MTime: 2026-11-06T16:01:22
+File SHA256: C592FC993BB9335F4FA6550AF11042703049D64F468A1177545149EBC160248C
+
+CFB CONTAINER STREAMS:
+---------------------
+Stream 13 (Tracking.res compiled bytecode):
+  Size: 7636 bytes
+  SHA256: 0C7A23710D300FAFAB295C836B58335D9449251A01E08A9055F11FBC7D613903
+
+Stream 18 (MAIN.Program.pou ladder bytecode):
+  Size: 703 bytes (ORIGINAL / UNTOUCHED)
+  SHA256: FB0356DDFABFDD9D5C28F9FEC89D8C89DC4D0C9F2257BF085D9411E4AF6BDAEB
+
+Stream 20 (Tracking.Program.pou ST source):
+  Raw Stream Size: 28877 bytes
+  UTF-16LE Marker Offset: 71
+  Decoded Line Count: 248
+  Decoded Character Count: 14139
+  Decoded UTF-8 SHA256: F02284C7E93855E49ED73B55894ECBEF9A68C449140509467B23DDDCE45D0C83
+  State 30 Fault Guard: True
+  Exact Match to Docs/GX_TRACKING_REWRITE_20261106/GantryTracking.st: True
+
+Stream 21 (Param.wpa PLC parameter):
+  Size: 784 bytes (ORIGINAL / UNTOUCHED)
+  SHA256: 5BE10CD8196D1DB288ADEC43A58A6F159408BFAEF62579B9C00A938F5D575FB6
+  Contains MAIN (ASCII): True
+  Contains Tracking: False

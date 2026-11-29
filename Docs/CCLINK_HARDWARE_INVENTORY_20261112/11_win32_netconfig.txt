@@ -1,0 +1,185 @@
+﻿
+
+Description          : Microsoft Kernel Debug Network Adapter
+Index                : 0
+IPEnabled            : False
+MACAddress           : 
+DHCPEnabled          : True
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : Intel(R) 82579LM Gigabit Network Connection
+Index                : 1
+IPEnabled            : True
+MACAddress           : C4:00:AD:2B:34:24
+DHCPEnabled          : False
+IPAddress            : {192.168.3.10}
+IPSubnet             : {255.255.255.0}
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+Index                : 2
+IPEnabled            : True
+MACAddress           : C4:00:AD:2B:34:25
+DHCPEnabled          : True
+IPAddress            : {192.168.10.153, fe80::8018:7bac:7402:12a3}
+IPSubnet             : {255.255.255.0, 64}
+DefaultIPGateway     : {192.168.10.1}
+DNSServerSearchOrder : {192.168.10.1}
+DHCPLeaseObtained    : 11/12/2026 11:39:05 AM
+DNSSuffix            : 
+
+Description          : Intel(R) I350 Gigabit Network Connection
+Index                : 3
+IPEnabled            : False
+MACAddress           : 78:D0:04:2B:02:3A
+DHCPEnabled          : True
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : Intel(R) I350 Gigabit Network Connection #2
+Index                : 4
+IPEnabled            : True
+MACAddress           : 78:D0:04:2B:02:3B
+DHCPEnabled          : False
+IPAddress            : {192.168.100.113, fe80::ba4e:220a:3709:847c}
+IPSubnet             : {255.255.255.0, 64}
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (SSTP)
+Index                : 5
+IPEnabled            : False
+MACAddress           : 
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (IKEv2)
+Index                : 6
+IPEnabled            : False
+MACAddress           : 
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (L2TP)
+Index                : 7
+IPEnabled            : False
+MACAddress           : 
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (PPTP)
+Index                : 8
+IPEnabled            : False
+MACAddress           : 
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (PPPOE)
+Index                : 9
+IPEnabled            : False
+MACAddress           : 
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (IP)
+Index                : 10
+IPEnabled            : False
+MACAddress           : BA:3A:20:52:41:53
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (IPv6)
+Index                : 11
+IPEnabled            : False
+MACAddress           : BE:33:20:52:41:53
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : WAN Miniport (Network Monitor)
+Index                : 12
+IPEnabled            : False
+MACAddress           : C2:6F:20:52:41:53
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : Tailscale Tunnel
+Index                : 13
+IPEnabled            : True
+MACAddress           : 
+DHCPEnabled          : False
+IPAddress            : {100.97.189.73, fe80::d8ff:5060:f230:9168, fd7a:115c:a1e0::a62b:bd4a}
+IPSubnet             : {255.255.255.255, 64, 128}
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+Description          : Realtek USB GbE Family Controller
+Index                : 14
+IPEnabled            : False
+MACAddress           : 
+DHCPEnabled          : False
+IPAddress            : 
+IPSubnet             : 
+DefaultIPGateway     : 
+DNSServerSearchOrder : 
+DHCPLeaseObtained    : 
+DNSSuffix            : 
+
+
+
+

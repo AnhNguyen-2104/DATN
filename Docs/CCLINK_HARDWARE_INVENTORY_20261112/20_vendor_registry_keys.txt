@@ -1,0 +1,47 @@
+﻿
+PSPath                                                                                                        Name                                                                     
+------                                                                                                        ----                                                                     
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TcXaeShell               HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TcXaeShell              
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TwinCAT3                 HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TwinCAT3                
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TwinCAT3 Functions       HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TwinCAT3 Functions      
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Mitsubishi\MelsecEasysocketBD                 HKEY_LOCAL_MACHINE\SOFTWARE\Mitsubishi\MelsecEasysocketBD                
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Mitsubishi\SWnDN-REPROA                       HKEY_LOCAL_MACHINE\SOFTWARE\Mitsubishi\SWnDN-REPROA                      
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\COMMON                 HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\COMMON                
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DNaviPlus              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DNaviPlus             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DNaviZero              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DNaviZero             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DZDataNavigatorServer  HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\DZDataNavigatorServer 
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\e-Manual Browser2      HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\e-Manual Browser2     
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\e-Manual Viewer        HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\e-Manual Viewer       
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\Environment of MELSOFT HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\Environment of MELSOFT
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSCommon              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSCommon             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketGOT            HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketGOT           
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketInv            HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketInv           
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketMc             HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketMc            
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketPc             HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketPc            
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketSv             HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\EZSocketSv            
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\GNavi                  HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\GNavi                 
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\GXSimulator3           HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\GXSimulator3          
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MELFINE                HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MELFINE               
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MelsecEasysocket       HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MelsecEasysocket      
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MMSClient              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MMSClient             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MMSServer              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MMSServer             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNavi                  HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNavi                 
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNCforEIP              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNCforEIP             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNCforEIP(F)           HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MNCforEIP(F)          
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MSF                    HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\MSF                   
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\NNavi                  HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\NNavi                 
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\NZDataNavigatorServer  HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\NZDataNavigatorServer 
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SNavi                  HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SNavi                 
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnD5-ACT              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnD5-ACT             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-GPPW2            HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-GPPW2           
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-GPPW3            HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-GPPW3           
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-LLUTL            HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-LLUTL           
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-MRC2             HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-MRC2            
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-MUCNF            HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-MUCNF           
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-PMCNF            HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-PMCNF           
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-UDM              HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDN-UDM             
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDNC-CCBD2-B         HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDNC-CCBD2-B        
+Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDNN-VIEWER          HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\MITSUBISHI\SWnDNN-VIEWER         
+
+
+

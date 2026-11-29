@@ -1,0 +1,27 @@
+=== SM_REMOTESESSION ===
+GetSystemMetrics(0x1000)=1
+SM_CXSCREEN=1920  SM_CYSCREEN=1080
+
+=== OpenInputDesktop ===
+OPEN_FAIL err=203
+
+=== FOREGROUND WINDOW ===
+hwnd=0
+
+=== WINDOW RECTS ===
+GANTRY(43688): hwnd=5638846 pid=43688 class='GXW2FrameWnd' title='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_GANTRY - [Tracking [PRG] Program [ST] ]' rect=-8,-8,1936x1096 vis=True iconic=False zoomed=True
+SCARA (43792): hwnd=462900 pid=43792 class='GXW2FrameWnd' title='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_SCARA - [Local Label Setting ABS_Home [PRG] ]' rect=-8,-8,1936x1096 vis=True iconic=False zoomed=True
+
+=== WINDOWFROMPOINT (read-only, current Z-order) ===
+point=36,1047  hit=hwnd=528394 pid=43792 class='XTPShortcutBar' title='' rect=0,125,209x935 vis=True iconic=False zoomed=False  || ROOT=hwnd=462900 pid=43792 class='GXW2FrameWnd' title='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_SCARA - [Local Label Setting ABS_Home [PRG] ]' rect=-8,-8,1936x1096 vis=True iconic=False zoomed=True
+point=213,1047  hit=hwnd=595100 pid=43792 class='Afx:00400000:8:00010003:00000000:00000000' title='' rect=213,100,1446x960 vis=True iconic=False zoomed=False  || ROOT=hwnd=462900 pid=43792 class='GXW2FrameWnd' title='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_SCARA - [Local Label Setting ABS_Home [PRG] ]' rect=-8,-8,1936x1096 vis=True iconic=False zoomed=True
+point=580,1047  hit=hwnd=462910 pid=43792 class='ScrollBar' title='' rect=216,1039,1423x17 vis=True iconic=False zoomed=False  || ROOT=hwnd=462900 pid=43792 class='GXW2FrameWnd' title='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_SCARA - [Local Label Setting ABS_Home [PRG] ]' rect=-8,-8,1936x1096 vis=True iconic=False zoomed=True
+point=900,500  hit=hwnd=462902 pid=43792 class='SPR32AU70_SpreadSheet' title='' rect=217,129,1438x927 vis=True iconic=False zoomed=False  || ROOT=hwnd=462900 pid=43792 class='GXW2FrameWnd' title='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_SCARA - [Local Label Setting ABS_Home [PRG] ]' rect=-8,-8,1936x1096 vis=True iconic=False zoomed=True
+
+=== CURSOR / SetCursorPos TEST (single move, no click; restored) ===
+GetCursorPos ok=False -> 0,0
+ORIGINAL=0,0
+SetCursorPos(400,400)=False
+GetCursorPos ok=False -> 0,0
+SetCursorPos(0,0)=False
+RESTORED: GetCursorPos ok=False -> 0,0

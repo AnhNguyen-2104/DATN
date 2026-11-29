@@ -1,0 +1,17 @@
+flowchart TD
+    F["CAM1 or VIDEO: latest image"] --> D["PlateDetector.AnalyzeAll"]
+    D --> T["MidlineTracker.Update per source"]
+    T --> C{"Track crosses configured midline?"}
+    C -- No --> DRAW["Draw overlay / update UI"]
+    C -- Yes --> R["RecordTrigger once per Track ID"]
+    R --> B["BeltCoordinates: center X/Y/theta and MapVertices"]
+    B --> LOG["Audit and CSV, update HUD"]
+    B --> V{"OfflineSimulationEnabled?"}
+    V -- Yes --> SIM["CameraPipelineSimulator.Accept; PC memory; ZERO ADS writes"]
+    V -- No --> N["Skip virtual FIFO"]
+    B --> P{"BenchArmed and safe bench conditions?"}
+    P -- Yes --> BR["AdsFifoBenchBridge.EnqueueBenchAsync; FIFO simulation handshake only"]
+    P -- No --> NO["No ADS transfer"]
+    BR --> ACK{"ACK accepted?"}
+    ACK -- Yes --> LOG
+    ACK -- No --> REF["Log refusal; disarm BENCH"]

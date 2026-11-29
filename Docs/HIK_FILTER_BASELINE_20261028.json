@@ -1,0 +1,132 @@
+[
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_msclient",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_tcpip",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_lltdio",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_implat",
+        "Enabled":  false
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_server",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_lldp",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "neptunegev",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_tcpip6",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_rspndr",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "HKR_neuGEVFilter",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "basler_pylonGEV",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "StGigE",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 3",
+        "ComponentID":  "ms_pacer",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "HKR_neuGEVFilter",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "neptunegev",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_lltdio",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_implat",
+        "Enabled":  false
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "StGigE",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_lldp",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_server",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_msclient",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_tcpip",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "basler_pylonGEV",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_rspndr",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_tcpip6",
+        "Enabled":  true
+    },
+    {
+        "Name":  "Ethernet 2",
+        "ComponentID":  "ms_pacer",
+        "Enabled":  true
+    }
+]

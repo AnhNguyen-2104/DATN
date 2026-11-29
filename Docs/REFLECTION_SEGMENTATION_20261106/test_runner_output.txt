@@ -1,0 +1,853 @@
+PASS fixed nominal K UI: 100 mm/s previews 15.00 Hz
+PASS fixed nominal K UI: preview explicitly forbids PLC writes
+SINGLE CROSS x=410 id=3
+PASS single product crossing X+ emits once
+PASS direction X- emits once
+PASS direction Y+ emits once
+PASS plate first detected after trigger line must not trigger
+PASS 2 plates crossing 50% independently
+PASS reset does not trigger on appearing at right half
+PASS empty frame does not detect
+PASS rotated geometry angle 0
+PASS rotated geometry angle 15
+PASS rotated geometry angle -30
+PASS rotated geometry angle 35.5
+PASS rotated geometry angle 44
+PASS conveyor Y-up maps image progress to robot X positive
+PASS camera midpoint maps robot X=0 and middle lateral Y=85
+PASS WPF: two plates have independent caption groups
+PASS WPF: caption groups do not overlap each other
+PASS WPF: callout group 1 stays outside both workpieces
+PASS WPF: callout group 2 stays outside both workpieces
+PASS WPF: camera labels fit viewport
+PASS Track ID keeps belonging to its plate if detection order swaps each frame
+PASS Label for Track #101 follows same plate after list reorder
+PASS Label for Track #202 follows its own plate after list reorder
+PASS Each label moves smoothly instead of jumping across frame
+PASS Labels stay disjoint with persistent identity
+PASS Replay resets label layout state
+PASS WPF text label avoids horizontal trigger line if space is available
+VIDEO SAMPLES
+VIDEO 1: detections 8/12, multi 0/12 (not ground truth)
+VIDEO 2: detections 7/12, multi 1/12 (not ground truth)
+VIDEO 3: detections 7/12, multi 0/12 (not ground truth)
+VIDEO 4: detections 3/12, multi 2/12 (not ground truth)
+VIDEO MIDLINE CROSSING EXPERIMENT - VIDEO 1 FIRST 1000 FRAMES
+VIDEO1_DETECTED_SAMPLES=234
+VIDEO1_CROSS_XPlus=0
+VIDEO1_CROSS_XMinus=0
+VIDEO1_CROSS_YPlus=0
+VIDEO1_CROSS_YMinus=6
+CAMERA → FIFO CONTRACT SIM TESTS (NO ADS WRITE):
+PASS simulation accepted one coordinate record
+PASS TwinCAT FB +20/+20 corner
+PASS TwinCAT FB -20/+20 corner
+PASS TwinCAT FB -20/-20 corner
+PASS TwinCAT FB +20/-20 corner
+PASS encoder +25 follows FIFO head X and 4 corners
+PASS duplicate track key rejected
+PASS yaw transform maps camera X to robot Y
+PASS rotated square corners maintain 40mm pitch
+PASS queue limit 8 with refusal not overwrite
+PASS FIFO completion preserves order
+PASS reset clears queue and track identity
+PASS nonfinite vision coordinates never accepted
+PASS video → simulated FIFO ACK 1
+PASS video → simulated FIFO ACK 2
+PASS video → simulated FIFO ACK 3
+PASS video → simulated FIFO ACK 4
+PASS video → simulated FIFO ACK 5
+PASS video → simulated FIFO ACK 6
+PASS recorded multi-product video crosses -> FIFO mock end-to-end
+PASS legacy direct ADS pose write is fail-closed without PLC access
+READ ONLY ADS FIFO SMOKE:
+ADS QUEUE=0, HEAD_ID=0, SPEED=0.00, MOTION_SAFE=False, POINTS=4
+PASS PLC FIFO read-only ADS 4 glue points
+LINE INTERLOCK / AUTO CONTRACT FAIL-CLOSED TESTS:
+PASS interlock: speed 120 parses
+PASS interlock: speed bounds accepted
+PASS interlock: blank speed rejected
+PASS interlock: non-numeric speed rejected
+PASS interlock: speed 0 rejected
+PASS interlock: speed 151 rejected
+PASS interlock: NaN speed rejected
+PASS interlock: Hz not calculated without verified calibration or zero factor
+PASS interlock: Hz preview marked calculated not measured
+PASS interlock: complete snapshot is READY
+PASS interlock: exactly 8 checks in contract order
+PASS interlock: ADS offline blocks start, stop and reset
+PASS interlock: offline START refused
+PASS interlock: offline STOP refused with physical E-STOP advice
+PASS interlock: offline RESET refused
+PASS interlock: E-stop not OK blocks start
+PASS interlock: global stop blocks start
+PASS interlock: PLC-Q disconnect blocks start
+PASS interlock: gantry fault blocks start and reports cycle context
+PASS interlock: busy gantry cycle alone does not block start
+PASS interlock: stale camera frame blocks start
+PASS interlock: missing camera blocks start
+PASS interlock: out-of-range speed blocks start
+PASS interlock: non-finite speed blocks start
+PASS interlock: SCARA station not excluded blocks Gantry-only AUTO
+PASS interlock: uncommissioned AUTO mailbox blocks production start
+PASS interlock: mock mode makes contract READY for offline demo
+PASS interlock: mock START accepted and names TEST ONLY no write
+PASS interlock: START acknowledged -> RunningAcknowledged
+PASS interlock: RESET refused while running
+PASS interlock: STOP accepted when online and not a certified E-stop
+PASS interlock: RESET accepted after STOP
+PASS interlock: STOP acknowledged -> NotReady
+PASS interlock: START accepted only from READY
+PASS interlock: safety loss while running latches FAULT and allows reset
+PASS interlock: mock all-false inputs are READY and startable
+PASS interlock: mock reports all 8 checks OK with TEST ONLY SIMULATION details
+PASS interlock: mock START accepted with no ADS and names TEST ONLY no write
+PASS interlock: mock START acknowledged -> RunningAcknowledged
+PASS interlock: mock STOP accepted from running without ADS
+PASS interlock: mock RESET accepted after STOP -> NotReady
+PASS interlock: production offline fail-closed regression
+PASS interlock: mock off restores production Offline fail-closed rules
+PASS interlock: mock off restores production NotReady on failed check
+PASS calibration reset: allowed when normal stop latched and aux estop ok
+PASS calibration reset: denied when auxiliary estop not ok
+PASS calibration reset: denied when belt running
+PASS calibration reset: denied when ADS telemetry stale
+PASS calibration reset: denied when glue active
+PASS calibration reset: denied when AUTO active
+PASS calibration reset: denied when global stop active without latch
+PASS calibration reset: denied when normal stop not latched
+PASS interlock: global stop blocks line start even if aux estop is ok
+PASS camera device: key is vendor and serial upper-cased
+PASS camera device: display is model, serial, vendor, transport
+PASS camera device: UVC and webcam metadata is generic UVC
+PASS camera device: null metadata is null-safe
+PASS camera mode: only Usb and Ip remain, no Auto
+PASS camera mode: station 1 defaults to USB and station 2 defaults to IP
+PASS camera vendor: station 1 defaults to Basler and station 2 defaults to Hikrobot
+PASS camera mode: slot models start in their station default with no scan issues
+PASS camera mode: legacy Auto, blank and invalid values migrate to the station default
+PASS camera mode: slot 1 migrates strictly to USB and slot 2 migrates to IP
+PASS camera vendor: legacy, null, and cross-station values migrate to slot vendor policy
+PASS vendor recognition: Basler recognized case-insensitively and trimmed
+PASS vendor recognition: Basler rejects Hik, unknown vendors, and empty/null
+PASS vendor recognition: Hikrobot and Hikvision recognized case-insensitively and trimmed
+PASS vendor recognition: Hik rejects Basler, unknown vendors, and empty/null
+PASS vendor recognition: Basler and Hik recognition are mutually exclusive
+PASS vendor key compatibility: Basler accepts Basler keys and rejects Hik keys
+PASS vendor key compatibility: Hikrobot accepts Hik keys and rejects Basler keys
+PASS camera slot normalization: slot 1 preserves compatible Basler key and vendor in USB mode
+PASS camera slot normalization: slot 1 migrates vendor to Basler, mode to Usb, and clears incompatible Hikrobot key/IP
+PASS camera slot normalization: slot 2 preserves compatible Hikrobot key and vendor
+PASS camera slot normalization: clears duplicate and incompatible Basler key on slot 2
+PASS camera slot normalization: enforces IP deduplication across slots and slot 1 USB claims no IP
+PASS camera policy: Basler and Hikvision USB/GigE supported
+PASS camera policy: generic UVC unsupported with capture-backend reason
+PASS camera policy: unknown vendor unsupported and named
+PASS camera policy: unsupported transport named
+PASS camera policy: USB mode rejects GigE and IP mode rejects USB
+PASS camera policy: IP address required only in IP mode
+PASS camera policy: Hikvision GigE dispatch in IP
+PASS camera policy: Hikvision USB dispatch in USB
+PASS camera policy: Basler GigE dispatch in IP
+PASS camera policy: Basler USB dispatch in USB
+PASS camera policy: Hikvision USB rejected in IP mode
+PASS camera policy: Basler GigE rejected in USB mode
+PASS camera policy: Hikrobot alias is a supported GigE vendor
+PASS camera policy: manual Hikrobot direct IP is dispatchable in IP mode
+PASS camera policy: manual Hikvision direct IP is dispatchable in IP mode
+PASS camera policy: Basler direct IP is rejected as SCAN REQUIRED
+PASS camera policy: unknown vendor direct IP is rejected
+PASS camera policy: Hikrobot GigE is rejected in USB mode
+PASS camera policy: Hikrobot USB is rejected in IP mode
+PASS camera policy: mode matching covers only USB and IP transports
+PASS transport matching: USB mode matches USB/USB3 variants and rejects GigE/IP/unsupported
+PASS transport matching: IP mode matches GigE/IP variants and rejects USB/unsupported
+PASS transport matching: null camera device matches neither mode
+PASS dispatch matrix: Basler USB allowed in USB and rejected in IP
+PASS dispatch matrix: Basler GigE allowed in IP and rejected in USB
+PASS dispatch matrix: Hikrobot USB allowed in USB and rejected in IP
+PASS dispatch matrix: Hikrobot GigE allowed in IP and rejected in USB
+PASS dispatch matrix: Hikvision USB allowed in USB and rejected in IP
+PASS dispatch matrix: Hikvision GigE allowed in IP and rejected in USB
+PASS manual-IP policy: Hikrobot manual IP (-1) and GVCP direct (-2) are dispatchable in IP mode
+PASS manual-IP policy: Hikvision manual IP (-1) and GVCP direct (-2) are dispatchable in IP mode
+PASS manual-IP policy: Basler manual IP (-1) is rejected as SCAN REQUIRED with action hint
+PASS manual-IP policy: Basler GVCP direct (-2) is rejected as SCAN REQUIRED
+PASS manual-IP policy: scanned Basler GigE (index >= 0) is never blocked by manual restriction
+PASS camera address accepted: 169.254.113.1
+PASS camera address accepted: 10.0.0.1
+PASS camera address accepted: 0.0.0.0
+PASS camera address accepted: 255.255.255.255
+PASS camera address accepted:  192.168.1.20 
+PASS camera address accepted: gige-cam-01
+PASS camera address accepted: camera01.plant.local
+PASS camera address accepted: HIK-CAM
+PASS camera address rejected: ''
+PASS camera address rejected: '   '
+PASS camera address rejected: '256.0.0.1'
+PASS camera address rejected: '1.2.3'
+PASS camera address rejected: '1.2.3.4.5'
+PASS camera address rejected: '10.0.0.1:8080'
+PASS camera address rejected: 'http://10.0.0.1'
+PASS camera address rejected: '-cam'
+PASS camera address rejected: 'cam-'
+PASS camera address rejected: 'a..b'
+PASS camera address rejected: 'a b'
+PASS camera address rejected: 'cam_x'
+PASS camera address rejected: '10.0.0.256'
+PASS camera address: null and overlong values rejected
+PASS scan issues: Hikrobot failure is labelled HIK SDK ERROR
+PASS scan issues: Basler failure is labelled BASLER SDK ERROR
+PASS scan issues: GVCP failure is labelled GVCP ERROR
+PASS scan issues: error type, message, details and summary are preserved
+PASS scan result: clean scan has no issues and still summarizes
+PASS scan result: partial SDK failure keeps devices and reports the issue
+PASS scan result: issue summary stays nonempty for the details pane
+PASS scan issues: Hikvision and lowercase hikrobot labelled HIK SDK ERROR
+PASS scan issues: lowercase basler labelled BASLER SDK ERROR
+PASS scan issues: lowercase gvcp labelled GVCP ERROR
+PASS scan issues: unknown vendor labelled with uppercase vendor name
+PASS scan issues: empty or null vendor labelled CAMERA ERROR
+PASS scan issues: summary format includes uppercase transport, message, and error type
+PASS scan issues: summary omits error type brackets when error type is empty
+PASS scan issues: summary replaces CRLF and LF newlines with spaces
+PASS scan issues: summary omits transport separator when transport is empty
+PASS exclusive lock: detects raw pylon exclusive opened message
+PASS exclusive lock: detects generic exclusive substring
+PASS exclusive lock: rejects null, blank and unrelated error messages
+PASS exclusive lock: slot 1 maps to concise actionable instruction naming pylon Viewer/MVS and SCAN USB -> CONNECT
+PASS exclusive lock: formatted message length fits within UI status bar and Terse limit (<= 120 chars)
+PASS exclusive lock: slot 2 maps to station-specific instruction
+PASS exclusive lock: non-exclusive errors preserve original message up to terse limit
+PASS mvs loader: prepends runtime dir to path
+PASS mvs loader: filters Win32_i86 from path in 64-bit mode
+PASS mvs loader: deduplicates existing runtime directory when prepending
+PASS mvs loader: handles empty path cleanly
+PASS mvs loader: handles empty directory cleanly
+PASS mvs loader: standard path ends with Win64_x64
+PASS mvs loader: invalid runtime directory returns false
+PASS mvs loader: discovers installed x64 runtime on host
+PASS mvs loader: Ensure returns true and populates RuntimeDirectory
+PASS mvs loader: process PATH starts with discovered runtime directory
+PASS gvcp: real ACK identity is parsed
+PASS gvcp: hardware MAC and current IP come from the ACK
+PASS gvcp: identified ACK becomes a Hikrobot GigE direct-IP device
+PASS gvcp: null and short packets never parse
+PASS gvcp: header-only ACK is not a camera
+PASS gvcp: zero-identity packet yields no fake device
+PASS gvcp: manufacturer without model is not an identified camera
+PASS gvcp: zeroed current IP falls back to the UDP endpoint address
+PASS camera slots: default mode for slot 1 is USB and state OFFLINE
+PASS camera slots: scan status summarizes device counts
+PASS camera slots: scan order is USB then GigE then model
+PASS camera slots: default USB mode lists USB devices
+PASS camera slots: IP mode filters to GigE transport
+PASS camera slots: USB plus IP filtering covers every scanned device
+PASS camera slots: GigE device selects in IP mode
+PASS station remap: slot 1 AutoSelectForSlot defaults to Basler USB when both vendors present
+PASS station remap: slot 1 AutoSelectForSlot selects Basler USB when Basler requested
+PASS station remap: slot 1 AutoSelectForSlot rejects Hikrobot when no Basler present
+PASS station remap: slot 2 AutoSelectForSlot selects Hikrobot when both vendors present
+PASS station remap: slot 2 AutoSelectForSlot rejects Basler when no Hikrobot present
+PASS station remap: slot 2 AutoSelectForSlot migrates Basler request to Hikrobot and rejects missing Hik
+PASS station remap: slot 1 AutoSelectForSlot defaults to Basler USB in USB mode
+PASS station remap: slot 1 AutoSelectForSlot chooses Basler USB over Hikrobot USB under station policy
+PASS station remap: slot 1 AutoSelectForSlot selects Basler USB in USB mode
+PASS station remap: slot 2 AutoSelectForSlot accepts Hikvision vendor in IP mode
+PASS station remap: slot 2 AutoSelectForSlot rejects Basler GigE in IP mode
+PASS station remap: slot 2 AutoSelectForSlot rejects Basler GigE even when Basler requested
+PASS slot selection: Hikrobot direct IP device selects successfully in IP mode
+PASS slot selection: Basler direct IP device is rejected by SelectDevice with SCAN REQUIRED
+PASS slot selection: scanned Basler GigE device selects successfully in IP mode
+PASS camera slots: duplicate scan keys are deduplicated
+PASS camera slots: selection survives a rescan containing it
+PASS camera slots: rescan clears a selection that disappeared
+PASS camera slots: SetScanResult keeps devices and stores every issue
+PASS camera slots: scan status reports the error count
+PASS camera slots: later SetDevices clears scan issues
+PASS camera slots: wrong-mode device selection rejected
+PASS camera slots: generic UVC selection rejected with reason
+PASS camera slots: unknown device selection rejected
+PASS camera slots: blank device selection rejected
+PASS camera slots: USB connect needs no IP address
+PASS camera slots: USB connect claims the camera
+PASS camera slots: USB mode ignores invalid IP text
+PASS camera slots: IP connect requires an address
+PASS camera slots: failed address validation does not claim the camera
+PASS camera slots: invalid IPv4 rejected before connect
+PASS camera slots: valid IPv4 accepted and claimed for IP connect
+PASS camera slots: hostname accepted for IP connect
+PASS camera slots: connect without a device rejected
+PASS camera slots: IP default keeps the GigE selection
+PASS camera slots: mode change clears the incompatible selection
+PASS camera slots: cleared selection cannot connect
+PASS camera slots: USB mode then lists only USB devices
+PASS camera slots: USB device selects after the mode change
+PASS camera slots: switching back to IP clears the USB selection
+PASS camera slots: GVCP-identified Hikrobot direct device is selectable
+PASS camera slots: Hikrobot direct IP passes connect eligibility
+PASS camera ownership: first claim accepted
+PASS camera ownership: second slot double claim rejected
+PASS camera ownership: same slot re-claim accepted
+PASS camera ownership: owner lookup is case-insensitive
+PASS camera ownership: release frees the device
+PASS camera ownership: releasing slot 2 keeps slot 1 camera
+PASS camera ownership: second slot cannot take slot 1 camera
+PASS camera ownership: reset clears every claim
+PASS camera slots: second station cannot validate the same camera
+PASS camera slots: released camera validates for station 2
+PASS camera slots: scanning state SCANNING
+PASS camera slots: connecting state CONNECTING
+PASS camera slots: connected state CONNECTED
+PASS camera slots: connected without frames is not LIVE
+PASS camera slots: frame marks LIVE with its timestamp
+PASS camera slots: stale or future frames are not LIVE
+PASS camera slots: reconnect with an old frame shows NO FRAME
+PASS camera slots: lost state LOST and never LIVE
+PASS camera slots: error state reports ERROR
+PASS camera slots: retry clears the previous error
+PASS camera slots: offline clears the error and keeps devices
+PASS dual slots: different devices validate concurrently
+PASS dual slots: independent connected states
+PASS dual slots: both live concurrently
+PASS dual slots: slot 2 lost does not affect slot 1
+PASS dual slots: slot 2 offline keeps slot 1 claimed and live
+PASS camera interlock: Cam2 alone does not satisfy Cam1 requirement
+PASS camera interlock: cameras connecting changes no interlock state
+PASS station-vendor (a): slot 1 default vendor is Basler and slot 2 is Hikrobot
+PASS station-vendor (a): slot 1 null, blank, and invalid migrate to Basler default
+PASS station-vendor (a): slot 2 null, blank, and invalid migrate to Hikrobot default
+PASS station-vendor (a): explicit values migrate to slot vendor policy
+PASS station-vendor (a): slot 1 AutoSelectForSlot defaults to Basler when both present
+PASS station-vendor (b): slot 1 preserves valid Basler persistence in USB mode
+PASS station-vendor (b): slot 1 with null/default vendor preserves valid Basler persistence in USB mode
+PASS station-vendor (c): two distinct slot configurations remain isolated
+PASS station-vendor (c): registry claims both slot camera keys without collision
+PASS station-vendor (c): releasing slot 2 preserves slot 1 claim
+PASS station-vendor (d): ResolveCameraNic fails closed when explicit host NIC is invalid (no fallback)
+PASS station-vendor (d): ResolveCameraNic fails closed on blank camera IP and blank NIC (no fallback to preferred NIC)
+PASS station-vendor (d): ResolveCameraNic uses explicit valid host NIC exactly without fallback
+PASS station-vendor (d): manual connect with blank camera IP fails closed before connect
+PASS station-vendor (d): manual connect with invalid camera IP fails closed before connect
+PASS station-vendor (e): saved vendor migrates per slot (slot 1 Basler, slot 2 Hikrobot)
+PASS station-vendor (e): slot 1 with legacy Hikrobot key migrates vendor to Basler and clears incompatible Hikrobot key
+PASS station-vendor (e): slot 2 with legacy Basler key migrates vendor to Hikrobot and clears incompatible Basler key
+PASS station-vendor (e): Basler and Hikrobot SDK wrappers remain dispatchable
+PASS station-vendor (f): slot 1 Basler with empty key migrates mode to Usb and does NOT synthesize manual IP key
+PASS station-vendor (f): slot 2 manual Hikrobot IP with empty key preserves distinct IP and key
+PASS normalize dictionary: slot 1 legacy Hikrobot entry is cleared under Basler policy
+PASS normalize dictionary: slot 2 preserves valid IP and key without being wiped by legacy slot 1
+PASS normalize dictionary: saving slot 2 first preserves slot 2 IP despite un-normalized slot 1
+PASS resolve key for save: Basler saves before scan preserve existing valid key without IP/NIC
+PASS resolve key for save: Basler saves ignore input IP/NIC and preserve key
+PASS resolve key for save: selected device always overrides persisted key
+PASS resolve key for save: Hikrobot synthesizes direct key for valid manual IP
+PASS resolve key for save: Hikrobot slot 2 preserves compatible genuine key when IP matches
+PASS resolve key for save: Hikrobot slot 2 preserves compatible genuine key when input IP is blank
+PASS resolve key for save: Hikrobot slot 2 synthesizes direct key when IP changes without scan
+PASS mailbox: source commands are disarmed until hardware commissioning
+PASS mailbox: command sequence starts at one and wraps to one
+PASS mailbox: matching accepted ACK is not motion feedback
+PASS mailbox: no measured ratio means no Hz conversion
+PASS mailbox: finite commissioned factor computes bounded Hz only
+PASS mailbox: stale/future timestamps are rejected
+PASS mailbox: incomplete tag quality blocks full contract
+PASS mailbox: block reason identifies missing PLC tags and command lock
+PASS mailbox quality: live, source only, reserved and missing classification
+PASS mailbox result codes: descriptions match PLC contract
+PASS mailbox gateway: sequence increments and allocates nonzero ID
+PASS mailbox gateway: heartbeat bit alternates
+PASS mailbox gateway: mock START produces safe simulated acceptance with no write
+PASS mailbox gateway: production START blocked when ADS offline
+PASS mailbox gateway: production START blocked when PLC symbols missing
+PASS mailbox gateway: production START blocked when compile gate disarmed
+PASS mailbox gateway: production START blocked when camera not ready
+PASS mailbox gateway: mock STOP produces simulated acceptance noting not certified E-stop
+PASS mailbox gateway: production STOP safely fails closed when uncommissioned
+PASS mailbox gateway: mock RESET produces simulated acceptance
+PASS mailbox gateway: mock manual belt start formats setpoint
+PASS mailbox gateway: production manual start blocked when speed map unready
+PASS mailbox gateway: mock manual belt stop produces simulated acceptance
+PASS fake transport: read back bool
+PASS fake transport: read back double
+PASS fake transport: read back uint
+PASS fake transport: read back ushort
+PASS fake transport: check symbols distinguishes existing vs absent
+PASS fake transport: disconnected reports TryRead false
+PASS fake transport: disconnected reports TryWrite false
+PASS disarmed gateway: RequestLineStart fails closed with code 11
+PASS disarmed gateway: RequestLineStop fails closed with code 11
+PASS disarmed gateway: RequestLineReset fails closed with code 11
+PASS disarmed gateway: RequestManualBeltSet fails closed with code 11
+PASS disarmed gateway: RequestManualBeltStart fails closed with code 11
+PASS disarmed gateway: RequestManualBeltStop fails closed with code 11
+PASS disarmed gateway: TickHeartbeat returns false without write
+PASS disarmed gateway: ZERO writes performed to transport (hard fail-closed)
+PASS armed gateway: RequestManualBeltSet succeeds
+PASS armed gateway: PriorBeltSetAccepted is true after valid SET
+PASS armed gateway: LastAcceptedBeltSetMmS matches setpoint
+PASS armed gateway: SET wrote sequence, setpoint, pulse true then false
+PASS armed gateway: ZERO writes to PLC-owned nBeltCommandResult
+PASS armed gateway: RequestManualBeltStart succeeds
+PASS armed gateway: ManualBeltActive is true after start
+PASS armed gateway: Manual START asserted pulse true then false
+PASS armed gateway: starting AUTO while manual belt active is rejected (code 16)
+PASS armed gateway: RequestManualBeltStop succeeds
+PASS armed gateway: ManualBeltActive is false after stop
+PASS armed gateway: Manual STOP asserted pulse true then false
+PASS armed gateway: RequestLineStart succeeds with ACK
+PASS armed gateway: AutoLineActive is true after AUTO start
+PASS armed gateway: Sequence incremented for AUTO start
+PASS armed gateway: AUTO START asserted pulse true then false
+PASS armed gateway: AUTO START wrote Camera1Ready = true
+PASS armed gateway: starting manual belt while AUTO active is rejected (code 12)
+PASS armed gateway: RequestLineStop succeeds and clarifies not certified E-stop
+PASS armed gateway: AutoLineActive is false after STOP
+PASS armed gateway: AUTO STOP asserted pulse true then false
+PASS armed gateway: RequestLineReset succeeds with ACK
+PASS armed gateway: AUTO RESET asserted pulse true then false
+PASS timeout gateway: failed ACK results in timeout / failure
+PASS timeout gateway: AutoLineActive remains false on timeout
+PASS timeout gateway: pulse was cleanly released to false despite timeout
+PASS armed gateway: TickHeartbeat returned true twice
+PASS armed gateway: Heartbeat wrote alternating bits to transport
+PASS flush gateway: manual belt active before disconnect
+PASS flush gateway: ManualBeltActive cleared on disconnect
+PASS flush gateway: PriorBeltSetAccepted cleared on disconnect
+PASS flush gateway: AutoLineActive is false
+PASS speed preset bounds: 0.5 mm/s rejected with code 13
+PASS speed preset bounds: 160.0 mm/s rejected with code 13
+PASS stop truthfulness: manual STOP fails closed when PLC does not return 1 (timeout)
+PASS stop truthfulness: stop pulse was still safely released to false on timeout
+PASS manual sequence: allocates monotonically increasing sequence
+PASS sequence contract: manual SET succeeds with verified seq ACK
+PASS sequence contract: HMI NEVER writes to PLC-owned nBeltCommandResult
+PASS strict ordering: START blocked if prior SET not performed for this setpoint
+PASS cancellation safety: pulse is guaranteed released to false upon cancellation
+PASS transport lifecycle: initially disconnected
+PASS transport lifecycle: EnsureTransportConnected connects transport
+PASS transport lifecycle: DisconnectTransport disconnects transport
+PASS pulse timing: manual SET with PulseHoldMs=25 took >= 25ms
+PASS manual belt architecture: manual SET succeeds when ServoReady is FALSE
+PASS manual belt architecture: manual START succeeds when ServoReady and Gantry are FALSE
+PASS manual seq restart: never allocates last PLC ACK seq again
+PASS ADS failure: failed SET speed write is reported and NOT successful
+PASS ADS failure: SET pulse is NEVER asserted after failed speed write
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.bPlcQError
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.bPlcQError
+PASS gantry symbol quality LIVE when present: MAIN.bPlcQError
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.nPlcQErrorID
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.nPlcQErrorID
+PASS gantry symbol quality LIVE when present: MAIN.nPlcQErrorID
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.nGlueCommErrorID
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.nGlueCommErrorID
+PASS gantry symbol quality LIVE when present: MAIN.nGlueCommErrorID
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.bStopCommandConfirmed
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.bStopCommandConfirmed
+PASS gantry symbol quality LIVE when present: MAIN.bStopCommandConfirmed
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.nAutoDispatchState
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.nAutoDispatchState
+PASS gantry symbol quality LIVE when present: MAIN.nAutoDispatchState
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.nQueueRealCompleted
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.nQueueRealCompleted
+PASS gantry symbol quality LIVE when present: MAIN.nQueueRealCompleted
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.rQueueHeadX_mm
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.rQueueHeadX_mm
+PASS gantry symbol quality LIVE when present: MAIN.rQueueHeadX_mm
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.rQueueHeadY_mm
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.rQueueHeadY_mm
+PASS gantry symbol quality LIVE when present: MAIN.rQueueHeadY_mm
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.fbPublisher.rTargetX_mm
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.fbPublisher.rTargetX_mm
+PASS gantry symbol quality LIVE when present: MAIN.fbPublisher.rTargetX_mm
+PASS gantry symbol registered in KnownSourceSymbols: MAIN.fbPublisher.rTargetY_mm
+PASS gantry symbol quality SOURCE_ONLY when offline: MAIN.fbPublisher.rTargetY_mm
+PASS gantry symbol quality LIVE when present: MAIN.fbPublisher.rTargetY_mm
+PASS gantry read-only: bPlcQError read correctly
+PASS gantry read-only: bStopCommandConfirmed read correctly
+PASS gantry read-only: nAutoDispatchState read correctly
+PASS gantry read-only: nQueueRealCompleted read correctly
+PASS gantry read-only: rQueueHeadX_mm read correctly
+PASS gantry read-only: fbPublisher.rTargetX_mm read correctly
+PASS actual TCP unmapped: QD75 Md.20 actual X is absent from TwinCAT symbols
+PASS actual TCP unmapped: QD75 Md.20 actual Y is absent from TwinCAT symbols
+PASS homed unmapped: homed feedback symbol is absent from TwinCAT symbols
+PASS safety contract: no writes performed to robot motion tags
+PASS offline sim: empty snapshot has zero count and no head product
+PASS offline sim: accepted trigger into virtual FIFO
+PASS offline sim: approaching workpiece distance to work is 200mm and inside is false
+PASS offline sim: head inside workspace is false when X < 0
+PASS offline sim: QD75 command rejected with error 501 when workpiece outside workspace
+PASS offline sim: in-workspace snapshot reports inside=true, HeadX=20mm, remaining=0mm
+PASS offline sim: IsHeadInsideWorkspace is true at encoder 320mm
+PASS offline sim: vertex 1 command is valid
+PASS offline sim: vertex 1 Target_X is 520,000 (52.0 mm)
+PASS offline sim: vertex 1 Target_Y is 1,050,000 (105.0 mm)
+PASS offline sim: vertex 1 Target_Z_Down is 40,000 (4.0 mm)
+PASS offline sim: vertex 1 Speed_Approach is 3,000,000 (500 mm/s)
+PASS offline sim: vertex 1 Speed_Sync is 600,000 (100 mm/s)
+PASS offline sim: vertex 1 DeltaX_Sync is 60,000 (6.0 mm)
+PASS offline sim: vertex 1 Target_Z_Safe is 0
+PASS offline sim: vertex 1 Vertex_Index is 1
+PASS offline sim: Melsec payload is exactly 15 words (30 bytes)
+PASS offline sim: D100..D101 Target_X unpacks correctly
+PASS offline sim: D102..D103 Target_Y unpacks correctly
+PASS offline sim: D104..D105 Target_Z_Down unpacks correctly
+PASS offline sim: D106..D107 Speed_Approach unpacks correctly
+PASS offline sim: D108..D109 Speed_Sync unpacks correctly
+PASS offline sim: D110..D111 DeltaX_Sync unpacks correctly
+PASS offline sim: D112..D113 Target_Z_Safe unpacks correctly
+PASS offline sim: D114 Vertex_Index is 1
+PASS offline sim: vertex 2, 3, 4 commands are all valid
+PASS offline sim: vertex 2 Target_X is 120,000 (12.0 mm) and Target_Y is 1,050,000
+PASS offline sim: vertex 3 Target_X is 120,000 (12.0 mm) and Target_Y is 650,000
+PASS offline sim: vertex 4 Target_X is 520,000 (52.0 mm) and Target_Y is 650,000
+PASS offline sim: overtravel beyond X=180mm rejected with error 501
+PASS offline sim: zero speed rejected with error 501
+PASS offline sim: invalid vertex index 5 rejected with error 501
+PASS offline sim: CompleteHead empties queue and rejects command on empty queue
+PASS PLC-Q ST source exists for load package
+PASS PLC-Q ST: Glue valve output mapped to Y25 (physical pump trigger)
+PASS PLC-Q ST: Stale Y20 glue valve assignment is REMOVED (prevent Servo 1 torque loss)
+PASS PLC-Q ST: Servo 1..3 Enables (Y20..Y22) and Brake (Y23) have zero writes in Tracking ST (owned by MAIN)
+PASS PLC-Q ST: Handshake Start bit is M1000
+PASS PLC-Q ST: Handshake Ack bit is M1001
+PASS PLC-Q ST: Abort bit is M105
+PASS PLC-Q ST: Single-writer Y0 is NOT written in Tracking (owned by MAIN via SM400)
+PASS PLC-Q ST: Y10 is pulsed via M110, NOT directly written
+PASS vertex ordering: MapVertices returns exactly 4 vertices
+PASS vertex ordering: v1 is Quad I (+20, +20)
+PASS vertex ordering: v2 is Quad II (-20, +20)
+PASS vertex ordering: v3 is Quad III (-20, -20)
+PASS vertex ordering: v4 is Quad IV (+20, -20)
+PASS geometric assertion: -30 deg XPlus v1 matches expected Cartesian Quad I
+PASS geometric assertion: -30 deg XPlus v2 matches expected Cartesian Quad II
+PASS geometric assertion: 44 deg YPlus v1 matches expected Cartesian Quad I
+PASS geometric assertion: 44 deg YPlus v2 matches expected Cartesian Quad II
+PASS review focus 3: MapVertices rejects degenerate coincident points
+PASS review issue 3: MapVertices rejects four distinct collinear points
+PASS review focus 4: TrackedPose marks IsOpticalMeasured=false when pitch exceeds tolerance
+PASS review finding 1: CreateTrackedPose handles PlateResult.None safely
+PASS review finding 2: YPlus theta=0 returns canonical indices 1..4
+PASS review finding 2: XMinus theta=0 returns canonical indices 1..4
+PASS review finding 2: YPlus theta=15 returns canonical indices 1..4
+PASS review finding 2: XMinus theta=15 returns canonical indices 1..4
+PASS review finding 3: Map rejects non-finite theta
+PASS review finding 3: Map rejects non-finite origin
+PASS review finding 3: Map rejects non-finite offset
+PASS review finding 4: CreateTrackedPose uses calibration.HolePitchMm
+PASS review issue 1: CreateTrackedPose returns fail-closed pose on null calibration without throwing
+PASS review issue 1: CreateTrackedPose returns fail-closed pose on HolePitchMm <= 0 without throwing
+PASS review issue 1: CreateTrackedPose returns fail-closed pose on NaN center
+PASS review issue 1: CreateTrackedPose returns fail-closed pose on MmPerPixel <= 0
+PASS review issue 1: CreateTrackedPose returns fail-closed pose on NaN GluePx point
+PASS sim measured: accepted receipt has 4 corners
+PASS sim measured: V1 RobotX is -179.0mm
+PASS sim measured: V1 RobotY is 104.0mm
+PASS sim measured: V2 RobotX is -221.0mm
+PASS sim measured: V2 RobotY is 104.0mm
+PASS sim measured: V3 RobotX is -221.0mm
+PASS sim measured: V3 RobotY is 66.0mm
+PASS sim measured: V4 RobotX is -179.0mm
+PASS sim measured: V4 RobotY is 66.0mm
+PASS sim yaw coupling: 30 deg V1 RobotX matches rot transform
+PASS sim yaw coupling: 30 deg V1 RobotY matches rot transform
+PASS sim yaw coupling: 30 deg V2 RobotX matches rot transform
+PASS sim yaw coupling: 30 deg V2 RobotY matches rot transform
+PASS sim measured: permuted inputs sorted canonically (V1 X is -179mm)
+PASS sim measured: permuted inputs sorted canonically (V4 X is -179mm)
+PASS sim nominal: accepted receipt has 4 corners when measuredVertices is null
+PASS sim nominal: V1 RobotX matches nominal 40x40 pitch (-180mm)
+PASS sim nominal: V1 RobotY matches nominal 40x40 pitch (105mm)
+PASS sim nominal: V3 RobotX matches nominal 40x40 pitch (-220mm)
+PASS sim nominal: V3 RobotY matches nominal 40x40 pitch (65mm)
+PASS review focus 1: Accept rejects NaN measured vertex coordinates
+PASS review focus 1: Accept rejects Infinity measured vertex coordinates
+PASS review focus 2: Accept rejects vertex array of length 3
+PASS review focus 2: Accept rejects vertex array of length 5
+PASS canonical indices: Accept rejects non-canonical vertex indices (1,2,3,5)
+PASS canonical indices: Accept rejects duplicate vertex indices (1,2,2,4)
+PASS null validation: Accept rejects null elements in measuredVertices
+PASS atomic preservation: rejection threw ArgumentException
+PASS atomic preservation: QueueCount unchanged on rejected accept
+PASS atomic preservation: Accepted counter unchanged on rejected accept
+PASS atomic preservation: key not polluted, re-acceptance succeeds
+PASS sim measured: BuildQd75Command produces valid command when in workspace
+PASS sim measured: TargetX_0_1um is 780,000 (78.0mm)
+PASS sim measured: TargetY_0_1um is 1,040,000 (104.0mm)
+PASS review focus 5: BuildQd75Command rejects dynamic sync lead overtravel with error 501
+PASS build command non-finite: NaN currentEncoderMm rejected with error 501
+PASS build command non-finite: Infinity currentEncoderMm rejected with error 501
+PASS build command non-finite: NaN speed rejected with error 501
+PASS build command non-finite: NaN approach speed rejected with error 501
+PASS build command non-finite: NaN flyTimeS rejected with error 501
+PASS build command non-finite: NaN syncTimeS rejected with error 501
+PASS build command non-finite: NaN zDownMm rejected with error 501
+PASS build command non-finite: NaN zSafeMm rejected with error 501
+PASS build command non-finite: NaN workspace boundary rejected with error 501
+PASS ui overlay contract: P1 corresponds to Quad I (Index 1)
+PASS ui overlay contract: P4 corresponds to Quad IV (Index 4)
+PASS ui overlay render: 4 vertex textblocks rendered
+PASS ui overlay render: P1 is Quad I (+20, +20)
+PASS ui overlay render: P2 is Quad II (-20, +20)
+PASS ui overlay render: P3 is Quad III (-20, -20)
+PASS ui overlay render: P4 is Quad IV (+20, -20)
+PASS ui overlay fallback: 2-point detection renders 2 vertex lines
+PASS ui overlay fallback: null GluePx renders header without crashing
+PASS ui overlay fallback: collinear points gracefully fall back to raw indexing without crashing
+PASS e2e: TrackedPose created with 4 canonical vertices
+PASS e2e: simulator accepted tracked pose with measured vertices
+PASS e2e: QD75 command generated successfully from measured vertex
+PASS e2e: 15-word binary payload generated
+PASS record trigger: MapVertices yields 4 canonical vertices
+PASS record trigger: P1 is Quad I (+20, +20)
+PASS record trigger: P2 is Quad II (-20, +20)
+PASS record trigger: P3 is Quad III (-20, -20)
+PASS record trigger: P4 is Quad IV (+20, -20)
+PASS record trigger: simulator accepted with encoder=0 placeholder
+PASS record trigger: corners match measured vertices
+PASS record trigger asym: mapped 4 vertices
+PASS record trigger asym: V1 RobotX preserves measured 21mm (-179.0mm)
+PASS record trigger asym: V1 RobotY preserves measured 19mm (104.0mm)
+PASS record trigger collinear: gracefully caught and set to null
+PASS record trigger collinear: falls back to nominal 40x40 corners
+PASS sidebar canonical order: line 1 is P1
+PASS sidebar canonical order: line 2 is P2
+PASS sidebar canonical order: line 3 is P3
+PASS sidebar canonical order: line 4 is P4
+PASS live bench contract: scalar tuple preserves CenterX
+PASS live bench contract: scalar tuple preserves CenterY
+PASS live bench contract: scalar tuple preserves Theta
+PASS slot regression: MainWindow.xaml.cs exists for source audit
+PASS slot regression: SaveSlot method found in MainWindow.xaml.cs
+PASS slot regression: SaveSlot does not hardcode CameraTransportMode.Ip
+PASS slot regression: SaveSlot preserves model.Mode when saving slot settings
+PASS slot regression: ApplySavedSlot populates SlotIpBox from saved IP
+PASS manual-ip fresh: CanDispatchManualHik allows valid IP and explicit NIC for Hikrobot
+PASS manual-ip fresh: CanDispatchManualHik rejects Basler (preserves Basler SCAN REQUIRED)
+PASS manual-ip fresh: CanDispatchManualHik rejects blank or invalid camera IP
+PASS manual-ip fresh: CanDispatchManualHik rejects blank or invalid explicit NIC (fails closed)
+PASS manual-ip fresh: CanDispatchManualHik rejects USB mode
+PASS manual-ip fresh: CanDispatchManualHik allows auto-resolvable host NIC when local subnet matches
+PASS manual-ip fresh: UpdateCameraSlotUi found in MainWindow.xaml.cs
+PASS manual-ip fresh: UpdateCameraSlotUi does not restrict CONNECT strictly to model.Selected != null
+PASS manual-ip fresh: UpdateCameraSlotUi enables CONNECT for manual Hikrobot IP without prior scan
+PASS settings camera: MainWindow.xaml exists for UI audit
+PASS settings camera: SettingsStation1Tab contains SettingsS1CamIpBox
+PASS settings camera: SettingsStation1Tab contains SettingsS1HostIpBox
+PASS settings camera: SettingsStation1Tab contains SettingsS1ConnectButton
+PASS settings camera: SettingsStation1Tab contains SettingsS1DisconnectButton
+PASS settings camera: SettingsStation1Tab contains SettingsS1CamLinkText
+PASS settings camera: SettingsStation1Tab contains SettingsS1DeviceBox
+PASS settings camera: SettingsStation2Tab contains SettingsS2CamIpBox
+PASS settings camera: SettingsStation2Tab contains SettingsS2HostIpBox
+PASS settings camera: SettingsStation2Tab contains SettingsS2ConnectButton
+PASS settings camera: SettingsStation2Tab contains SettingsS2DisconnectButton
+PASS settings camera: SettingsStation2Tab contains SettingsS2CamLinkText
+PASS settings camera: Station 02 SCARA robot controls remain excluded / no commands
+PASS settings camera: station headers removed header controls and hints
+PASS settings camera: SettingsS1ConnectCamera_Click implemented
+PASS settings camera: SettingsS2ConnectCamera_Click implemented
+PASS settings camera: SettingsS1DisconnectCamera_Click implemented
+PASS settings camera: SettingsS2DisconnectCamera_Click implemented
+PASS settings camera: SettingsS1Save_Click implemented
+PASS settings camera: SettingsS2Save_Click implemented
+PASS settings camera: SettingsS1IpTextChanged implemented
+PASS settings camera: SettingsS1Save_Click implemented
+PASS settings camera: SettingsS1DeviceChanged implemented
+PASS settings camera: UpdateCameraSlotUi updates Settings link text and buttons
+PASS settings camera: header status indicator restricts to LIVE or OFFLINE
+PASS hik direct: Station 02 2592x1944 BGR payload is strictly 15,116,544 bytes
+PASS hik direct: legacy buffer 9,331,200 is insufficient for Station 02, causing MV_E_NOENOUGH_BUF
+PASS hik direct: dynamic buffer for Station 02 allocates sufficient BGR capacity
+PASS hik direct: buffer for Station 01 preserves required 1440x1080 BGR capacity
+PASS hik direct: unqueried fallback buffer size defaults safely to Station 02 requirement
+PASS hik direct: raw sensor payload size correctly scales 3x for BGR conversion
+PASS hik direct: payload-size avoids 3x over-allocation when payload already reflects BGR
+PASS hik direct: payload-size expands raw Bayer/Mono payload to 3x BGR capacity
+PASS hik direct: dynamic buffer scales above Station 02 for higher resolution sensors
+PASS hik direct: buffer calculation protects against overflow exceeding int.MaxValue
+PASS hik direct: acquisition mode continuous matches MyCamera.cs enum (2)
+PASS hik direct: trigger mode off matches MyCamera.cs enum (0)
+PASS hik direct: pixel format matches MyCamera.cs PixelType_Gvsp_BGR8_Packed (0x02180015)
+PASS hik direct: trigger mode off matches MVS SDK CameraParams.h enum definition
+PASS hik direct: trigger selector names follow GenICam SFNC conventions
+PASS hik direct: trigger selector values match GenICam SFNC standard (FrameStart=3, AcqStart=0, BurstStart=6)
+PASS hik direct: IsUnsupportedSelectorError identifies MV_E_SUPPORT and node missing while preserving fatal errors
+PASS hik direct: ConfigureTriggerSelector fails closed with MV_E_HANDLE on null handle
+PASS hik direct: native GetOptimalPacketSize import declared with handle parameter
+PASS hik direct: native SetIntValueEx import declared with key and int64 value parameter
+PASS hik direct: MVS SDK MvCameraControl.h declares MV_CC_GetOptimalPacketSize
+PASS hik direct: MVS SDK MvCameraControl.h declares MV_CC_SetIntValueEx
+PASS hik direct: code never issues persistent UserSetSave or flash writes (volatile registers only)
+PASS hik direct: configuration keys and enums align with HikCameraService.cs
+PASS hik direct: constructor rejects non-IPv4 addresses (fails closed)
+PASS hik direct: IP construction correctly stores Station 02 camera and host IPs
+PASS tray bounds: valid bounds recognized
+PASS tray bounds: out-of-bounds rejected
+PASS tray bounds: inverted bounds invalid
+PASS tray config: zero rows rejected
+PASS tray config: zero columns rejected
+PASS tray config: non-positive pitch rejected
+PASS tray config: non-finite origin rejected
+PASS tray config: non-finite angle rejected
+PASS tray config: null workspace bounds rejected
+PASS tray config: slots exceeding workspace bounds rejected
+PASS tray config: no default 3x4 constructor (explicit layout parameters required)
+PASS tray allocator: initial capacity 4 and unoccupied
+PASS tray allocator: slots initialized with computed placement coordinates
+PASS tray allocator: valid workpiece allocated to slot 1
+PASS tray allocator: duplicate workpiece key rejected without consuming slot
+PASS tray allocator: non-finite workpiece pose rejected fail-closed
+PASS tray allocator: fills exactly to capacity
+PASS tray allocator: tray full rejected (NO auto-advance)
+PASS tray allocator: audit trail records all allocation and rejection events
+PASS tray allocator: ResetTray explicitly commanded clears occupied slots while preserving audit log
+PASS cam2 pipeline: scale <= 0 marked uncalibrated
+PASS cam2 pipeline: null options marked uncalibrated
+PASS cam2 pipeline: valid options recognized as calibrated
+PASS cam2 pipeline: uncalibrated fails closed without pose or allocation
+PASS cam2 tracker key: uses CAM2 prefix and preserves identifier
+PASS cam2 tracker key: never collides with CAM1 key namespace
+PASS cam2 tracker: independent tracker instance maintains separate track identity
+PASS cam2 tracker: reset of CAM2 tracker does not reset CAM1 tracker state
+PASS cam2 config: TryCreateCalibrationOptions accepts valid explicit parameters
+PASS cam2 config: TryCreateCalibrationOptions rejects scale <= 0
+PASS cam2 config: TryCreateCalibrationOptions rejects NaN scale
+PASS cam2 config: TryCreateCalibrationOptions rejects plateSize <= 0
+PASS cam2 config: TryCreateCalibrationOptions rejects holePitch <= 0
+PASS cam2 config: TryCreateCalibrationOptions rejects NaN plateSize
+PASS cam2 config: TryCreateCalibrationOptions rejects NaN holePitch
+PASS cam2 config: TryCreateCalibrationOptions rejects NaN originX (no auto default)
+PASS cam2 config: TryCreateCalibrationOptions rejects NaN originY (no auto default)
+PASS cam2 pipeline: IsCalibrationValid rejects NaN originX
+PASS cam2 pipeline: IsCalibrationValid rejects NaN originY
+PASS cam2 config: TryCreateTrayLayoutConfig accepts valid explicit 2x3 layout
+PASS cam2 config: TryCreateTrayLayoutConfig rejects zero columns
+PASS cam2 config: TryCreateTrayLayoutConfig rejects layout exceeding workspace bounds
+PASS cam2 config: TryCreateTrayLayoutConfig rejects NaN trayAngle
+PASS cam2 config: TryCreateTrayLayoutConfig rejects inverted workspace bounds
+PASS cam2 atomic: null tray layout rejected fail-closed
+PASS cam2 atomic: null tray apply failure preserves prior calibration and allocator
+PASS cam2 atomic: invalid calibration rejected fail-closed
+PASS cam2 atomic: invalid calib apply failure preserves prior calibration and allocator
+PASS cam2 atomic: valid full explicit config applies atomically
+PASS cam2 atomic regression: invalid tray layout constructor throws on slots outside workspace
+PASS cam2 atomic regression: TryCreateAndApplyOfflineConfig rejects invalid tray config whose constructor throws
+PASS cam2 atomic regression: prior options NOT mutated after tray constructor failure (FixedMmPerPixel preserved)
+PASS cam2 atomic regression: prior allocator NOT mutated after tray constructor failure (Capacity preserved)
+PASS synthetic positive: frame 1 before midline detects plate with valid pose
+PASS synthetic positive: frame 2 crossing triggers tray allocation to Slot 1
+PASS negative missing calibration: fails closed without pose or allocation
+PASS negative missing tray layout: detects plate but skips allocation cleanly without throwing
+PASS zero-write boundary: FakeAdsMailboxTransport has zero writes during CAM2 processing
+PASS settings s2 ui: contains explicit calibration inputs
+PASS settings s2 ui: does not contain implicit 'auto' or '0' defaults
+PASS settings s2 ui: contains explicit 4-boundary tray layout inputs
+PASS settings s2 ui: contains apply and clear config buttons
+PASS settings s2 code: SettingsS2ApplyConfig_Click implemented
+PASS settings s2 code: uses explicit SettingsS2HolePitchBox and SettingsS2PlateSizeBox (no hard-coded 40/50)
+PASS settings s2 code: removes auto origin semantics from S2 handler
+PASS settings s2 code: SettingsS2ClearConfig_Click implemented
+PASS settings s2 code: TryApplyStation2OfflineConfig method implemented
+PASS settings s2 code: TryApplyStation2OfflineConfig rejects null tray layout (no trayConfig=null success path)
+PASS settings s2 code: TryApplyStation2OfflineConfig delegates to transactional helper without mutating _optionsCam2 first
+PASS cam2 live label: PollCamera2 method found in MainWindow.xaml.cs
+PASS cam2 live label: calibrated live detection does not label live camera as OFFLINE SIM
+PASS cam2 live label: calibrated live detection contains truthful VISION ONLY wording
+OFFLINE CENTER & TILT ANGLE EVALUATION TESTS:
+PASS offline eval: blank frame returns Found=false
+PASS offline eval: pixel-first detection reports finite pixel coordinates
+PASS offline eval: omitted calibration produces null millimeter values
+PASS offline eval: caller VisionOptions instance is not mutated
+PASS offline eval: millimeter outputs strictly null to prevent motion implications
+PASS offline eval: synthetic angle 0.0 deg
+PASS offline eval: synthetic angle 15.0 deg
+PASS offline eval: synthetic angle -30.0 deg
+PASS offline eval: synthetic angle 35.5 deg
+PASS offline eval: synthetic angle 44.0 deg
+PASS offline eval: 90-degree symmetry normalized into [-45, 45)
+PASS offline eval: boundary truncated plate rejected fail-closed
+PASS offline eval: minor specular glare sealed without centroid loss
+PASS reflection test: white plate on dark belt with attached gray reflection center error < 2.5px
+PASS reflection test: dark plate with attached smudge center error < 2.5px
+PASS reflection test: low-contrast plate with reflection center error < 2.5px
+PASS reflection test: multiple objects detected
+PASS reflection test: multiple objects centers within tolerance
+PASS inner highlight (square baseline): clean square plate preserves outer body center < 2.5px without refinement
+PASS inner highlight (dark square baseline): clean dark square plate preserves outer body center < 2.5px without refinement
+PASS min area contract (square baseline): square halo preserves coarse without refinement
+PASS refinement guard: elongated halo with inner bright highlight preserves outer body without false-locking on highlight
+PASS refinement guard: dark plate with elongated smudge preserves outer body without false-locking on inner spot
+PASS refinement guard: elongated halo with undersized core rejected fail-closed (!Found)
+PASS offline eval: OfflineCenterAngleResult has no GluePx property
+PASS offline eval: OfflineCenterAngleResult has no GlueMm property
+PASS offline eval: OfflineCenterAngleResult has no Vertices property
+PASS offline eval: CreateTrackedPose requires PlateResult, not OfflineCenterAngleResult
+PASS offline eval: OfflineCenterAngleDetector public API has zero TwinCAT/ADS/Trigger dependencies
+PASS offline session: StartAsync accepted on clean session
+PASS offline session: completes naturally at finite EOF with source disposed
+PASS offline session: subsequent StartAsync after EOF succeeds cleanly without leak
+PASS offline session: second session completes naturally at EOF
+PASS offline session: first worker started and running
+PASS offline session: concurrent start is strictly refused while worker active
+PASS offline session: worker terminates cleanly after unblock
+PASS offline session: StopAsync advances generation token
+PASS offline session: results from stale generation are suppressed
+PASS offline session: mid-stream cancellation cleanly stops processing without hanging
+PASS offline overlay: DrawOverlay renders non-empty frame matching source dimensions
+PASS offline session: natural EOF delivers final frame even after worker loop finishes
+PASS offline session: Cancel() synchronously increments generation token
+PASS offline session: worker halts promptly after Cancel() and unblock
+PASS offline session: StartAsync accepted with scheduled worker
+PASS offline session: IsRunning is false after cancellation before delegate entry
+PASS offline session: source was never allocated when cancelled before entry
+PASS offline session: subsequent StartAsync is NOT falsely refused after pre-start cancellation
+OFFLINE VIDEO BENCHMARK (OBSERVATIONAL ONLY): read=200, detected=7, path='C:\Users\aml\Desktop\DEMO\1.avi'. Evaluates frame readability only; no ground truth claim absent calibrated fiducials.
+PASS offline eval: observational video read at least one valid frame
+INTEGRATED CALIBRATION & OFFLINE STARTUP TESTS:
+PASS gantry corners: unrotated 0 deg is valid
+PASS gantry corners: unrotated 0 deg returns exactly 4 corners
+PASS gantry corners: P1 is Quad I (+20, +20)
+PASS gantry corners: P2 is Quad II (-20, +20)
+PASS gantry corners: P3 is Quad III (-20, -20)
+PASS gantry corners: P4 is Quad IV (+20, -20)
+PASS gantry corners: unrotated pitch consistency verified
+PASS gantry corners: unrotated all in bounds
+PASS gantry corners: 90 deg CCW P1 X is 80mm
+PASS gantry corners: 90 deg CCW P1 Y is 120mm
+PASS gantry corners: 90 deg CCW P2 X is 80mm
+PASS gantry corners: 90 deg CCW P2 Y is 80mm
+PASS gantry corners: 90 deg pitch verified
+PASS gantry corners: -30 deg P1 matches analytic geometry
+PASS gantry corners: -30 deg pitch verified
+PASS gantry corners: NaN center rejected fail-closed
+PASS gantry corners: Infinity pitch rejected fail-closed
+PASS gantry corners: NaN bounds rejected fail-closed
+PASS gantry corners: huge finite theta evaluates validly without double overflow
+PASS gantry corners: coordinate arithmetic overflow rejected fail-closed
+PASS gantry corners: zero pitch rejected fail-closed
+PASS gantry corners: negative pitch rejected fail-closed
+PASS gantry corners: inverted MinX >= MaxX rejected fail-closed
+PASS gantry corners: out-of-bounds workpiece evaluated
+PASS gantry corners: out-of-bounds workpiece marks AllInBounds=false
+PASS gantry corners: out-of-bounds status reports OUT OF BOUNDS
+PASS gantry corners: P1 is outside bounds
+PASS gantry corners: P3 is inside bounds
+PASS offline cap: IsOfflineCalibration is true
+PASS offline cap: AllowAdsPolling is false
+PASS offline cap: AllowAdsWrites is false
+PASS offline cap: AllowCameraHardware is false
+PASS offline cap: AllowHardwareMotion is false
+PASS offline cap: ProductionCommandSourceApproved disarmed
+PASS offline cap: MutexName is offline mutex
+PASS offline cap: EnsureTransportConnected refused without socket connection
+PASS offline cap: Transport is NOT connected
+PASS offline cap: TickHeartbeat refused without write
+PASS offline cap: ZERO writes performed to transport
+PASS offline bridge: InspectLiveReadiness returns explicit OFFLINE/UNAVAILABLE
+PASS offline bridge: ReadStatus throws explicit rejection
+PASS offline bridge: EnqueueBenchAsync throws explicit rejection
+PASS offline bridge: ZERO AdsClient instances created across all operations
+PASS offline bridge: AdsPreview.Check returns explicit OFFLINE/UNAVAILABLE
+TOTAL_TEST_FAILURES=0

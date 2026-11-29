@@ -1,0 +1,636 @@
+ROOT=5638846 PID=43688 MAXDEPTH=6
+=== TOP-LEVEL WINDOWS OF PID 43688 ===
+h=139494 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,136x39
+h=25631572 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,136x39
+h=1182618 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=8525338 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=139516 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=2630178 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=1843014 vis=0 en=1 owner=5638846 cls=Afx:00400000:820:00010003:00000000:00000000 txt='' rect=77,187,193x21
+h=1712700 vis=0 en=1 owner=5638846 cls=Afx:00400000:20820:00010003:00000000:00000000 txt='' rect=0,0,0x0
+h=3939826 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=789444 vis=0 en=1 owner=5638846 cls=ListBox txt='' rect=0,0,0x4
+h=920514 vis=0 en=1 owner=5638846 cls=ListBox txt='' rect=0,0,0x4
+h=2887414 vis=0 en=1 owner=5638846 cls=ListBox txt='' rect=0,0,0x4
+h=662556 vis=0 en=1 owner=5638846 cls=XTPDockingPaneMiniWnd txt='' rect=720,358,480x324
+h=793396 vis=0 en=1 owner=5638846 cls=XTPDockingPaneMiniWnd txt='' rect=1218,131,690x930
+h=1186072 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=662624 vis=0 en=1 owner=5638846 cls=#32770 txt='Program Memory Transfer Progress' rect=446,202,248x62
+h=139394 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=139390 vis=0 en=1 owner=5638846 cls=#32770 txt='Offline Simulation' rect=527,241,804x601
+h=23009774 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=859044 vis=0 en=1 owner=5638846 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=658708 vis=0 en=1 owner=5638846 cls=Afx:00400000:0 txt='' rect=0,0,0x0
+h=989490 vis=0 en=0 owner=5638846 cls=Afx:00400000:0 txt='' rect=0,0,0x0
+h=5638846 vis=1 en=1 owner=0 cls=GXW2FrameWnd txt='MELSOFT Series GX Works2 E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_GANTRY - [Tracking [PRG] Program [ST] ]' rect=-8,-8,1936x1096
+h=73936 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,171x93
+h=531838 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,222x132
+h=1056098 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,50x80
+h=12324800 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=1056150 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=8526880 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,202x67
+h=2889344 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,116x80
+h=3217046 vis=0 en=1 owner=0 cls=OnlineTimer txt='' rect=52,52,1394x789
+h=10230224 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,171x93
+h=139366 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,65x80
+h=139374 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,68x80
+h=139408 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,222x132
+h=139440 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,50x80
+h=139446 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=139456 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,207x80
+h=1711614 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,202x67
+h=7280650 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,72x145
+h=11474538 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=597012 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,72x145
+h=466510 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,255x106
+h=138848 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,105x106
+h=138862 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=138876 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=2296968 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=1056104 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,51x41
+h=7347138 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=4070170 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=138916 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=204510 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=204468 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=5113016 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,159x80
+h=9771672 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,65x80
+h=4988122 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,159x80
+h=9771972 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,65x67
+h=2230864 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=335906 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,21,51x41
+h=1711248 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=335846 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,228x80
+h=335824 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,242x93
+h=270382 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=270386 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=335908 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=401448 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=204822 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=4000858 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=6102728 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=39130718 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=925666 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=2756030 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=14687076 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=12459844 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=18680604 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=1580528 vis=0 en=1 owner=0 cls=tooltips_class32 txt='' rect=0,0,0x0
+h=10230678 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,45x67
+h=4136462 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,130x28
+h=8592460 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,410x80
+h=2629388 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,300x80
+h=1903296 vis=0 en=1 owner=0 cls=ComboLBox txt='' rect=0,21,397x67
+h=1051522 vis=0 en=0 owner=0 cls=ComboLBox txt='' rect=0,23,0x167
+h=1449810 vis=0 en=1 owner=0 cls=ListBox txt='' rect=0,0,0x4
+h=61282334 vis=0 en=1 owner=0 cls=ListBox txt='' rect=0,0,0x4
+h=1182708 vis=0 en=1 owner=0 cls=ListBox txt='' rect=0,0,0x4
+h=5971444 vis=1 en=1 owner=0 cls=Internet Explorer_Hidden txt='' rect=0,0,0x0
+h=3611928 vis=1 en=1 owner=0 cls=AfxOleControl42u txt='' rect=-1000,-1000,1x1
+h=8389814 vis=0 en=0 owner=1576882 cls=MSCTFIME UI txt='MSCTFIME UI' rect=0,0,0x0
+h=1576882 vis=0 en=0 owner=5638846 cls=IME txt='Default IME' rect=0,0,0x0
+
+=== CHILD WINDOW TREE OF 5638846 (depth<=6) ===
+  d1 h=986140 pid=43688 vis=1 en=1 cls=MDIClient txt='' rect=215,102,1442x931
+    d2 h=1514488 pid=43688 vis=1 en=1 cls=Afx:00400000:b:00010003:00000006:12692061 txt='Tracking [PRG] Program [ST] ' rect=207,71,1458x970
+      d3 h=8328874 pid=43688 vis=1 en=1 cls=ScrollBar txt='' rect=1638,108,17x906
+      d3 h=56104900 pid=43688 vis=1 en=1 cls=RichEdit20W txt='' rect=237,104,1401x910
+      d3 h=1055704 pid=43688 vis=1 en=1 cls=AfxMDIFrame70u txt='' rect=215,102,1442x931
+        d4 h=3151406 pid=43688 vis=1 en=1 cls=AfxFrameOrView70u txt='' rect=217,104,1438x927
+          d5 h=2758280 pid=43688 vis=1 en=1 cls=ScrollBar txt='' rect=217,1014,1421x17
+      d3 h=990160 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=215,102,0x0
+      d3 h=990010 pid=43688 vis=1 en=1 cls=AfxWnd70u txt='' rect=215,102,21x0
+      d3 h=2490876 pid=43688 vis=1 en=1 cls=AfxWnd70u txt='' rect=216,104,21x910
+    d2 h=1579742 pid=43688 vis=1 en=1 cls=Afx:00400000:b:00010003:00000000:12692061 txt='0000:QD75D4[]-Parameter' rect=241,128,754x384
+      d3 h=728064 pid=43688 vis=1 en=1 cls=#32770 txt='' rect=249,159,738x345
+        d4 h=73956 pid=43688 vis=1 en=1 cls=VSFlexGrid8N txt='' rect=261,201,714x268
+        d4 h=73930 pid=43688 vis=1 en=1 cls=Edit txt='' rect=261,479,714x13
+        d4 h=73932 pid=43688 vis=1 en=1 cls=Static txt='Display Filte&r' rect=261,171,69x20
+        d4 h=73934 pid=43688 vis=1 en=1 cls=ComboBox txt='' rect=340,171,171x21
+        d4 h=73938 pid=43688 vis=0 en=0 cls=Static txt='Device Program Display Mode' rect=520,174,141x20
+        d4 h=73940 pid=43688 vis=0 en=0 cls=Button txt='Dev&ice' rect=671,174,53x20
+        d4 h=73942 pid=43688 vis=0 en=0 cls=Button txt='&Address' rect=736,174,68x20
+        d4 h=73944 pid=43688 vis=0 en=0 cls=Button txt='Off&line Simulation' rect=514,171,102x20
+        d4 h=73946 pid=43688 vis=0 en=0 cls=Button txt='A&utomatic Command Speed Calculation' rect=619,171,204x20
+        d4 h=73948 pid=43688 vis=0 en=0 cls=Button txt='&Automatic Sub Arc Calculation' rect=827,171,156x20
+        d4 h=73950 pid=43688 vis=0 en=0 cls=Static txt='Control Mode' rect=329,171,210x20
+        d4 h=73952 pid=43688 vis=0 en=0 cls=Button txt='Clear Value for Gray Cells' rect=547,171,134x20
+        d4 h=73954 pid=43688 vis=0 en=0 cls=Static txt='* Set the value of unnecessary items for control mode to 0.' rect=686,164,291x31
+    d2 h=857798 pid=43688 vis=1 en=1 cls=Afx:00400000:b:00010003:00000006:12692061 txt='[PRG]Read MAIN (Read Only) 132 Step' rect=267,154,863x644
+      d3 h=658704 pid=43688 vis=1 en=1 cls=AfxFrameOrView70u txt='' rect=275,185,847x605
+    d2 h=13441860 pid=43688 vis=1 en=1 cls=Afx:00400000:b:00010003:00000006:002E1F7F txt='Device/Buffer Memory Batch Monitor-2' rect=215,102,980x615
+      d3 h=1973376 pid=43688 vis=1 en=1 cls=#32770 txt='' rect=223,133,964x576
+        d4 h=531840 pid=43688 vis=1 en=1 cls=ScrollBar txt='' rect=680,288,15x401
+        d4 h=8326924 pid=43688 vis=1 en=1 cls=Button txt='Device &Name' rect=251,168,84x16
+        d4 h=1121054 pid=43688 vis=1 en=1 cls=Button txt='Buffer &Memory' rect=251,198,90x16
+        d4 h=5574960 pid=43688 vis=1 en=1 cls=ComboBox txt='' rect=340,164,202x21
+          d5 h=6491678 pid=43688 vis=1 en=1 cls=Edit txt='' rect=343,167,179x15
+        d4 h=2104242 pid=43688 vis=1 en=1 cls=Static txt='T/C Set Value Reference Program' rect=555,168,162x13
+        d4 h=2760092 pid=43688 vis=1 en=1 cls=Static txt='' rect=722,166,202x18
+        d4 h=1973246 pid=43688 vis=1 en=1 cls=Button txt='&Reference...' rect=926,164,75x23
+        d4 h=6688500 pid=43688 vis=1 en=0 cls=Static txt='Mod&ule Start' rect=350,198,72x13
+        d4 h=14556246 pid=43688 vis=1 en=0 cls=ComboBox txt='' rect=427,195,207x21
+          d5 h=7345968 pid=43688 vis=1 en=0 cls=Edit txt='' rect=430,198,184x15
+        d4 h=728472 pid=43688 vis=1 en=0 cls=Static txt='(HEX)' rect=637,198,33x13
+        d4 h=6430092 pid=43688 vis=1 en=0 cls=Static txt='&Address' rect=683,198,53x13
+        d4 h=18024306 pid=43688 vis=1 en=0 cls=ComboBox txt='' rect=741,195,207x21
+          d5 h=1121728 pid=43688 vis=1 en=0 cls=Edit txt='' rect=744,198,184x15
+        d4 h=1056168 pid=43688 vis=1 en=0 cls=ComboBox txt='' rect=951,195,50x21
+        d4 h=6623496 pid=43688 vis=1 en=0 cls=Button txt='Modif&y Value...' rect=248,249,98x23
+        d4 h=859554 pid=43688 vis=1 en=1 cls=Button txt='BIT' rect=360,249,24x23
+        d4 h=12458664 pid=43688 vis=1 en=1 cls=Button txt='B/W' rect=384,249,24x23
+        d4 h=8065006 pid=43688 vis=1 en=1 cls=Button txt='W' rect=408,249,24x23
+        d4 h=925034 pid=43688 vis=1 en=1 cls=Button txt='16B' rect=432,249,24x23
+        d4 h=6494418 pid=43688 vis=1 en=1 cls=Button txt='32B' rect=456,249,24x23
+        d4 h=728420 pid=43688 vis=1 en=1 cls=Button txt='32F' rect=480,249,24x23
+        d4 h=662892 pid=43688 vis=1 en=1 cls=Button txt='64F' rect=504,249,24x23
+        d4 h=1973786 pid=43688 vis=1 en=1 cls=Button txt='ASC' rect=528,249,24x23
+        d4 h=597384 pid=43688 vis=1 en=1 cls=Button txt='DEC' rect=552,249,24x23
+        d4 h=597392 pid=43688 vis=1 en=1 cls=Button txt='HEX' rect=576,249,24x23
+        d4 h=597386 pid=43688 vis=1 en=1 cls=Button txt='Deta&ils...' rect=603,249,60x23
+        d4 h=531846 pid=43688 vis=1 en=1 cls=Button txt='&Open...' rect=666,249,60x23
+        d4 h=531842 pid=43688 vis=1 en=1 cls=Button txt='&Save...' rect=729,249,60x23
+        d4 h=531844 pid=43688 vis=1 en=1 cls=ComboBox txt='' rect=804,249,207x21
+        d4 h=531830 pid=43688 vis=1 en=1 cls=SPR32AU70_SpreadSheet txt='' rect=252,288,427x401
+          d5 h=531826 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=252,672,427x17
+          d5 h=531832 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=662,288,17x401
+        d4 h=531834 pid=43688 vis=1 en=1 cls=Button txt='Device' rect=236,146,800x78
+        d4 h=531836 pid=43688 vis=1 en=1 cls=Button txt='Display format' rect=353,229,444x49
+    d2 h=3085950 pid=43688 vis=1 en=1 cls=AfxFrameOrView70u txt='Device Comment COMMENT ' rect=423,310,927x615
+      d3 h=12852292 pid=43688 vis=1 en=1 cls=#32770 txt='' rect=431,341,911x576
+        d4 h=17438498 pid=43688 vis=1 en=1 cls=Static txt='Device &Name' rect=436,351,66x13
+        d4 h=1579862 pid=43688 vis=1 en=1 cls=ComboBox txt='' rect=505,348,116x21
+          d5 h=44371638 pid=43688 vis=1 en=1 cls=Edit txt='' rect=508,351,93x15
+        d4 h=6298606 pid=43688 vis=1 en=1 cls=Button txt='&Show All Bit Specification Information' rect=628,348,185x23
+        d4 h=2430550 pid=43688 vis=1 en=1 cls=Button txt='H&ide All Bit Specification Information' rect=819,348,180x23
+        d4 h=4329100 pid=43688 vis=1 en=1 cls=Static txt='' rect=1011,348,252x23
+        d4 h=1645418 pid=43688 vis=1 en=0 cls=Button txt='Include the bit specification information in editing' rect=1011,348,252x23
+        d4 h=22027102 pid=43688 vis=1 en=1 cls=Button txt='Preview' rect=1250,376,83x76
+        d4 h=2497358 pid=43688 vis=1 en=1 cls=Static txt='Ax#1 No.' rect=1258,391,68x59
+        d4 h=5574872 pid=43688 vis=1 en=1 cls=SPR32AU70_SpreadSheet txt='' rect=433,376,807x539
+          d5 h=4005034 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=433,898,791x17
+          d5 h=3546248 pid=43688 vis=1 en=1 cls=ScrollBar txt='' rect=1223,376,17x539
+    d2 h=139392 pid=43688 vis=1 en=1 cls=Afx:00400000:b:00010003:00000006:12692061 txt='0000:QD75D4[]-Positioning_Axis_#1_Data' rect=397,284,624x402
+      d3 h=4132498 pid=43688 vis=1 en=1 cls=#32770 txt='' rect=405,315,608x363
+        d4 h=5053530 pid=43688 vis=1 en=1 cls=VSFlexGrid8N txt='' rect=417,357,713x230
+        d4 h=18616042 pid=43688 vis=1 en=1 cls=Edit txt='' rect=417,597,713x52
+        d4 h=2825398 pid=43688 vis=1 en=1 cls=Static txt='Display Filte&r' rect=417,327,69x20
+        d4 h=9179120 pid=43688 vis=1 en=1 cls=ComboBox txt='' rect=496,327,171x21
+        d4 h=7280182 pid=43688 vis=0 en=0 cls=Static txt='Device Program Display Mode' rect=676,330,141x20
+        d4 h=3612170 pid=43688 vis=0 en=0 cls=Button txt='Dev&ice' rect=827,330,53x20
+        d4 h=6363804 pid=43688 vis=0 en=0 cls=Button txt='&Address' rect=892,330,68x20
+        d4 h=5508890 pid=43688 vis=1 en=1 cls=Button txt='Off&line Simulation' rect=670,327,102x20
+        d4 h=14946046 pid=43688 vis=1 en=1 cls=Button txt='A&utomatic Command Speed Calculation' rect=775,327,204x20
+        d4 h=56104544 pid=43688 vis=1 en=1 cls=Button txt='&Automatic Sub Arc Calculation' rect=983,327,156x20
+        d4 h=28643096 pid=43688 vis=0 en=0 cls=Static txt='Control Mode' rect=485,327,210x20
+        d4 h=11734792 pid=43688 vis=0 en=0 cls=Button txt='Clear Value for Gray Cells' rect=703,327,134x20
+        d4 h=1514492 pid=43688 vis=0 en=0 cls=Static txt='* Set the value of unnecessary items for control mode to 0.' rect=842,320,291x31
+    d2 h=16582246 pid=43688 vis=1 en=1 cls=Afx:00400000:b:00010003:00000006:002E1F7F txt='Device/Buffer Memory Batch Monitor-1' rect=215,102,654x645
+      d3 h=597358 pid=43688 vis=1 en=1 cls=#32770 txt='' rect=223,133,638x606
+        d4 h=139406 pid=43688 vis=1 en=1 cls=ScrollBar txt='' rect=680,288,15x417
+        d4 h=597360 pid=43688 vis=1 en=1 cls=Button txt='Device &Name' rect=251,168,84x16
+        d4 h=597364 pid=43688 vis=1 en=1 cls=Button txt='Buffer &Memory' rect=251,198,90x16
+        d4 h=597406 pid=43688 vis=1 en=1 cls=ComboBox txt='' rect=340,164,202x21
+          d5 h=662622 pid=43688 vis=1 en=1 cls=Edit txt='' rect=343,167,179x15
+        d4 h=662352 pid=43688 vis=1 en=1 cls=Static txt='T/C Set Value Reference Program' rect=555,168,162x13
+        d4 h=139464 pid=43688 vis=1 en=1 cls=Static txt='' rect=722,166,202x18
+        d4 h=139462 pid=43688 vis=1 en=1 cls=Button txt='&Reference...' rect=926,164,75x23
+        d4 h=139460 pid=43688 vis=1 en=0 cls=Static txt='Mod&ule Start' rect=350,198,72x13
+        d4 h=139458 pid=43688 vis=1 en=0 cls=ComboBox txt='' rect=427,195,207x21
+          d5 h=139454 pid=43688 vis=1 en=0 cls=Edit txt='' rect=430,198,184x15
+        d4 h=139452 pid=43688 vis=1 en=0 cls=Static txt='(HEX)' rect=637,198,33x13
+        d4 h=139450 pid=43688 vis=1 en=0 cls=Static txt='&Address' rect=683,198,53x13
+        d4 h=139448 pid=43688 vis=1 en=0 cls=ComboBox txt='' rect=741,195,207x21
+          d5 h=139444 pid=43688 vis=1 en=0 cls=Edit txt='' rect=744,198,184x15
+        d4 h=139442 pid=43688 vis=1 en=0 cls=ComboBox txt='' rect=951,195,50x21
+        d4 h=139438 pid=43688 vis=1 en=0 cls=Button txt='Modif&y Value...' rect=248,249,98x23
+        d4 h=139436 pid=43688 vis=1 en=1 cls=Button txt='BIT' rect=360,249,24x23
+        d4 h=139434 pid=43688 vis=1 en=1 cls=Button txt='B/W' rect=384,249,24x23
+        d4 h=139432 pid=43688 vis=1 en=1 cls=Button txt='W' rect=408,249,24x23
+        d4 h=139430 pid=43688 vis=1 en=1 cls=Button txt='16B' rect=432,249,24x23
+        d4 h=139428 pid=43688 vis=1 en=1 cls=Button txt='32B' rect=456,249,24x23
+        d4 h=139426 pid=43688 vis=1 en=1 cls=Button txt='32F' rect=480,249,24x23
+        d4 h=139424 pid=43688 vis=1 en=1 cls=Button txt='64F' rect=504,249,24x23
+        d4 h=139422 pid=43688 vis=1 en=1 cls=Button txt='ASC' rect=528,249,24x23
+        d4 h=139420 pid=43688 vis=1 en=1 cls=Button txt='DEC' rect=552,249,24x23
+        d4 h=139418 pid=43688 vis=1 en=1 cls=Button txt='HEX' rect=576,249,24x23
+        d4 h=139416 pid=43688 vis=1 en=1 cls=Button txt='Deta&ils...' rect=603,249,60x23
+        d4 h=139414 pid=43688 vis=1 en=1 cls=Button txt='&Open...' rect=666,249,60x23
+        d4 h=139412 pid=43688 vis=1 en=1 cls=Button txt='&Save...' rect=729,249,60x23
+        d4 h=139410 pid=43688 vis=1 en=1 cls=ComboBox txt='' rect=804,249,207x21
+        d4 h=139400 pid=43688 vis=1 en=1 cls=SPR32AU70_SpreadSheet txt='' rect=252,288,427x417
+          d5 h=139398 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=252,688,427x17
+          d5 h=139396 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=662,288,17x417
+        d4 h=139404 pid=43688 vis=1 en=1 cls=Button txt='Device' rect=236,146,800x78
+        d4 h=139402 pid=43688 vis=1 en=1 cls=Button txt='Display format' rect=353,229,444x49
+  d1 h=789386 pid=43688 vis=1 en=1 cls=msctls_statusbar32 txt='' rect=0,1060,1920x20
+  d1 h=1117116 pid=43688 vis=1 en=1 cls=XTPDockBar txt='xtpBarTop' rect=0,23,1920x52
+    d2 h=15277276 pid=43688 vis=0 en=1 cls=XTPToolBar txt='Sampling Trace' rect=1474,95,43x26
+      d3 h=11471938 pid=43688 vis=0 en=1 cls=Static txt='' rect=1576,98,100x20
+    d2 h=22877900 pid=43688 vis=0 en=1 cls=XTPToolBar txt='IL' rect=1601,95,285x26
+    d2 h=595050 pid=43688 vis=1 en=1 cls=XTPToolBar txt='ST' rect=721,49,265x26
+    d2 h=11078510 pid=43688 vis=0 en=1 cls=XTPToolBar txt='Verify Result' rect=1770,95,43x26
+    d2 h=988482 pid=43688 vis=0 en=1 cls=XTPToolBar txt='Device Memory' rect=1477,95,43x26
+    d2 h=985950 pid=43688 vis=1 en=1 cls=XTPToolBar txt='Intelligent Function Module' rect=1023,23,189x26
+    d2 h=1313606 pid=43688 vis=1 en=1 cls=XTPToolBar txt='Program Common' rect=333,23,493x26
+    d2 h=660580 pid=43688 vis=0 en=1 cls=XTPToolBar txt='Structured Ladder/FBD (Default Setting)' rect=921,95,769x26
+    d2 h=1248026 pid=43688 vis=0 en=1 cls=XTPToolBar txt='SFC(Default Setting)' rect=923,95,43x26
+    d2 h=922740 pid=43688 vis=0 en=1 cls=XTPToolBar txt='Ladder(Default Setting)' rect=721,49,481x26
+    d2 h=14229320 pid=43688 vis=0 en=1 cls=XTPToolBar txt='Label' rect=969,49,45x26
+    d2 h=920464 pid=43688 vis=0 en=1 cls=XTPToolBar txt='GX Works2 Help' rect=1826,95,109x26
+    d2 h=1641574 pid=43688 vis=1 en=1 cls=XTPToolBar txt='Docking Window/Switch Project Data' rect=0,49,721x26
+    d2 h=463980 pid=43688 vis=1 en=1 cls=XTPToolBar txt='Standard' rect=1,23,239x26
+      d3 h=920662 pid=43688 vis=1 en=1 cls=RichEdit20W txt='' rect=131,28,78x16
+  d1 h=7278092 pid=43688 vis=1 en=1 cls=XTPDockBar txt='xtpBarBottom' rect=0,1035,1920x25
+    d2 h=794308 pid=43688 vis=1 en=1 cls=XTPToolBar txt='MenuBar' rect=0,1035,1920x25
+  d1 h=794302 pid=43688 vis=1 en=1 cls=XTPDockBar txt='xtpBarLeft' rect=0,75,0x960
+  d1 h=794306 pid=43688 vis=1 en=1 cls=XTPDockBar txt='xtpBarRight' rect=1920,75,0x960
+  d1 h=16653302 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,150x325
+    d2 h=15406726 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=2,23,147x21
+    d2 h=2952670 pid=43688 vis=0 en=1 cls=SysTreeView32 txt='' rect=2,46,147x301
+  d1 h=34020056 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,305x213
+    d2 h=4787620 pid=43688 vis=0 en=1 cls=SysTabControl32 txt='' rect=2,23,302x213
+      d3 h=22353548 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=2,23,554x203
+        d4 h=9371824 pid=43688 vis=0 en=1 cls=Edit txt='' rect=2,23,0x0
+        d4 h=1183184 pid=43688 vis=0 en=1 cls=Static txt='&Device/Label' rect=4,25,83x23
+        d4 h=14158642 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=89,25,300x21
+          d5 h=3214390 pid=43688 vis=0 en=1 cls=Edit txt='' rect=92,28,277x15
+        d4 h=19989190 pid=43688 vis=0 en=1 cls=Button txt='Find' rect=391,25,89x23
+        d4 h=28837098 pid=43688 vis=0 en=1 cls=Button txt='Prin&t...' rect=501,25,89x23
+        d4 h=17042482 pid=43688 vis=0 en=1 cls=Button txt='Print Pr&eview...' rect=595,25,90x23
+        d4 h=2497516 pid=43688 vis=0 en=1 cls=Static txt='Find &In' rect=4,50,83x23
+        d4 h=6492462 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=89,50,410x21
+          d5 h=2694566 pid=43688 vis=0 en=1 cls=Edit txt='' rect=92,53,387x15
+        d4 h=1056606 pid=43688 vis=0 en=1 cls=Button txt='&Browse...' rect=501,50,89x23
+        d4 h=1580768 pid=43688 vis=0 en=0 cls=VSFlexGrid8N txt='' rect=4,75,550x129
+        d4 h=991196 pid=43688 vis=0 en=1 cls=Static txt='' rect=4,206,20x18
+        d4 h=8331188 pid=43688 vis=0 en=1 cls=Edit txt='' rect=26,206,234x18
+        d4 h=920462 pid=43688 vis=0 en=1 cls=Edit txt='' rect=262,206,0x18
+        d4 h=1515412 pid=43688 vis=0 en=1 cls=Edit txt='' rect=264,206,290x18
+        d4 h=1445110 pid=43688 vis=0 en=1 cls=Edit txt='' rect=2,23,0x0
+      d3 h=1575918 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=2,23,539x265
+        d4 h=1908632 pid=43688 vis=0 en=1 cls=Edit txt='' rect=2,23,0x0
+        d4 h=1253368 pid=43688 vis=0 en=1 cls=Button txt='Place h&orizontally' rect=2,23,0x0
+        d4 h=2170742 pid=43688 vis=0 en=1 cls=Button txt='Place vert&ically' rect=2,23,0x0
+        d4 h=1576190 pid=43688 vis=0 en=1 cls=Button txt='Find &Label Definition' rect=9,46,230x15
+        d4 h=6363692 pid=43688 vis=0 en=1 cls=Button txt='Fi&nd Constant (K,H)' rect=9,66,200x15
+        d4 h=2362352 pid=43688 vis=0 en=1 cls=Button txt='Find D&evice other than the Head' rect=9,86,265x15
+        d4 h=3873062 pid=43688 vis=0 en=1 cls=Static txt='Specify find &order' rect=9,107,115x15
+        d4 h=920490 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=124,103,130x21
+        d4 h=1843122 pid=43688 vis=0 en=1 cls=Button txt='Display &all items' rect=286,46,230x15
+        d4 h=7475098 pid=43688 vis=0 en=0 cls=Button txt='Display &hierarchically' rect=286,66,260x15
+        d4 h=5246030 pid=43688 vis=0 en=1 cls=Button txt='Display the last device of &multiple points device' rect=286,86,270x15
+        d4 h=11799884 pid=43688 vis=0 en=1 cls=Static txt='Number of &rows to display cross reference' rect=2,23,0x0
+        d4 h=19470916 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=2,23,0x0
+        d4 h=7867472 pid=43688 vis=0 en=1 cls=Button txt='&Create cross reference information after compiling is completed.' rect=2,23,0x0
+        d4 h=8917270 pid=43688 vis=0 en=0 cls=Button txt='Au&to-tracking' rect=9,148,200x15
+        d4 h=1974072 pid=43688 vis=0 en=0 cls=Button txt='Auto-Trac&king Only in Click/Key Operation' rect=24,168,285x15
+        d4 h=1772452 pid=43688 vis=0 en=1 cls=Button txt='Fa&st Find' rect=287,148,200x15
+        d4 h=1318910 pid=43688 vis=0 en=1 cls=Static txt='' rect=9,215,557x60
+        d4 h=2428194 pid=43688 vis=0 en=1 cls=Button txt='Placing Direction of Cross Reference Window' rect=2,23,0x0
+        d4 h=1641270 pid=43688 vis=0 en=1 cls=Button txt='Find Condtion' rect=4,28,275x100
+        d4 h=2957152 pid=43688 vis=0 en=1 cls=Button txt='Display Condition' rect=281,28,290x100
+        d4 h=1712090 pid=43688 vis=0 en=1 cls=Button txt='Find Mode' rect=4,130,567x62
+        d4 h=2891644 pid=43688 vis=0 en=1 cls=Button txt='Explanation' rect=4,197,567x84
+        d4 h=4918786 pid=43688 vis=0 en=1 cls=Edit txt='' rect=2,23,0x0
+    d2 h=4333108 pid=43688 vis=0 en=1 cls=Edit txt='' rect=0,23,0x0
+    d2 h=2236238 pid=43688 vis=0 en=1 cls=Edit txt='' rect=0,23,0x0
+  d1 h=12717172 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,278x151
+    d2 h=1313508 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,278x146
+      d3 h=4201256 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,274x17
+  d1 h=15867460 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,278x151
+    d2 h=17568774 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,278x146
+      d3 h=12195652 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,274x17
+  d1 h=2695134 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,278x151
+    d2 h=12655388 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,278x146
+      d3 h=3743634 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,274x17
+  d1 h=8724268 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,278x151
+    d2 h=7741378 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,278x146
+      d3 h=10690436 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,274x17
+  d1 h=1449904 pid=43688 vis=0 en=1 cls=#32770 txt='Intelligent Function Module Monitor 1(0000:QD75D4)' rect=0,23,294x190
+    d2 h=31461056 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=1187826 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=3283828 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=3874804 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=2105226 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=5512256 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=1051716 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=5315502 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=1117476 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=2952148 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=2821462 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=1968808 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=5644064 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=2166244 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=14027668 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=4984102 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=204824 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=204826 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=270368 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=204828 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=43061456 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=401438 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=335776 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=335778 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=270196 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=270194 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=270342 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,294x190
+    d2 h=270384 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=0,23,293x190
+      d3 h=270380 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=2,25,289x17
+  d1 h=335728 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,488x293
+    d2 h=270378 pid=43688 vis=0 en=1 cls=SysTabControl32 txt='' rect=3,23,461x281
+      d3 h=9702448 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=3,23,428x231
+        d4 h=335822 pid=43688 vis=0 en=1 cls=Static txt='Fin&d In' rect=12,39,65x13
+        d4 h=335812 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,34,242x21
+          d5 h=335828 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,37,219x15
+        d4 h=335826 pid=43688 vis=0 en=1 cls=Button txt='&Browse...' rect=342,34,69x20
+        d4 h=335820 pid=43688 vis=0 en=1 cls=Static txt='Fi&nd Device' rect=12,64,83x13
+        d4 h=335830 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,60,228x21
+          d5 h=466920 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,63,205x15
+        d4 h=401386 pid=43688 vis=0 en=1 cls=Static txt='Replace De&vice' rect=12,91,81x13
+        d4 h=532462 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,86,228x21
+          d5 h=466916 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,89,205x15
+        d4 h=18160586 pid=43688 vis=0 en=0 cls=Static txt='Device &Point' rect=12,117,74x15
+        d4 h=597996 pid=43688 vis=0 en=0 cls=Edit txt='' rect=93,114,57x23
+        d4 h=401392 pid=43688 vis=0 en=0 cls=msctls_updown32 txt='' rect=153,114,17x23
+        d4 h=860078 pid=43688 vis=0 en=0 cls=ComboBox txt='' rect=171,114,51x21
+        d4 h=21304988 pid=43688 vis=0 en=1 cls=Button txt='Find Direction' rect=11,143,90x89
+        d4 h=2301212 pid=43688 vis=0 en=1 cls=Button txt='From &Top' rect=17,163,75x16
+        d4 h=270208 pid=43688 vis=0 en=1 cls=Button txt='D&own' rect=17,184,71x16
+        d4 h=729126 pid=43688 vis=0 en=1 cls=Button txt='&Up' rect=17,205,71x16
+        d4 h=466818 pid=43688 vis=0 en=1 cls=Button txt='D&igit' rect=114,164,66x13
+        d4 h=270206 pid=43688 vis=0 en=1 cls=Button txt='Multiple &word' rect=114,186,92x13
+        d4 h=270238 pid=43688 vis=0 en=1 cls=Button txt='Consecutive &search with enter key' rect=114,207,114x28
+        d4 h=270202 pid=43688 vis=0 en=1 cls=Button txt='Option' rect=107,143,129x102
+        d4 h=270200 pid=43688 vis=0 en=1 cls=Button txt='Device Comment' rect=243,168,120x78
+        d4 h=401170 pid=43688 vis=0 en=1 cls=Button txt='Mov&e' rect=249,187,81x16
+        d4 h=335636 pid=43688 vis=0 en=1 cls=Button txt='&Copy' rect=249,207,92x16
+        d4 h=401168 pid=43688 vis=0 en=1 cls=Button txt='Not to Change(&M)' rect=249,228,110x16
+        d4 h=335640 pid=43688 vis=0 en=0 cls=Button txt='&Find Next' rect=327,60,84x23
+        d4 h=335638 pid=43688 vis=0 en=0 cls=Button txt='A&ll Find' rect=327,86,84x23
+        d4 h=335642 pid=43688 vis=0 en=0 cls=Button txt='&Replace' rect=327,116,84x23
+        d4 h=401182 pid=43688 vis=0 en=0 cls=Button txt='&All Replace' rect=327,142,84x23
+        d4 h=532258 pid=43688 vis=0 en=1 cls=Edit txt='' rect=3,23,0x0
+        d4 h=4398252 pid=43688 vis=0 en=1 cls=Static txt='' rect=8,252,422x28
+        d4 h=401180 pid=43688 vis=0 en=1 cls=Static txt='' rect=6,252,422x20
+      d3 h=29498898 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=3,23,428x231
+        d4 h=2563236 pid=43688 vis=0 en=1 cls=Static txt='Fin&d In' rect=12,39,65x13
+        d4 h=4660516 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,34,242x21
+          d5 h=6429706 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,37,219x15
+        d4 h=2102908 pid=43688 vis=0 en=1 cls=Button txt='&Browse...' rect=342,34,69x20
+        d4 h=9051178 pid=43688 vis=0 en=1 cls=Static txt='Fi&nd Instruction' rect=12,64,77x13
+        d4 h=3218184 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,60,65x21
+        d4 h=4201408 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=162,60,159x21
+          d5 h=8068412 pid=43688 vis=0 en=1 cls=Edit txt='' rect=165,63,136x15
+        d4 h=4591174 pid=43688 vis=0 en=1 cls=Static txt='Replace Wit&h' rect=12,91,95x13
+        d4 h=30216132 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,86,65x21
+        d4 h=13504424 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=162,86,159x21
+          d5 h=25107302 pid=43688 vis=0 en=1 cls=Edit txt='' rect=165,89,136x15
+        d4 h=25755710 pid=43688 vis=0 en=1 cls=Button txt='Find Direction' rect=11,143,90x89
+        d4 h=6099202 pid=43688 vis=0 en=1 cls=Button txt='From &Top' rect=17,163,75x16
+        d4 h=1645840 pid=43688 vis=0 en=1 cls=Button txt='D&own' rect=17,184,71x16
+        d4 h=14881038 pid=43688 vis=0 en=1 cls=Button txt='&Up' rect=17,205,71x16
+        d4 h=1579810 pid=43688 vis=0 en=1 cls=Button txt='Consecutive &search with enter key' rect=114,164,191x13
+        d4 h=20978690 pid=43688 vis=0 en=1 cls=Button txt='Option' rect=107,143,201x47
+        d4 h=17047064 pid=43688 vis=0 en=0 cls=Button txt='&Find Next' rect=327,60,84x23
+        d4 h=2169784 pid=43688 vis=0 en=0 cls=Button txt='A&ll Find' rect=327,86,84x23
+        d4 h=4333078 pid=43688 vis=0 en=0 cls=Button txt='&Replace' rect=327,116,84x23
+        d4 h=14163024 pid=43688 vis=0 en=0 cls=Button txt='&All Replace' rect=327,142,84x23
+        d4 h=2891296 pid=43688 vis=0 en=1 cls=Edit txt='' rect=3,23,0x0
+        d4 h=1711872 pid=43688 vis=0 en=1 cls=Static txt='' rect=3,229,426x24
+        d4 h=3284988 pid=43688 vis=0 en=1 cls=Static txt='' rect=8,231,416x20
+      d3 h=6163140 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=3,23,428x231
+        d4 h=658692 pid=43688 vis=0 en=1 cls=Static txt='Fin&d In' rect=12,39,65x13
+        d4 h=270000 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,34,242x21
+          d5 h=204470 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,37,219x15
+        d4 h=204466 pid=43688 vis=0 en=1 cls=Button txt='&Browse...' rect=342,34,69x20
+        d4 h=204472 pid=43688 vis=0 en=1 cls=Static txt='Fi&nd String' rect=12,65,78x13
+        d4 h=204474 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,60,228x21
+          d5 h=204514 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,63,205x15
+        d4 h=138888 pid=43688 vis=0 en=1 cls=Static txt='Re&place String' rect=12,91,77x13
+        d4 h=138918 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,86,228x21
+          d5 h=138914 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,89,205x15
+        d4 h=138912 pid=43688 vis=0 en=1 cls=Button txt='Find Direction' rect=11,143,90x89
+        d4 h=138910 pid=43688 vis=0 en=1 cls=Button txt='From &Top' rect=17,163,75x16
+        d4 h=138908 pid=43688 vis=0 en=1 cls=Button txt='D&own' rect=17,184,71x16
+        d4 h=138906 pid=43688 vis=0 en=1 cls=Button txt='&Up' rect=17,205,71x16
+        d4 h=138904 pid=43688 vis=0 en=1 cls=Button txt='Match &case' rect=114,163,173x16
+        d4 h=138902 pid=43688 vis=0 en=1 cls=Button txt='Match &whole word only' rect=114,184,138x16
+        d4 h=138900 pid=43688 vis=0 en=1 cls=Button txt='Do not s&earch comments in program' rect=114,205,195x16
+        d4 h=138898 pid=43688 vis=0 en=1 cls=Button txt='Consecutive &search with enter key' rect=114,226,191x16
+        d4 h=138894 pid=43688 vis=0 en=1 cls=Button txt='Option' rect=107,143,210x109
+        d4 h=138892 pid=43688 vis=0 en=0 cls=Button txt='&Find Next' rect=327,60,84x23
+        d4 h=138890 pid=43688 vis=0 en=0 cls=Button txt='A&ll Find' rect=327,86,84x23
+        d4 h=138920 pid=43688 vis=0 en=0 cls=Button txt='&Replace' rect=327,116,84x23
+        d4 h=138922 pid=43688 vis=0 en=0 cls=Button txt='&All Replace' rect=327,142,84x23
+        d4 h=138924 pid=43688 vis=0 en=1 cls=Edit txt='' rect=3,23,0x0
+        d4 h=2756882 pid=43688 vis=0 en=1 cls=Static txt='' rect=5,255,426x29
+        d4 h=4331218 pid=43688 vis=0 en=1 cls=Static txt='' rect=8,257,416x20
+      d3 h=2694116 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=3,23,428x231
+        d4 h=2759836 pid=43688 vis=0 en=1 cls=Static txt='Fin&d In' rect=12,39,65x13
+        d4 h=9444646 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,34,242x21
+          d5 h=4005032 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,37,219x15
+        d4 h=5118818 pid=43688 vis=0 en=1 cls=Button txt='&Browse...' rect=342,34,69x20
+        d4 h=12523966 pid=43688 vis=0 en=1 cls=Static txt='Replace De&vice' rect=12,65,81x13
+        d4 h=4067166 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,60,228x21
+          d5 h=14159694 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,63,205x15
+        d4 h=24975464 pid=43688 vis=0 en=0 cls=Static txt='Device &Point' rect=12,93,75x15
+        d4 h=4526330 pid=43688 vis=0 en=0 cls=Edit txt='' rect=93,88,57x23
+        d4 h=17107518 pid=43688 vis=0 en=0 cls=msctls_updown32 txt='' rect=153,88,17x23
+        d4 h=17963708 pid=43688 vis=0 en=0 cls=ComboBox txt='' rect=173,88,51x21
+        d4 h=2038242 pid=43688 vis=0 en=1 cls=Button txt='Find Direction' rect=11,143,90x89
+        d4 h=1252872 pid=43688 vis=0 en=1 cls=Button txt='From &Top' rect=17,163,75x16
+        d4 h=859538 pid=43688 vis=0 en=1 cls=Button txt='D&own' rect=17,184,71x16
+        d4 h=662932 pid=43688 vis=0 en=1 cls=Button txt='&Up' rect=17,205,71x16
+        d4 h=728474 pid=43688 vis=0 en=1 cls=Button txt='Consecutive &search with enter key' rect=114,164,191x13
+        d4 h=12197012 pid=43688 vis=0 en=1 cls=Button txt='Option' rect=107,143,201x47
+        d4 h=20451548 pid=43688 vis=0 en=0 cls=Button txt='&Find Next' rect=327,60,84x23
+        d4 h=9575598 pid=43688 vis=0 en=0 cls=Button txt='&Replace' rect=327,116,84x23
+        d4 h=662926 pid=43688 vis=0 en=0 cls=Button txt='&All Replace' rect=327,142,84x23
+        d4 h=12392316 pid=43688 vis=0 en=1 cls=Edit txt='' rect=3,23,0x0
+        d4 h=5968168 pid=43688 vis=0 en=1 cls=Static txt='' rect=5,228,426x26
+        d4 h=8068354 pid=43688 vis=0 en=1 cls=Static txt='' rect=8,231,416x20
+      d3 h=2497776 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=3,23,428x226
+        d4 h=6363810 pid=43688 vis=0 en=1 cls=Static txt='Fin&d In' rect=12,39,65x13
+        d4 h=4922068 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=93,34,242x21
+          d5 h=4725690 pid=43688 vis=0 en=1 cls=Edit txt='' rect=96,37,219x15
+        d4 h=10227448 pid=43688 vis=0 en=1 cls=Button txt='&Browse...' rect=342,34,69x20
+        d4 h=6756226 pid=43688 vis=0 en=1 cls=SPR32AU70_SpreadSheet txt='' rect=14,72,399x97
+          d5 h=138886 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=14,152,383x17
+          d5 h=138884 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=396,72,17x97
+        d4 h=8527116 pid=43688 vis=0 en=1 cls=Button txt='Device Comment' rect=6,184,279x44
+        d4 h=13369518 pid=43688 vis=0 en=1 cls=Button txt='Mov&e' rect=11,207,81x16
+        d4 h=14092192 pid=43688 vis=0 en=1 cls=Button txt='&Copy' rect=93,207,50x16
+        d4 h=8851082 pid=43688 vis=0 en=1 cls=Button txt='Not to Change(&M)' rect=168,207,104x16
+        d4 h=4266862 pid=43688 vis=0 en=1 cls=Button txt='Clear &All' rect=297,197,72x24
+        d4 h=2493000 pid=43688 vis=0 en=1 cls=Button txt='E&xecute' rect=381,197,74x24
+        d4 h=3284272 pid=43688 vis=0 en=1 cls=Edit txt='' rect=3,23,0x0
+        d4 h=3808722 pid=43688 vis=0 en=1 cls=Static txt='' rect=6,233,425x28
+        d4 h=3742486 pid=43688 vis=0 en=1 cls=Static txt='' rect=8,233,416x20
+      d3 h=138882 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=3,23,170x130
+        d4 h=138880 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=6,28,162x94
+          d5 h=138878 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=8,30,158x17
+        d4 h=138874 pid=43688 vis=0 en=1 cls=Static txt='' rect=6,125,162x21
+        d4 h=138872 pid=43688 vis=0 en=1 cls=Static txt='' rect=6,125,162x21
+        d4 h=138870 pid=43688 vis=0 en=1 cls=Edit txt='' rect=3,23,0x0
+      d3 h=138868 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=3,23,170x130
+        d4 h=138866 pid=43688 vis=0 en=1 cls=SysListView32 txt='' rect=6,28,162x94
+          d5 h=138864 pid=43688 vis=0 en=1 cls=SysHeader32 txt='' rect=8,30,158x0
+        d4 h=138860 pid=43688 vis=0 en=1 cls=Static txt='' rect=6,125,162x21
+        d4 h=138858 pid=43688 vis=0 en=1 cls=Static txt='' rect=6,125,162x21
+        d4 h=138856 pid=43688 vis=0 en=1 cls=Edit txt='' rect=3,23,0x0
+    d2 h=335814 pid=43688 vis=0 en=1 cls=Edit txt='' rect=0,23,0x0
+    d2 h=335818 pid=43688 vis=0 en=1 cls=Edit txt='' rect=0,23,0x0
+  d1 h=138854 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,1092x293
+    d2 h=138852 pid=43688 vis=0 en=1 cls=Static txt='&Device' rect=5,30,75x21
+    d2 h=138850 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=84,30,105x21
+      d3 h=138846 pid=43688 vis=0 en=1 cls=Edit txt='' rect=87,33,82x15
+    d2 h=138844 pid=43688 vis=0 en=0 cls=Button txt='Find' rect=192,30,60x21
+    d2 h=138842 pid=43688 vis=0 en=0 cls=Static txt='Find Range' rect=257,30,68x20
+    d2 h=138840 pid=43688 vis=0 en=0 cls=Static txt='' rect=329,30,158x21
+    d2 h=138838 pid=43688 vis=0 en=0 cls=Button txt='P&revious' rect=491,28,60x21
+    d2 h=204372 pid=43688 vis=0 en=0 cls=Button txt='&Next' rect=554,28,60x21
+    d2 h=204370 pid=43688 vis=0 en=1 cls=Static txt='Find &In' rect=5,57,75x21
+    d2 h=204368 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=84,57,255x21
+      d3 h=269900 pid=43688 vis=0 en=1 cls=Edit txt='' rect=87,60,232x15
+    d2 h=1711688 pid=43688 vis=0 en=1 cls=Button txt='&Browse...' rect=344,57,57x21
+    d2 h=2825392 pid=43688 vis=0 en=1 cls=SPR32AU70_SpreadSheet txt='' rect=5,90,441x175
+      d3 h=9116314 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=5,248,425x17
+      d3 h=2821732 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=429,90,17x159
+    d2 h=532034 pid=43688 vis=0 en=1 cls=Button txt='Display Option' rect=450,119,135x153
+    d2 h=531996 pid=43688 vis=0 en=1 cls=Button txt='&All devices' rect=465,140,105x16
+    d2 h=269898 pid=43688 vis=0 en=1 cls=Button txt='&Used devices' rect=465,161,105x16
+    d2 h=1121798 pid=43688 vis=0 en=1 cls=Button txt='Unused de&vices' rect=465,246,105x16
+    d2 h=1121812 pid=43688 vis=0 en=1 cls=Button txt='' rect=465,171,117x72
+    d2 h=335364 pid=43688 vis=0 en=0 cls=Button txt='C&ontact' rect=480,182,90x16
+    d2 h=663040 pid=43688 vis=0 en=0 cls=Button txt='&Coil' rect=480,203,90x16
+    d2 h=335420 pid=43688 vis=0 en=0 cls=Button txt='&Parameter' rect=480,225,90x16
+    d2 h=859712 pid=43688 vis=0 en=1 cls=Button txt='Number of Find Points' rect=450,288,135x65
+    d2 h=269854 pid=43688 vis=0 en=1 cls=Button txt='&65536 Points' rect=465,309,105x16
+    d2 h=1449488 pid=43688 vis=0 en=1 cls=Button txt='&512 Points' rect=465,330,105x16
+    d2 h=269864 pid=43688 vis=0 en=1 cls=Static txt='*: in use   (counts): the number of coil uses' rect=458,382,135x146
+    d2 h=269862 pid=43688 vis=0 en=1 cls=Static txt='' rect=0,23,1092x293
+    d2 h=335396 pid=43688 vis=0 en=1 cls=Static txt='*Caution If there is large amount of specified                data in Find In, it may take time.' rect=405,57,222x26
+    d2 h=2760254 pid=43688 vis=0 en=1 cls=Button txt='Prin&t...' rect=455,28,129x21
+    d2 h=1449396 pid=43688 vis=0 en=1 cls=Button txt='Print Pr&eview...' rect=455,57,129x21
+    d2 h=1580466 pid=43688 vis=0 en=1 cls=Button txt='Delete Unused Co&mment' rect=455,86,129x21
+  d1 h=3803706 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=0,23,699x180
+    d2 h=2494230 pid=43688 vis=0 en=0 cls=Button txt='&Jump' rect=3,26,81x23
+    d2 h=6357466 pid=43688 vis=0 en=0 cls=Button txt='&Enable/Disable' rect=84,26,81x23
+    d2 h=13441754 pid=43688 vis=0 en=0 cls=Button txt='&Cancel' rect=165,26,81x23
+    d2 h=1187398 pid=43688 vis=0 en=0 cls=Button txt='Cancel &All' rect=246,26,81x23
+    d2 h=11409804 pid=43688 vis=0 en=1 cls=Static txt='(*) For ladder: step No.  For ST: line' rect=332,33,363x13
+    d2 h=1383234 pid=43688 vis=0 en=0 cls=VSFlexGrid8N txt='' rect=3,52,689x148
+  d1 h=662176 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=0,23,683x180
+    d2 h=1513750 pid=43688 vis=0 en=0 cls=Button txt='&New Condition' rect=3,31,81x23
+    d2 h=727314 pid=43688 vis=0 en=0 cls=Button txt='&Cancel' rect=84,31,81x23
+    d2 h=1644780 pid=43688 vis=0 en=0 cls=Button txt='Cancel &All' rect=165,31,81x23
+    d2 h=1251604 pid=43688 vis=0 en=1 cls=Button txt='Combination' rect=248,23,431x34
+    d2 h=596252 pid=43688 vis=0 en=0 cls=Button txt='Judge each break device (&OR condition)' rect=252,38,210x16
+    d2 h=5183290 pid=43688 vis=0 en=0 cls=Button txt='Judge all break devices (AN&D condition)' rect=467,38,209x16
+    d2 h=727322 pid=43688 vis=0 en=0 cls=VSFlexGrid8N txt='' rect=3,64,675x136
+  d1 h=661790 pid=43688 vis=0 en=0 cls=#32770 txt='' rect=0,23,518x180
+    d2 h=661728 pid=43688 vis=0 en=0 cls=Button txt='&Jump' rect=3,26,81x23
+    d2 h=661732 pid=43688 vis=0 en=0 cls=Button txt='&Enable/Disable' rect=84,26,81x23
+    d2 h=596208 pid=43688 vis=0 en=0 cls=Button txt='&Cancel' rect=165,26,81x23
+    d2 h=596188 pid=43688 vis=0 en=0 cls=Button txt='Cancel &All' rect=246,26,81x23
+    d2 h=4264082 pid=43688 vis=0 en=1 cls=Static txt='(*) Step No.' rect=336,33,176x13
+    d2 h=596206 pid=43688 vis=0 en=0 cls=VSFlexGrid8N txt='' rect=3,52,504x148
+  d1 h=988762 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,1004x146
+    d2 h=662148 pid=43688 vis=0 en=1 cls=Static txt='Sta&rt I/O No.:' rect=11,31,80x13
+    d2 h=792266 pid=43688 vis=0 en=0 cls=ComboBox txt='' rect=96,26,72x21
+    d2 h=726728 pid=43688 vis=0 en=0 cls=Button txt='Display Optio&n...' rect=195,26,120x23
+    d2 h=661710 pid=43688 vis=0 en=0 cls=Button txt='Export to C&SV File...' rect=330,26,120x23
+    d2 h=3415006 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,993x297
+      d3 h=596608 pid=43688 vis=0 en=0 cls=Button txt='Remote Module List(&A)' rect=11,33,150x16
+      d3 h=9771106 pid=43688 vis=0 en=0 cls=Button txt='I/O Device &List' rect=206,33,150x16
+      d3 h=596610 pid=43688 vis=0 en=0 cls=Button txt='D&isplay Detailed Information' rect=401,30,150x16
+      d3 h=726736 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=0,304,993x16
+      d3 h=6952880 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,59,993x261
+        d4 h=596614 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,59,993x261
+      d3 h=2759584 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,59,993x261
+        d4 h=662156 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,59,512x261
+        d4 h=1514470 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=513,59,511x261
+      d3 h=7018432 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,59,993x261
+        d4 h=1383228 pid=43688 vis=0 en=1 cls=Static txt='Unable to display the device reference of the selected module (Start I/O No.: FFFF).    Please add remote module in AnyWireASLINK Configuration window.' rect=2,61,989x257
+    d2 h=6231918 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,992x297
+      d3 h=2104176 pid=43688 vis=0 en=1 cls=Static txt='&Master/Local Start I/O No.:' rect=8,31,140x13
+      d3 h=3675940 pid=43688 vis=0 en=1 cls=ComboBox txt='' rect=149,28,72x21
+      d3 h=19208170 pid=43688 vis=0 en=1 cls=Button txt='Device St&ation List' rect=11,33,111x16
+      d3 h=10688546 pid=43688 vis=0 en=1 cls=Button txt='&Link Device List' rect=206,31,150x16
+      d3 h=6752578 pid=43688 vis=0 en=1 cls=Button txt='D&isplay Detailed Information' rect=401,31,221x16
+      d3 h=4527912 pid=43688 vis=0 en=0 cls=Button txt='Display Optio&n...' rect=662,28,96x23
+      d3 h=62330888 pid=43688 vis=0 en=0 cls=Button txt='Export to C&SV File...' rect=798,28,113x23
+      d3 h=3544660 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=0,304,992x16
+      d3 h=2692772 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=3,285,60x18
+      d3 h=37951722 pid=43688 vis=0 en=0 cls=Static txt='|' rect=237,26,12x13
+      d3 h=2234010 pid=43688 vis=0 en=0 cls=Static txt='|' rect=237,38,12x13
+      d3 h=11797736 pid=43688 vis=0 en=0 cls=Static txt='|' rect=483,26,12x13
+      d3 h=6428470 pid=43688 vis=0 en=0 cls=Static txt='|' rect=483,38,12x13
+      d3 h=2890570 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,51,992x253
+        d4 h=596616 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,51,992x253
+      d3 h=728088 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,51,992x253
+        d4 h=662154 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,51,992x253
+      d3 h=662620 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,51,992x253
+        d4 h=2169734 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,51,256x253
+        d4 h=1055534 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=256,51,256x253
+        d4 h=792842 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=512,51,256x253
+        d4 h=3545992 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=768,51,256x253
+      d3 h=1514500 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,51,992x253
+        d4 h=661792 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,51,512x253
+        d4 h=12983398 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=512,51,512x253
+        d4 h=792818 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=1024,51,512x253
+        d4 h=792822 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=1536,51,512x253
+      d3 h=792820 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,51,992x253
+        d4 h=727292 pid=43688 vis=0 en=1 cls=Static txt='errormsg' rect=2,53,988x249
+    d2 h=9509096 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,992x297
+      d3 h=661752 pid=43688 vis=0 en=1 cls=Button txt='Device St&ation List' rect=11,33,150x16
+      d3 h=661758 pid=43688 vis=0 en=1 cls=Button txt='&Link Device List' rect=206,33,150x16
+      d3 h=661762 pid=43688 vis=0 en=1 cls=Button txt='D&isplay Detailed Information' rect=401,31,155x16
+      d3 h=661764 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=2,260,60x18
+      d3 h=661766 pid=43688 vis=0 en=1 cls=ScrollBar txt='' rect=3,285,60x18
+      d3 h=661768 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,791x228
+        d4 h=1776678 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,23,198x228
+        d4 h=3807322 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=197,23,189x228
+        d4 h=792846 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=387,23,197x228
+        d4 h=792848 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=584,23,207x228
+      d3 h=658706 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,585x393
+        d4 h=3610552 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=11,34,90x41
+        d4 h=1973320 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=128,34,90x41
+        d4 h=1055602 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=248,34,90x41
+        d4 h=11540308 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=389,34,90x41
+      d3 h=1055414 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,615x244
+        d4 h=1968474 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=0,23,518x198
+      d3 h=2162838 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,552x408
+        d4 h=1054278 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=33,56,413x282
+      d3 h=1313130 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=0,23,285x150
+        d4 h=727966 pid=43688 vis=0 en=1 cls=Static txt='errormsg' rect=13,36,260x124
+    d2 h=727964 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=5,53,994x111
+      d3 h=662554 pid=43688 vis=0 en=1 cls=Static txt=' ' rect=7,55,990x107
+  d1 h=1252386 pid=43688 vis=0 en=1 cls=XTPDockingPaneManager txt='' rect=0,23,0x0
+  d1 h=10555246 pid=43688 vis=1 en=1 cls=Afx:00400000:8:00010003:00000000:00000000 txt='' rect=213,75,1446x960
+  d1 h=793644 pid=43688 vis=1 en=1 cls=XTPDockingPaneTabbedContainer txt='' rect=0,75,209x960
+    d2 h=529510 pid=43688 vis=1 en=1 cls=XTPShortcutBar txt='' rect=0,100,209x935
+      d3 h=9576326 pid=43688 vis=1 en=1 cls=Afx:00400000:0:00010003:00000000:00000000 txt='' rect=1,101,207x798
+        d4 h=24514454 pid=43688 vis=1 en=1 cls=XTPToolBar txt='' rect=1,125,207x26
+        d4 h=854982 pid=43688 vis=1 en=1 cls=SysTreeView32 txt='' rect=1,151,207x748
+      d3 h=22220572 pid=43688 vis=1 en=1 cls=Afx:00400000:0:00010003:00000000:00000000 txt='' rect=1,101,0x0
+        d4 h=1182814 pid=43688 vis=1 en=1 cls=XTPToolBar txt='' rect=1,125,0x0
+        d4 h=1444810 pid=43688 vis=1 en=0 cls=ComboBox txt='' rect=1,151,0x0
+        d4 h=920466 pid=43688 vis=1 en=1 cls=SysTreeView32 txt='' rect=1,174,0x0
+      d3 h=985954 pid=43688 vis=1 en=1 cls=Afx:00400000:0:00010003:00000000:00000000 txt='' rect=1,101,0x0
+        d4 h=723912 pid=43688 vis=1 en=1 cls=XTPToolBar txt='' rect=1,125,0x0
+        d4 h=7151422 pid=43688 vis=1 en=1 cls=SysTreeView32 txt='' rect=1,170,0x0
+        d4 h=10817420 pid=43688 vis=1 en=1 cls=SysTreeView32 txt='' rect=1,239,0x0
+  d1 h=924540 pid=43688 vis=1 en=1 cls=XTPDockingPaneTabbedContainer txt='' rect=1663,75,257x960
+    d2 h=11018300 pid=43688 vis=1 en=1 cls=#32770 txt='Intelligent function module guidance(QD75D4 Parameter)' rect=1665,102,253x906
+      d3 h=1777580 pid=43688 vis=1 en=1 cls=Shell Embedding txt='' rect=1665,102,253x906
+        d4 h=23793456 pid=43688 vis=1 en=1 cls=Shell DocObject View txt='' rect=1665,102,253x906
+          d5 h=32185848 pid=43688 vis=1 en=1 cls=Internet Explorer_Server txt='' rect=1665,102,253x906
+    d2 h=22417632 pid=43688 vis=0 en=1 cls=#32770 txt='' rect=1665,102,253x906
+      d3 h=3874094 pid=43688 vis=0 en=1 cls=Edit txt='' rect=1668,105,247x18
+      d3 h=2166270 pid=43688 vis=0 en=1 cls=VSFlexGrid8N txt='' rect=1668,126,247x858
+        d4 h=2432874 pid=43688 vis=0 en=0 cls=ATL:0847F440 txt='' rect=1670,128,0x15
+      d3 h=1318760 pid=43688 vis=0 en=1 cls=Edit txt='' rect=1668,987,247x18
+  d1 h=1317786 pid=43688 vis=1 en=1 cls=XTPDockingPaneSplitter txt='Splitter' rect=209,75,4x960
+  d1 h=793496 pid=43688 vis=1 en=1 cls=XTPDockingPaneSplitter txt='Splitter' rect=1659,75,4x960

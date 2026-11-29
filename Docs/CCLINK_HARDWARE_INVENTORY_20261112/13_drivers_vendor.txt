@@ -1,0 +1,161 @@
+﻿
+
+Name        : AXTPCIB_64
+DisplayName : AXTPCIB_64
+State       : Running
+StartMode   : Manual
+PathName    : C:\Windows\system32\drivers\Axt9050_64bit.sys
+
+Name        : BthHFEnum
+DisplayName : Microsoft Bluetooth Hands-Free Profile driver
+State       : Stopped
+StartMode   : Manual
+PathName    : C:\Windows\system32\drivers\bthhfenum.sys
+
+Name        : CxDevice
+DisplayName : Beckhoff Automation CxDevice Driver
+State       : Running
+StartMode   : Auto
+PathName    : C:\Windows\system32\Drivers\CxDevice.sys
+
+Name        : Easysocket
+DisplayName : MITSUBISHI Easysocket Driver
+State       : Running
+StartMode   : Manual
+PathName    : C:\Windows\system32\drivers\ECUsbd64.sys
+
+Name        : mccbd2
+DisplayName : PCI MELSEC CC-LINK Ver.2 Controller
+State       : Running
+StartMode   : Manual
+PathName    : C:\Windows\system32\drivers\Mccbd22k.sys
+
+Name        : MELFAusb
+DisplayName : MELFAusb
+State       : Running
+StartMode   : Manual
+PathName    : C:\Windows\system32\drivers\MELFAusb.sys
+
+Name        : TcAnalytics
+DisplayName : TwinCAT Analytics
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcAnalytics.sys
+
+Name        : TcCnc
+DisplayName : TwinCAT CNC Server
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcCnc.sys
+
+Name        : TcEther
+DisplayName : TwinCAT Ethernet Protocol
+State       : Running
+StartMode   : Auto
+PathName    : C:\Windows\system32\DRIVERS\TcEther.sys
+
+Name        : TCI8254X
+DisplayName : TwinCAT 8254x based Ethernet Adapter NT Driver
+State       : Running
+StartMode   : Auto
+PathName    : C:\Windows\system32\DRIVERS\TCI8254X.sys
+
+Name        : TcIo
+DisplayName : TwinCAT IO Server
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIo.sys
+
+Name        : TcIoBACnetR9
+DisplayName : TwinCAT IoBACnet R9
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoBACnetR9.sys
+
+Name        : TcIoCCat
+DisplayName : TwinCAT IoCCat
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoCCat.sys
+
+Name        : TcIoDrivers
+DisplayName : TwinCAT IO Drivers
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoDrivers.sys
+
+Name        : TcIoECat
+DisplayName : TwinCAT IoECat
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoECat.sys
+
+Name        : TcIoECatSimu
+DisplayName : TwinCAT IoECatSimu
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoECatSimu.sys
+
+Name        : TcIoESlv
+DisplayName : TwinCAT IoESlv
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoESlv.sys
+
+Name        : TcIoEth
+DisplayName : TwinCAT IoEth
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoEth.sys
+
+Name        : TcIoEthIp
+DisplayName : TwinCAT IO Ethernet IP
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoEthIp.sys
+
+Name        : TcIoPNet
+DisplayName : TwinCAT IoPNet
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIoPNet.sys
+
+Name        : TcIotDrivers
+DisplayName : TwinCAT IOT Drivers
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcIotDrivers.sys
+
+Name        : TcNc
+DisplayName : TwinCAT NC Server
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcNc.sys
+
+Name        : TcPlc30
+DisplayName : TwinCAT PLC 30 Server
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcPlc30.sys
+
+Name        : TcRouter
+DisplayName : TwinCAT Router Server
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcRouter.sys
+
+Name        : TcRTime
+DisplayName : TwinCAT Realtime Server
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcRTime.sys
+
+Name        : TcRtsObjects
+DisplayName : TwinCAT RTS Object
+State       : Running
+StartMode   : Auto
+PathName    : \??\C:\TwinCAT\3.1\Driver\TcRtsObjects.sys
+
+
+
+

@@ -1,0 +1,10 @@
+﻿
+
+Manufacturer : INTEL Corporation
+Product      : MAHOBAY
+Version      : To be filled by O.E.M.
+SerialNumber : To be filled by O.E.M.
+
+
+
+

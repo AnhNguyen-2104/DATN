@@ -1,0 +1,45 @@
+﻿
+
+InterfaceAlias       : Ethernet 2
+InterfaceDescription : TwinCAT-Intel PCI Ethernet Adapter (Gigabit)
+InterfaceIndex       : 12
+IPv4                 : 192.168.10.153
+IPv4GW               : 192.168.10.1
+IPv6                 : 
+DNS                  : 192.168.10.1
+
+InterfaceAlias       : Ethernet 4
+InterfaceDescription : Intel(R) I350 Gigabit Network Connection #2
+InterfaceIndex       : 18
+IPv4                 : 192.168.100.113
+IPv4GW               : 
+IPv6                 : 
+DNS                  : fec0:0:0:ffff::1,fec0:0:0:ffff::2,fec0:0:0:ffff::3
+
+InterfaceAlias       : Ethernet
+InterfaceDescription : Intel(R) 82579LM Gigabit Network Connection
+InterfaceIndex       : 9
+IPv4                 : 192.168.3.10
+IPv4GW               : 
+IPv6                 : 
+DNS                  : 
+
+InterfaceAlias       : Tailscale
+InterfaceDescription : Tailscale Tunnel
+InterfaceIndex       : 53
+IPv4                 : 100.97.189.73
+IPv4GW               : 
+IPv6                 : fd7a:115c:a1e0::a62b:bd4a
+DNS                  : fec0:0:0:ffff::1,fec0:0:0:ffff::2,fec0:0:0:ffff::3
+
+InterfaceAlias       : Ethernet 3
+InterfaceDescription : Intel(R) I350 Gigabit Network Connection
+InterfaceIndex       : 8
+IPv4                 : 
+IPv4GW               : 192.168.10.1
+IPv6                 : 
+DNS                  : 192.168.10.1
+
+
+
+

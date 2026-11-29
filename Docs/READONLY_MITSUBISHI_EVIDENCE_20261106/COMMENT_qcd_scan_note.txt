@@ -1,0 +1,9 @@
+Source: stream 23 (COMMENT.qcd), 1,371,848 bytes, SHA-256 below.
+Search performed for ASCII and UTF-16LE tokens:
+  Target, Cmd_Start, Robot_, Valve, D12279, M8187, D100, M1000
+Result:
+  - No label-level symbol table or binding rows found.
+  - UTF-16LE matches for "Target" are module buffer-memory comments such as
+    "Ax#1 Target value(H)", "Ax#1 Target speed(H)", etc. (QD75 buffer comments).
+  - No physical address mapping for Tracking ST labels was recovered.
+Conclusion: COMMENT.qcd contains device/module comments, not a label-to-device assignment table.

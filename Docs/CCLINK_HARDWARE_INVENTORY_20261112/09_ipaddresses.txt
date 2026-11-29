@@ -1,0 +1,17 @@
+﻿
+InterfaceAlias              InterfaceIndex AddressFamily IPAddress                    PrefixLength PrefixOrigin SuffixOrigin AddressState
+--------------              -------------- ------------- ---------                    ------------ ------------ ------------ ------------
+Ethernet 4                              18          IPv6 fe80::ba4e:220a:3709:847c%18           64    WellKnown         Link    Preferred
+Ethernet 3                               8          IPv6 fe80::f558:f1b6:3441:d6e4%8            64    WellKnown         Link   Deprecated
+Ethernet 2                              12          IPv6 fe80::8018:7bac:7402:12a3%12           64    WellKnown         Link    Preferred
+Tailscale                               53          IPv6 fe80::d8ff:5060:f230:9168%53           64    WellKnown         Link    Preferred
+Tailscale                               53          IPv6 fd7a:115c:a1e0::a62b:bd4a             128       Manual       Manual    Preferred
+Loopback Pseudo-Interface 1              1          IPv6 ::1                                   128    WellKnown    WellKnown    Preferred
+Ethernet 4                              18          IPv4 192.168.100.113                        24       Manual       Manual    Preferred
+Ethernet 2                              12          IPv4 192.168.10.153                         24         Dhcp         Dhcp    Preferred
+Ethernet                                 9          IPv4 192.168.3.10                           24       Manual       Manual    Preferred
+Tailscale                               53          IPv4 100.97.189.73                          32       Manual       Manual    Preferred
+Loopback Pseudo-Interface 1              1          IPv4 127.0.0.1                               8    WellKnown    WellKnown    Preferred
+
+
+

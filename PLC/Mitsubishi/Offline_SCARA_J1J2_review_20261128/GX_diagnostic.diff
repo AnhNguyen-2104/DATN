@@ -1,0 +1,63 @@
+--- GX original
++++ diagnostic review
+@@ -5,12 +5,12 @@
+ (*       40 Da.6 + Cd.3:=9003 + M11x + Md.20 verify + restore Cd.3 -> 50 ready; 90 fault. *)
+ (* Errors: 901 QD75, 902 ABS comm, 903 config, 904 limit, 905 start, 906 verify, 908 frame. *)
+ (* Frame: SOH|station|02|STX|91|ETX|checksum; checksum = low byte of sum station..ETX. *)
+-(* Offline source only: no download, RUN/STOP, force, parameter or module write. *)
++(* OFFLINE DIAGNOSTIC REVIEW ONLY. Not validated for deployment. *)
+ 
+ (* --- 0. FIRST SCAN: config + defaults --- *)
+ IF SM402 OR NOT bInit THEN
+     SyncState := 0; SyncStep := 0; AxisIndex := 1; AxisMax := 2;
+-    AbsError := 0; FaultAxis := 1; Confirm := 0;
++    AbsError := 0; FaultAxis := 0; Confirm := 0;
+     bAutoStart := TRUE; bConfigOk := TRUE; bConvFault := FALSE; bSampleValid := FALSE;
+     bReadTimerRun := FALSE; bReadTimerRestart := FALSE;
+     bSyncTimerRun := FALSE; bSyncTimerRestart := FALSE;
+@@ -36,7 +36,7 @@
+ bResetPulse := M131 AND NOT PrevM131;
+ PrevM131 := M131;
+ IF bResetPulse AND NOT M122 AND NOT Busy THEN
+-    AbsError := 0; SyncState := 0; SyncStep := 0; AxisIndex := 1; Confirm := 0;
++    AbsError := 0; FaultAxis := 0; SyncState := 0; SyncStep := 0; AxisIndex := 1; Confirm := 0;
+     bSampleValid := FALSE; bConvFault := FALSE; bAutoStart := TRUE;
+     ReadReq := FALSE; PrevReadReq := FALSE;
+     bM111 := FALSE; bM112 := FALSE; bM113 := FALSE; bM114 := FALSE;
+@@ -118,9 +118,9 @@
+         ReadReq := TRUE; bReadTimerRestart := TRUE; SyncStep := 2;
+     ELSIF SyncStep = 2 THEN
+         IF Busy THEN ReadReq := FALSE; SyncStep := 3; END_IF;
+-        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; SyncState := 90; SyncStep := 0; END_IF;
++        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0; END_IF;
+     ELSIF SyncStep = 3 THEN
+-        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; SyncState := 90; SyncStep := 0;
++        IF ReadTimeout THEN ReadReq := FALSE; AbsError := 902; FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0;
+         ELSIF NOT Busy THEN
+             IF AbsValid AND NOT AbsAlarm THEN
+                 IF NOT bSampleValid THEN PrevSample := AbsPosition; bSampleValid := TRUE; SyncStep := 1;
+@@ -135,12 +135,12 @@
+                     ELSE SyncState := 30; SyncStep := 0; END_IF;
+                 ELSE
+                     Confirm := Confirm + 1; bSampleValid := FALSE;
+-                    IF Confirm >= 3 THEN AbsError := 902; SyncState := 90; SyncStep := 0;
++                    IF Confirm >= 3 THEN AbsError := 902; FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0;
+                     ELSE SyncStep := 1; END_IF;
+                 END_IF;
+             ELSE
+                 IF (ErrorCode >= 8) AND (ErrorCode <= 11) THEN AbsError := 908; ELSE AbsError := 902; END_IF;
+-                SyncState := 90; SyncStep := 0; ReadReq := FALSE;
++                FaultAxis := AxisIndex; SyncState := 90; SyncStep := 0; ReadReq := FALSE;
+             END_IF;
+         END_IF;
+     END_IF;
+@@ -315,7 +315,8 @@
+ PreviousState := State;
+ RetryTimer(IN := (State = 12) OR (State = 60), PT := T#100ms, Q := RetryExpired, ET := RetryElapsed);
+ IF NOT bReadEnable THEN
+-    Busy := FALSE; AbsValid := FALSE; AbsFresh := FALSE; ErrorCode := 1; State := 0;
++    (* Retain serial ErrorCode for diagnostics until the next request. *)
++    Busy := FALSE; AbsValid := FALSE; AbsFresh := FALSE; State := 0;
+ ELSE
+     IF StartEdge AND NOT Busy THEN
+         IF NOT StartupReady THEN
