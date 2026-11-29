@@ -8,11 +8,20 @@
     <RootNamespace>NVKProject.DotNet.BaslerCamera</RootNamespace>
     <AssemblyName>NVKProject.DotNet.BaslerCamera</AssemblyName>
     <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <!-- Auto-detect the installed pylon SDK (any version) unless -p:PylonRoot=... overrides it. -->
+    <_PylonBaslerBase>$([System.Environment]::GetEnvironmentVariable('ProgramFiles'))\Basler</_PylonBaslerBase>
+    <_PylonDetected Condition="'$(_PylonDetected)' == '' AND Exists('$(_PylonBaslerBase)')">$([System.IO.Directory]::GetDirectories('$(_PylonBaslerBase)','pylon*').GetValue(0))</_PylonDetected>
+    <PylonRoot Condition="'$(PylonRoot)' == '' AND '$(_PylonDetected)' != ''">$(_PylonDetected)</PylonRoot>
     <PylonRoot Condition="'$(PylonRoot)' == ''">C:\Program Files\Basler\pylon 8</PylonRoot>
-    <PylonManagedDll>$(PylonRoot)\Development\Assemblies\Basler.Pylon\x64\Basler.Pylon.dll</PylonManagedDll>
-    <PylonRuntimeDir>$(PylonRoot)\Runtime\x64</PylonRuntimeDir>
+    <!-- Prefer the pylon 8+ TFM layout, then the legacy x64 layout, then a local libs copy. -->
+    <PylonManagedDll Condition="'$(PylonManagedDll)' == '' AND Exists('$(PylonRoot)\Development\Assemblies\Basler.Pylon\net8.0\x64\Basler.Pylon.dll')">$(PylonRoot)\Development\Assemblies\Basler.Pylon\net8.0\x64\Basler.Pylon.dll</PylonManagedDll>
+    <PylonManagedDll Condition="'$(PylonManagedDll)' == '' AND Exists('$(PylonRoot)\Development\Assemblies\Basler.Pylon\x64\Basler.Pylon.dll')">$(PylonRoot)\Development\Assemblies\Basler.Pylon\x64\Basler.Pylon.dll</PylonManagedDll>
+    <PylonManagedDll Condition="'$(PylonManagedDll)' == ''">libs\Basler.Pylon.dll</PylonManagedDll>
+    <PylonRuntimeDir Condition="'$(PylonRuntimeDir)' == ''">$(PylonRoot)\Runtime\x64</PylonRuntimeDir>
   </PropertyGroup>
 
+  <!-- Private=true copies Basler.Pylon.dll to build and publish output.
+       (A separate Content item for the same DLL caused NETSDK1152 duplicate publish output.) -->
   <ItemGroup>
     <Reference Include="Basler.Pylon" Condition="Exists('$(PylonManagedDll)')">
       <HintPath>$(PylonManagedDll)</HintPath>
@@ -27,15 +36,6 @@
   <ItemGroup>
     <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260214" />
     <PackageReference Include="OpenCvSharp4.Windows" Version="4.13.0.20260214" />
-  </ItemGroup>
-
-  <!-- Copy pylon managed + native runtime beside output (Always overwrites stale libs copy). -->
-  <ItemGroup Condition="Exists('$(PylonManagedDll)')">
-    <Content Include="$(PylonManagedDll)">
-      <Link>Basler.Pylon.dll</Link>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <Visible>false</Visible>
-    </Content>
   </ItemGroup>
 
   <ItemGroup Condition="Exists('$(PylonRuntimeDir)')">

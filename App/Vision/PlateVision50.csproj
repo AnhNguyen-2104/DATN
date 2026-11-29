@@ -19,4 +19,15 @@
     <Compile Include="..\..\Dependencies\Devices\HikCameraService.cs" Link="Devices\HikCameraService.cs" />
     <Compile Include="..\..\Dependencies\Devices\UnifiedCameraService.cs" Link="Devices\UnifiedCameraService.cs" />
   </ItemGroup>
+  <!--
+    Parked 2026-11-29: these partials/controllers reference controls and APIs that no longer
+    exist in the active XAML/camera services (dead code, no call site from the running UI).
+    Files are kept on disk for later repair; not deleted.
+    CAM2 offline pipeline additionally depends on the missing type TrackedWorkpiecePose (RESERVED).
+  -->
+  <ItemGroup>
+    <Compile Remove="Vision/Camera2Pipeline.cs;Vision/OfflineTrayAllocator.cs" />
+    <Compile Remove="MainWindow.OfflineEval.cs;StationDashboards.cs" />
+    <Compile Remove="Vision/StationCameraController.cs" />
+  </ItemGroup>
 </Project>
