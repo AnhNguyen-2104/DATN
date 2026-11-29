@@ -70,6 +70,7 @@ public sealed record GantryProcessLimits(int SpeedApproach01MmMin, int ZDown01Um
 /// <summary>Per-queue-slot process values; all zero means keep the PLC default.</summary>
 public sealed record GantrySlotProcess(int SpeedApproach01MmMin, int ZDown01Um, int ZSafe01Um)
 {
+    public bool HasOwnValues => SpeedApproach01MmMin != 0 || ZDown01Um != 0 || ZSafe01Um != 0;
     public static GantrySlotProcess KeepDefault { get; } = new(0, 0, 0);
 }
 

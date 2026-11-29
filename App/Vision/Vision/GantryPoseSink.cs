@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using PlateVision50.Mc;
 
@@ -40,6 +41,17 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
         if (pose is null) throw new ArgumentNullException(nameof(pose));
         if (limits is null) throw new ArgumentNullException(nameof(limits));
         ValidateSlotProcess(slotProcess);
+        if (slotProcess.Any(s => !s.HasOwnValues))
+        {
+            if (limits.SpeedApproach01MmMin <= 0)
+                return new GantryPoseResult(false,
+                    "Refused: slots without own values inherit the global values, but global " +
+                    "Speed_Approach is 0. Configure global process values first. No D block written.");
+            if (!GantryProcessLimits.TryCreate(limits.SpeedApproach01MmMin, limits.ZDown01Um,
+                    limits.ZSafe01Um, out _, out string globalError))
+                return new GantryPoseResult(false,
+                    "Refused: per-slot fallback needs valid global values: " + globalError + " No D block written.");
+        }
         return PublishCore(pose, limits, slotProcess, completionTimeout);
     }
 
@@ -48,6 +60,11 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
     {
         if (pose is null) throw new ArgumentNullException(nameof(pose));
         if (limits is null) throw new ArgumentNullException(nameof(limits));
+
+        if (slotProcess is null && limits.SpeedApproach01MmMin <= 0)
+            return new GantryPoseResult(false,
+                "Refused: global Speed_Approach is 0; with M160..M167 cleared the PLC raises 501. " +
+                "Configure global process values first. No D block written.");
 
         try
         {
@@ -74,6 +91,8 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
                 _bus.WriteWords(GantryContract.PoseWordHead, BuildPoseWords(pose));
                 if (slotProcess is null)
                 {
+                    _bus.WriteBits(GantryContract.SlotProcessFlagBase,
+                        new bool[GantryContract.SlotProcessFlagCount]);
                     var wanted = BuildGlobalWords(limits);
                     var current = _bus.ReadWords(GantryContract.GlobalWordHead, GantryContract.GlobalWordCount);
                     if (!SameWords(current, wanted))
@@ -81,10 +100,11 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
                 }
                 else
                 {
-                    var table = BuildSlotProcessWords(slotProcess);
+                    var table = BuildSlotProcessWords(slotProcess, limits);
                     _bus.WriteWords(GantryContract.SlotSpeedBase, table[0..16]);
                     _bus.WriteWords(GantryContract.SlotZDownBase, table[16..32]);
                     _bus.WriteWords(GantryContract.SlotZSafeBase, table[32..48]);
+                    _bus.WriteBits(GantryContract.SlotProcessFlagBase, BuildSlotProcessFlags(slotProcess));
                     // PLC captures the global block at enqueue; zero it so the slot table survives.
                     _bus.WriteWords(GantryContract.GlobalWordHead, new ushort[GantryContract.GlobalWordCount]);
                 }
@@ -226,10 +246,15 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
         }
     }
 
-    /// <summary>D340..D387: eight speed, Z_Down and Z_Safe DINT pairs, low word first.</summary>
-    public static ushort[] BuildSlotProcessWords(IReadOnlyList<GantrySlotProcess> slotProcess)
+    /// <summary>
+    /// D340..D387: eight speed, Z_Down and Z_Safe DINT pairs, low word first.
+    /// Slots without own values inherit the global values, so the table is always complete.
+    /// </summary>
+    public static ushort[] BuildSlotProcessWords(IReadOnlyList<GantrySlotProcess> slotProcess,
+        GantryProcessLimits globalFallback)
     {
         if (slotProcess is null) throw new ArgumentNullException(nameof(slotProcess));
+        if (globalFallback is null) throw new ArgumentNullException(nameof(globalFallback));
         if (slotProcess.Count != GantryContract.ProcessSlotCount)
             throw new ArgumentException(
                 $"Expected {GantryContract.ProcessSlotCount} slots; got {slotProcess.Count}.", nameof(slotProcess));
@@ -239,23 +264,45 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
         int o = 0;
         for (int i = 0; i < n; i++)
         {
-            int speed = slotProcess[i]?.SpeedApproach01MmMin ?? 0;
+            int speed = Resolve(slotProcess[i], globalFallback).SpeedApproach01MmMin;
             words[o++] = (ushort)(speed & 0xFFFF);
             words[o++] = (ushort)((uint)speed >> 16);
         }
         for (int i = 0; i < n; i++)
         {
-            int zDown = slotProcess[i]?.ZDown01Um ?? 0;
+            int zDown = Resolve(slotProcess[i], globalFallback).ZDown01Um;
             words[o++] = (ushort)(zDown & 0xFFFF);
             words[o++] = (ushort)((uint)zDown >> 16);
         }
         for (int i = 0; i < n; i++)
         {
-            int zSafe = slotProcess[i]?.ZSafe01Um ?? 0;
+            int zSafe = Resolve(slotProcess[i], globalFallback).ZSafe01Um;
             words[o++] = (ushort)(zSafe & 0xFFFF);
             words[o++] = (ushort)((uint)zSafe >> 16);
         }
         return words;
+    }
+
+    static GantrySlotProcess Resolve(GantrySlotProcess? slot, GantryProcessLimits fallback) =>
+        slot is not null && slot.HasOwnValues
+            ? slot
+            : new GantrySlotProcess(fallback.SpeedApproach01MmMin, fallback.ZDown01Um, fallback.ZSafe01Um);
+
+    /// <summary>
+    /// M160..M167: per-slot ownership flags. A per-slot publish always sends a complete
+    /// table (non-owning slots inherit global), so every flag is 1.
+    /// </summary>
+    public static bool[] BuildSlotProcessFlags(IReadOnlyList<GantrySlotProcess> slotProcess)
+    {
+        if (slotProcess is null) throw new ArgumentNullException(nameof(slotProcess));
+        if (slotProcess.Count != GantryContract.ProcessSlotCount)
+            throw new ArgumentException(
+                $"Expected {GantryContract.ProcessSlotCount} slots; got {slotProcess.Count}.", nameof(slotProcess));
+
+        var flags = new bool[GantryContract.SlotProcessFlagCount];
+        for (int i = 0; i < flags.Length; i++)
+            flags[i] = true;
+        return flags;
     }
 
     /// <summary>D100..D105: Xc, Yc, Theta, reserved 0.</summary>

@@ -93,10 +93,19 @@ public partial class MainWindow
             reason = calibrationError;
             return false;
         }
-        if (config.UseSlotProcess && !config.TryBuildSlots(out _, out string slotError))
+        if (config.UseSlotProcess)
         {
-            reason = slotError;
-            return false;
+            if (!config.TryBuildSlots(out GantrySlotProcess[] slotTable, out string slotError))
+            {
+                reason = slotError;
+                return false;
+            }
+            if (slotTable.Any(s => !s.HasOwnValues)
+                && !config.TryBuildLimits(out _, out string fallbackError))
+            {
+                reason = "slots without own values need global process values: " + fallbackError;
+                return false;
+            }
         }
         try
         {
@@ -249,7 +258,10 @@ public partial class MainWindow
                 SetMcMessage("Publish refused: " + slotError, error: true);
                 return;
             }
-            limits = FirstNonDefaultSlotLimits(slots);
+            limits = new GantryProcessLimits(
+                config.SpeedApproach01MmMin ?? 0,
+                config.ZDown01Um ?? 0,
+                config.ZSafe01Um ?? 0);
         }
         else if (!config.TryBuildLimits(out GantryProcessLimits? parsedLimits, out string limitError))
         {
@@ -284,7 +296,7 @@ public partial class MainWindow
             ? "Mode: PER-SLOT (8 slots) — writes D100..D105 and D340..D387; global D106..D111 = 0"
             : "Mode: GLOBAL — writes D100..D105 and D106..D111 when changed";
         string processLine = useSlotProcess
-            ? $"Slot placeholder (first non-default) speed/Z = {limits.SpeedApproach01MmMin}/{limits.ZDown01Um}/{limits.ZSafe01Um}\n"
+            ? $"Global fallback for slots without own values = {limits.SpeedApproach01MmMin}/{limits.ZDown01Um}/{limits.ZSafe01Um}\n"
             : $"Speed_Approach = {limits.SpeedApproach01MmMin}  (0.01 mm/min)\n" +
               $"Z_Down = {limits.ZDown01Um}  (0.1 µm)\n" +
               $"Z_Safe = {limits.ZSafe01Um}  (0.1 µm)\n";
@@ -542,16 +554,6 @@ public partial class MainWindow
             return false;
         }
         return true;
-    }
-
-    private static GantryProcessLimits FirstNonDefaultSlotLimits(GantrySlotProcess[] slots)
-    {
-        foreach (var slot in slots)
-        {
-            if (slot.SpeedApproach01MmMin != 0 || slot.ZDown01Um != 0 || slot.ZSafe01Um != 0)
-                return new GantryProcessLimits(slot.SpeedApproach01MmMin, slot.ZDown01Um, slot.ZSafe01Um);
-        }
-        return new GantryProcessLimits(0, 0, 0);
     }
 
     private void StartMcPollTimer()
