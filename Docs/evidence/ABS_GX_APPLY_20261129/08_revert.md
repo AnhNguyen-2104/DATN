@@ -1,0 +1,24 @@
+# 08_revert — hoàn nguyên nội dung POU (2026-11-29)
+
+## Đã làm
+1. Dán lại `01_preedit_buffer.st` vào POU `ABS_Home` trên instance GX **PID 32488** (không mở instance mới).
+2. Readback editor: `09_revert_readback.st` — 479 dòng nội dung, **trùng từng dòng** với `01_preedit_buffer.st` (khác duy nhất line-ending CRLF vs LF).
+3. Save (Ctrl+S, và một lần File > Save khi menu đang mở).
+
+## Hash `_hdb`
+| Mốc | SHA-256 | Size | mtime |
+|---|---|---:|---|
+| Trước mọi thay đổi (backup) | `aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3` | 2.455.552 | 08:53:57 |
+| Sau khi áp bản 486 + Save | `784614e013f13b7eb434de70e53a884c7d52a4ff2686d655bbc43eb47500427c` | 2.458.624 | 10:10:09 |
+| Sau hoàn nguyên nội dung + Save | `437ffc99c6abdc05a254ae681c200618a43298a779cfb9aa4e010d8b098a9fe1` | 2.455.552 | 12:50:39 |
+
+**Không quay lại `aa9cb470`.** Ghi lại đúng hash thực, không suy đoán nguyên nhân sâu; khác biệt nằm ở container CFB của `_hdb` (cùng 2.455.552 B nhưng khác nội dung byte).
+
+## Các file phụ đã đổi so với backup
+`checkout.xml` (12031 vs 12032), `history.xml` (33584 vs 33583), `projectdatalist.xml` (35530 vs 35530), `user.xml` (192512 vs 192512), `dataprotection.xml` (62556 vs 62556).
+
+## Đường phục hồi bit-exact
+Copy 11 file từ `Docs/backups/_backup_20261129_pre_gx_apply/Robot_SCARA/` trở lại `PLC/Mitsubishi/DATN_LINE/Robot_SCARA/` sau khi **đóng** GX PID 32488. Không tự làm: cần quyết định của chủ/master vì instance đang giữ workspace.
+
+## Trạng thái
+Dừng toàn bộ thao tác GX/PLC. Không áp lại bất cứ gì cho tới khi chủ yêu cầu trực tiếp.
