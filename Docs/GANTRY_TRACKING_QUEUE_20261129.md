@@ -159,15 +159,15 @@ Quy tắc: `D287=1` AND `M145=0` liên tục **≥ 20 tick 100 ms (2 s)** -> Tra
 
 | Tệp | Dòng | SHA-256 |
 |---|---:|---|
-| `PLC/Mitsubishi/Track_Queue.st` | 154 | `6424a0eea8680d858df9b19e89c9b62ca2fdba74dc49f68ecaa7291bca5125b0` |
+| `PLC/Mitsubishi/Track_Queue.st` | 210 | `2714789152fd89d0d3515a12a8cdf2cfcc573b51de70f863f0c707ce659a7b89` |
 | `PLC/Mitsubishi/Track_Encoder.st` | 81 | `13ae04bac53a555aa01cfddbc26caa642fe270419d1052cc86094e36b500c6fc` |
 | `PLC/Mitsubishi/Track_Geometry.st` | 59 | `5527dc98f458da06c0339b5014c7d93d7632afe309800e3cd7274f660f3a9841` |
-| `PLC/Mitsubishi/Tracking_4V_QD62.st` | 302 | `242b989315bd1fe4e456a2672b958535ce55e649fca72bb844aa5a68925a6004` |
-| `Tools/scripts/tracking_queue_sim.py` | 533 | `d30df6bcc68271717f74d0fc8c6388853fb078b0981fa3c5ad730f228a50fe5d` |
-| `Docs/evidence/GANTRY_QUEUE_SIM_20261129/sim_output.txt` | 128 | `0351130efe8e9f7bb8842414806d79b0b04e7e7a7bf2d07c1e29c41f4fe70c10` |
+| `PLC/Mitsubishi/Tracking_4V_QD62.st` | 308 | `f03ac7f3ad43c480b8560670997621b88f3570f6748c0e717c232aaf1bf928a8` |
+| `Tools/scripts/tracking_queue_sim.py` | 620 | `8cf6dbad5ec31d3e88fcd11725bd6902a0cc5558f8c7bdf99978770ed3156883` |
+| `Docs/evidence/GANTRY_QUEUE_SIM_20261129/sim_output.txt` | 141 | `afbedf97bd5db31001fd03d6a4b762834ce6ac5dd727fd960676ffd428c03e95` |
 
 Label CSV: `Track_Queue_labels.csv` (mới), `Track_Encoder_labels.csv`, `Track_Geometry_labels.csv`, `Tracking_4V_QD62_labels.csv` (đã bỏ `bM100_Old` không còn dùng).
-`Track_Queue.st` tăng lên 154 dòng do thêm khối timeout/abort (`TC4`, `M147`, `D288`); `Track_Queue_labels.csv` thêm `bJobInvalid`, `iJobInvalidTicks`.
+`Track_Queue.st` 210 dòng: timeout/abort (`TC4`, `M147`, `D288`) + mảng speed/Z phương án B. `Tracking_4V_QD62.st` 308 dòng: đọc `D290..D295`.
 
 ---
 
@@ -178,11 +178,11 @@ Label CSV: `Track_Queue_labels.csv` (mới), `Track_Encoder_labels.csv`, `Track_
 3. Xác nhận `REAL_TO_DINT` làm tròn; nếu không, thêm bù ±0.5.
 4. Cập nhật phía vision: `M1000` là xung enqueue; đọc `M1001/M103` theo từng job.
 5. Timeout/abort job lỗi: **đã code** (`M147`/`D288=507`), xem §5.4; cần build GX xác nhận `OUTH_T` với `TC4`.
-6. Tuỳ chọn speed/Z theo từng slot: xem §9 (chưa code, chờ chốt).
+6. Speed/Z theo slot: **đã chốt + code phương án B** (§9.6).
 
 ---
 
-## 9. Đề xuất: speed/Z theo từng slot (CHƯA code, chờ chốt)
+## 9. Speed/Z theo từng slot — **ĐÃ CHỐT phương án B**
 
 ### 9.1. Vấn đề
 
@@ -226,4 +226,26 @@ Enqueue ghi thêm 3 giá trị tại index `wTail`; admit copy vào job (thêm `
 
 ### 9.5. Khuyến nghị
 
-Phương án A nếu chấp nhận đổi bản đồ địa chỉ một lần (sạch, một nguồn dữ liệu); Phương án B nếu muốn giữ tương thích ngược với WPF đang code. **Chưa code** — chờ chủ chốt.
+**Đã chốt B (2026-11-29).** Lý do: A đổi stride làm vỡ bản đồ WPF vừa code; B chỉ thêm vùng, không phá hợp đồng cũ.
+
+### 9.6. Địa chỉ B cuối cùng (WPF ghi)
+
+| Thiết bị | Kiểu | Ý nghĩa |
+|---|---|---|
+| `D340..D355` | DINT | Speed_Approach slot i tại `D340+2i` |
+| `D356..D371` | DINT | Z_Down slot i tại `D356+2i` |
+| `D372..D387` | DINT | Z_Safe slot i tại `D372+2i` |
+| `D290..D291` | DINT | Job Speed_Approach đang chạy (PLC copy) |
+| `D292..D293` | DINT | Job Z_Down |
+| `D294..D295` | DINT | Job Z_Safe |
+
+Quy tắc PLC (đã code trong `Track_Queue.st`):
+
+- First scan: `D340/D356/D372` khởi tạo mặc định 3000000 / 40000 / 0 cho cả 8 slot.
+- Enqueue: chụp global `D106/D108/D110` vào index `wTail` của 3 mảng, **chỉ khi global > 0**; global = 0 giữ mặc định.
+- Admit: copy 3 mảng index `wHead` vào `D290..D295`.
+- Tracking: đọc `D290..D295`; `D290 <= 0` fallback `D106`, `D292 <= 0` fallback `D108`.
+
+Quy tắc WPF: bản đồ enqueue cũ **không đổi** (D100..D104 + xung M1000). Muốn speed/Z riêng cho vật sắp vào queue, ghi `D340+2i`/`D356+2i`/`D372+2i` cho index sẽ nhận — an toàn nhất là ghi cho mọi index 0..7 trước khi pulse, vì `wTail` do PLC giữ. WPF không ghi `D290..D295`.
+
+Harness BẢNG 5: slot 0/2 mặc định, slot 1 copy đúng (1200000/30000/5000), ghi 0 giữ mặc định, slot 7 đúng index — PASS.

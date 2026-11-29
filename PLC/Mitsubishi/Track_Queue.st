@@ -31,6 +31,13 @@ IF SM402 OR NOT bInit THEN
     M144 := FALSE;
     M146 := FALSE;
     MOV(TRUE, 0, D288);                  (* ma loi queue gan nhat *)
+    (* Phuong an B: 3 mang song song speed/Z theo slot; mac dinh khi chua set *)
+    DMOV(TRUE, 3000000, D340); DMOV(TRUE, 3000000, D342); DMOV(TRUE, 3000000, D344); DMOV(TRUE, 3000000, D346);
+    DMOV(TRUE, 3000000, D348); DMOV(TRUE, 3000000, D350); DMOV(TRUE, 3000000, D352); DMOV(TRUE, 3000000, D354);
+    DMOV(TRUE, 40000, D356); DMOV(TRUE, 40000, D358); DMOV(TRUE, 40000, D360); DMOV(TRUE, 40000, D362);
+    DMOV(TRUE, 40000, D364); DMOV(TRUE, 40000, D366); DMOV(TRUE, 40000, D368); DMOV(TRUE, 40000, D370);
+    DMOV(TRUE, 0, D372); DMOV(TRUE, 0, D374); DMOV(TRUE, 0, D376); DMOV(TRUE, 0, D378);
+    DMOV(TRUE, 0, D380); DMOV(TRUE, 0, D382); DMOV(TRUE, 0, D384); DMOV(TRUE, 0, D386);
     iJobInvalidTicks := 0;
     bM1000Q_Old := M1000;
     bInit := TRUE;
@@ -59,6 +66,44 @@ ELSE
                 6: DMOV(TRUE, D100, D258); DMOV(TRUE, D102, D260); MOV(TRUE, D104, D262); MOV(TRUE, 1, D263); DMOV(TRUE, D140, D264);
                 7: DMOV(TRUE, D100, D266); DMOV(TRUE, D102, D268); MOV(TRUE, D104, D270); MOV(TRUE, 1, D271); DMOV(TRUE, D140, D272);
             END_CASE;
+
+            (* Phuong an B: chup speed/Z global vao mang theo slot (giu mac dinh neu global = 0) *)
+            IF D106 > 0 THEN
+                CASE D275 OF
+                    0: DMOV(TRUE, D106, D340);
+                    1: DMOV(TRUE, D106, D342);
+                    2: DMOV(TRUE, D106, D344);
+                    3: DMOV(TRUE, D106, D346);
+                    4: DMOV(TRUE, D106, D348);
+                    5: DMOV(TRUE, D106, D350);
+                    6: DMOV(TRUE, D106, D352);
+                    7: DMOV(TRUE, D106, D354);
+                END_CASE;
+            END_IF;
+            IF D108 > 0 THEN
+                CASE D275 OF
+                    0: DMOV(TRUE, D108, D356);
+                    1: DMOV(TRUE, D108, D358);
+                    2: DMOV(TRUE, D108, D360);
+                    3: DMOV(TRUE, D108, D362);
+                    4: DMOV(TRUE, D108, D364);
+                    5: DMOV(TRUE, D108, D366);
+                    6: DMOV(TRUE, D108, D368);
+                    7: DMOV(TRUE, D108, D370);
+                END_CASE;
+            END_IF;
+            IF D110 > 0 THEN
+                CASE D275 OF
+                    0: DMOV(TRUE, D110, D372);
+                    1: DMOV(TRUE, D110, D374);
+                    2: DMOV(TRUE, D110, D376);
+                    3: DMOV(TRUE, D110, D378);
+                    4: DMOV(TRUE, D110, D380);
+                    5: DMOV(TRUE, D110, D382);
+                    6: DMOV(TRUE, D110, D384);
+                    7: DMOV(TRUE, D110, D386);
+                END_CASE;
+            END_IF;
             IF D275 < 7 THEN
                 ADD(TRUE, D275, 1, D275);
             ELSE
@@ -84,6 +129,17 @@ ELSE
             5: DMOV(TRUE, D250, D280); DMOV(TRUE, D252, D282); MOV(TRUE, D254, D284); DMOV(TRUE, D256, D285); MOV(TRUE, 2, D255);
             6: DMOV(TRUE, D258, D280); DMOV(TRUE, D260, D282); MOV(TRUE, D262, D284); DMOV(TRUE, D264, D285); MOV(TRUE, 2, D263);
             7: DMOV(TRUE, D266, D280); DMOV(TRUE, D268, D282); MOV(TRUE, D270, D284); DMOV(TRUE, D272, D285); MOV(TRUE, 2, D271);
+        END_CASE;
+        (* Phuong an B: copy speed/Z cua dung slot dang xu ly vao job D290..D295 *)
+        CASE D274 OF
+            0: DMOV(TRUE, D340, D290); DMOV(TRUE, D356, D292); DMOV(TRUE, D372, D294);
+            1: DMOV(TRUE, D342, D290); DMOV(TRUE, D358, D292); DMOV(TRUE, D374, D294);
+            2: DMOV(TRUE, D344, D290); DMOV(TRUE, D360, D292); DMOV(TRUE, D376, D294);
+            3: DMOV(TRUE, D346, D290); DMOV(TRUE, D362, D292); DMOV(TRUE, D378, D294);
+            4: DMOV(TRUE, D348, D290); DMOV(TRUE, D364, D292); DMOV(TRUE, D380, D294);
+            5: DMOV(TRUE, D350, D290); DMOV(TRUE, D366, D292); DMOV(TRUE, D382, D294);
+            6: DMOV(TRUE, D352, D290); DMOV(TRUE, D368, D292); DMOV(TRUE, D384, D294);
+            7: DMOV(TRUE, D354, D290); DMOV(TRUE, D370, D292); DMOV(TRUE, D386, D294);
         END_CASE;
         MOV(TRUE, 1, D287);
         MOV(TRUE, 0, D288);              (* xoa ma loi khi nhan job moi *)

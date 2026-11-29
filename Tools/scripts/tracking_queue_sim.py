@@ -33,6 +33,10 @@ W_COUNT = 276
 W_OVERFLOW = 277
 D202 = 202
 
+DEFAULT_SPEED_APPROACH = 3000000  # 0.01 mm/min (500 mm/s), mặc định D106
+DEFAULT_Z_DOWN = 40000            # 0.1 µm (4 mm), mặc định D108
+DEFAULT_Z_SAFE = 0                # 0.1 µm, mặc định D110
+
 R_TFLY = 0.12                    # s, thời gian bay dự kiến (giả định cho cột "chấm")
 ENCODER_PERIOD = 0.01            # s, TC3 = 10 ms
 VIRT_INC_PER_PERIOD = V_DEFAULT * ENCODER_PERIOD / R_MM_PER_COUNT  # ~6.716115
@@ -149,6 +153,10 @@ class TrackQueue:
         self.job_invalid_ticks = 0     # iJobInvalidTicks, tick 100 ms
         self.m147_abort_pulse = False  # M147 xung 1 scan
         self.last_abort_code = 0       # D288
+        # --- Phuong an B: 3 mang song song speed/Z theo slot (D340/D356/D372) ---
+        self.spd = [DEFAULT_SPEED_APPROACH] * QUEUE_N
+        self.zdown = [DEFAULT_Z_DOWN] * QUEUE_N
+        self.zsafe = [DEFAULT_Z_SAFE] * QUEUE_N
 
     def _refresh_derived(self):
         self.m141_full = (self.count == 8)
@@ -171,14 +179,26 @@ class TrackQueue:
         return False
 
     def admit(self):
-        """Dequeue: count>0 AND iJobValid=0 -> nạp job từ head."""
+        """Dequeue: count>0 AND iJobValid=0 -> nạp job từ head, copy speed/Z của đúng slot."""
         if self.count > 0 and self.job_valid == 0:
             self.job = dict(self.slots[self.head])
             self.job["slot"] = self.head
+            self.job["SpeedApproach"] = self.spd[self.head]
+            self.job["ZDown"] = self.zdown[self.head]
+            self.job["ZSafe"] = self.zsafe[self.head]
             self.job_valid = 1
             self.states[self.head] = 2
             return dict(self.job)
         return None
+
+    def set_slot_speedz(self, idx, spd=None, zdown=None, zsafe=None):
+        """Mô phỏng WPF ghi D340+2i / D356+2i / D372+2i (0 = giữ mặc định)."""
+        if spd is not None and spd > 0:
+            self.spd[idx] = spd
+        if zdown is not None and zdown > 0:
+            self.zdown[idx] = zdown
+        if zsafe is not None and zsafe > 0:
+            self.zsafe[idx] = zsafe
 
     def complete(self):
         """M148: giải phóng job head, head++, count--."""
@@ -495,6 +515,72 @@ def table_abort():
     print("  4e) Scan kế tiếp: M147=FALSE (xung 1 scan) (OK)")
     print()
 
+# ---------------------------------------------------------------------------
+def table_speedz():
+    print("=" * 78)
+    print("[MÔ PHỎNG] BẢNG 5 — Speed/Z theo slot (phương án B): D340/D356/D372, copy vào job")
+    print("[MÔ PHỎNG]   Mặc định: speed=3000000, zdown=40000, zsafe=0; 0 = giữ mặc định.")
+    print()
+
+    q = TrackQueue()
+    # slot 0: mặc định; slot 1: speed 1.2e6, zdown 30000, zsafe 5000
+    q.enqueue(-300.0, 85.0, 0.0, 0)      # slot 0
+    q.set_slot_speedz(1, spd=1200000, zdown=30000, zsafe=5000)
+    q.enqueue(-200.0, 85.0, 0.0, 0)      # slot 1
+    q.enqueue(-100.0, 85.0, 0.0, 0)      # slot 2 (mặc định)
+    print("  slot speed:    {}".format(q.spd[:3]))
+    print("  slot zdown:    {}".format(q.zdown[:3]))
+    print("  slot zsafe:    {}".format(q.zsafe[:3]))
+    require(q.spd[0] == DEFAULT_SPEED_APPROACH and q.spd[1] == 1200000 and q.spd[2] == DEFAULT_SPEED_APPROACH,
+            "5a: speed theo slot sai")
+    require(q.zdown[1] == 30000 and q.zsafe[1] == 5000, "5a: z slot 1 sai")
+
+    job0 = q.admit()
+    require(job0["slot"] == 0 and job0["SpeedApproach"] == DEFAULT_SPEED_APPROACH
+            and job0["ZDown"] == DEFAULT_Z_DOWN and job0["ZSafe"] == DEFAULT_Z_SAFE,
+            "5b: job slot 0 phải dùng mặc định; nhận {}".format(job0))
+    print("  admit slot 0 -> speed={}, zdown={}, zsafe={} (mặc định)".format(
+        job0["SpeedApproach"], job0["ZDown"], job0["ZSafe"]))
+    q.complete()
+
+    job1 = q.admit()
+    require(job1["slot"] == 1 and job1["SpeedApproach"] == 1200000
+            and job1["ZDown"] == 30000 and job1["ZSafe"] == 5000,
+            "5c: job slot 1 phải copy đúng speed/Z; nhận {}".format(job1))
+    print("  admit slot 1 -> speed={}, zdown={}, zsafe={} (copy đúng slot)".format(
+        job1["SpeedApproach"], job1["ZDown"], job1["ZSafe"]))
+    q.complete()
+
+    job2 = q.admit()
+    require(job2["slot"] == 2 and job2["SpeedApproach"] == DEFAULT_SPEED_APPROACH
+            and job2["ZDown"] == DEFAULT_Z_DOWN,
+            "5d: job slot 2 phải dùng mặc định; nhận {}".format(job2))
+    print("  admit slot 2 -> speed={}, zdown={} (mặc định)".format(
+        job2["SpeedApproach"], job2["ZDown"]))
+    q.complete()
+
+    # ghi 0 không được ghi đè mặc định
+    q.set_slot_speedz(3, spd=0, zdown=0, zsafe=0)
+    require(q.spd[3] == DEFAULT_SPEED_APPROACH and q.zdown[3] == DEFAULT_Z_DOWN,
+            "5e: ghi 0 phải giữ mặc định")
+    print("  5e) Ghi 0 vào slot 3 -> giữ mặc định (OK)")
+
+    # wrap: slot 7 dùng mảng index 7, không lẫn slot 0
+    q7 = TrackQueue()
+    for i in range(8):
+        q7.enqueue(float(i), 85.0, 0.0, 0)
+    q7.set_slot_speedz(7, spd=777000)
+    for i in range(7):
+        q7.admit(); q7.complete()
+    job7 = q7.admit()
+    require(job7["slot"] == 7 and job7["SpeedApproach"] == 777000,
+            "5f: slot 7 phải đọc mảng index 7; nhận {}".format(job7))
+    print("  5f) Slot 7 -> speed={} (đúng index, không lẫn slot 0) (OK)".format(
+        job7["SpeedApproach"]))
+    print()
+
+
+# ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
 def main():
@@ -518,6 +604,7 @@ def main():
     table_angles()
     table_queue_cases()
     table_abort()
+    table_speedz()
 
     print("=" * 78)
     if FAILURES:
