@@ -47,6 +47,10 @@ public static class GantryContract
     public const int ProcessSlotStride = 2;
     public const int ProcessSlotCount = 8;
 
+    // Per-slot process ownership flags (PLC reads M160+i at enqueue).
+    public const ushort SlotProcessFlagBase = 160;
+    public const int SlotProcessFlagCount = 8;
+
     // Job process readback (PLC -> WPF): D290..D295.
     public const ushort JobSpeedWord = 290;
     public const ushort JobZDownWord = 292;
