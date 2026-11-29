@@ -1,0 +1,7 @@
+"Robot_GANTRY"
+"Class"	"Label Name"	"Data Type"	"Constant"	"Device"	"Address"	"Comment"
+"VAR"	"bInit"	"BOOL"	""	""	""	"First scan init"
+"VAR"	"bM1000Q_Old"	"BOOL"	""	""	""	"M1000 edge history"
+"VAR"	"bJobInvalid"	"BOOL"	""	""	""	"Job admitted but geometry not ready"
+"VAR"	"iJobInvalidTicks"	"INT"	""	""	""	"100 ms ticks while job invalid (abort at 20)"
+"VAR"	"bSlotHasOwn"	"BOOL"	""	""	""	"Slot co M160+wTail = 1, khong chup global"
