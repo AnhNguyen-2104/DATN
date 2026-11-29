@@ -36,7 +36,8 @@ IF SM402 OR NOT bInit THEN
     rMMPerCount := 0.11911875;           (* must match Track_Encoder *)
     rTFly := 0.12;                       (* s, tune *)
     iWatch := 0;
-    bM100_Old := M1000;
+    bJobDoneSent := FALSE;
+    M148 := FALSE;
     bInit := TRUE;
 END_IF;
 
@@ -50,7 +51,8 @@ IF M105 THEN
     bReq_Start_Y10 := FALSE;
     bMCode_Handled := FALSE;
     Valve_Internal := FALSE;
-    bM100_Old := M1000;
+    bJobDoneSent := FALSE;
+    M148 := FALSE;
     IF X8 OR X9 OR XA THEN
         TO(TRUE, 1, H0, 1502, 1);
         TO(TRUE, 1, H0, 1602, 1);
@@ -83,41 +85,44 @@ IF TS2 THEN
     END_IF;
 END_IF;
 
+(* M148 la xung 1 scan: xoa o scan ke tiep sau khi da gui *)
+IF bJobDoneSent THEN
+    M148 := FALSE;
+    bJobDoneSent := FALSE;
+END_IF;
+
 CASE iState OF
 
-    0: (* IDLE *)
+    0: (* IDLE - nhan job tu Queue *)
         bReq_Start_Y10 := FALSE;
-        IF M1000 AND NOT bM100_Old THEN
-            IF bQd75Ready AND M120 AND NOT M121 AND M122
-               AND NOT XC AND NOT XD AND NOT XE
-               AND NOT X8 AND NOT X9 AND NOT XA AND NOT M105 THEN
-                DMOV(TRUE, D106, dSpeedApproach);
-                DMOV(TRUE, D108, dZDown);
-                DMOV(TRUE, D110, dZSafe);
+        IF (D287 = 1) AND M145
+           AND bQd75Ready AND M120 AND NOT M121 AND M122
+           AND NOT XC AND NOT XD AND NOT XE
+           AND NOT X8 AND NOT X9 AND NOT XA AND NOT M105 THEN
+            DMOV(TRUE, D106, dSpeedApproach);
+            DMOV(TRUE, D108, dZDown);
+            DMOV(TRUE, D110, dZSafe);
 
-                DMOV(TRUE, D150, dX1);
-                DMOV(TRUE, D158, dY1);
-                DMOV(TRUE, D152, dX2);
-                DMOV(TRUE, D160, dY2);
-                DMOV(TRUE, D154, dX3);
-                DMOV(TRUE, D162, dY3);
-                DMOV(TRUE, D156, dX4);
-                DMOV(TRUE, D164, dY4);
+            DMOV(TRUE, D150, dX1);
+            DMOV(TRUE, D158, dY1);
+            DMOV(TRUE, D152, dX2);
+            DMOV(TRUE, D160, dY2);
+            DMOV(TRUE, D154, dX3);
+            DMOV(TRUE, D162, dY3);
+            DMOV(TRUE, D156, dX4);
+            DMOV(TRUE, D164, dY4);
+            DMOV(TRUE, D285, dCountTrig);
 
-                IF (dSpeedApproach <= 0) OR (dSpeedApproach > 6000000) THEN
-                    dErrCode := 501;
-                ELSIF (dZDown < 0) OR (dZDown > 520000) OR (dZSafe < 0) OR (dZSafe > 520000) OR (dZDown < dZSafe) THEN
-                    dErrCode := 503;
-                ELSE
-                    dCountTrig := dCountNow;
-                    iVertex := 1;
-                    iWatch := 0;
-                    bJobActive := TRUE;
-                    dErrCode := 0;
-                    iState := 10;
-                END_IF;
+            IF (dSpeedApproach <= 0) OR (dSpeedApproach > 6000000) THEN
+                dErrCode := 501;
+            ELSIF (dZDown < 0) OR (dZDown > 520000) OR (dZSafe < 0) OR (dZSafe > 520000) OR (dZDown < dZSafe) THEN
+                dErrCode := 503;
             ELSE
-                dErrCode := 901;
+                iVertex := 1;
+                iWatch := 0;
+                bJobActive := TRUE;
+                dErrCode := 0;
+                iState := 10;
             END_IF;
         END_IF;
 
@@ -256,13 +261,15 @@ CASE iState OF
             END_IF;
         END_IF;
 
-    90: (* XONG CA 4 DINH *)
+    90: (* XONG CA 4 DINH - bao Queue bang xung M148 *)
         bReq_Start_Y10 := FALSE;
         Valve_Internal := FALSE;
         bJobActive := FALSE;
-        IF NOT M1000 THEN
-            iState := 0;
+        IF NOT bJobDoneSent THEN
+            M148 := TRUE;
+            bJobDoneSent := TRUE;
         END_IF;
+        iState := 0;
 
 END_CASE;
 
@@ -283,8 +290,8 @@ MOV(TRUE, iVertex, D118);
 
 (* SINGLE-WRITER OUTPUTS *)
 M102  := ((iState >= 10) AND (iState <= 30)) AND NOT M105;
-M103  := (iState = 90);
-M1001 := (iState = 90);
+M103  := (iState = 90) OR bJobDoneSent;
+M1001 := (iState = 90) OR bJobDoneSent;
 M104  := X8 OR X9 OR XA OR M121 OR (dErrCode <> 0);
 
 Y4 := M105;
@@ -293,4 +300,3 @@ Y6 := M105;
 M110 := bReq_Start_Y10 AND NOT M105;
 Y25 := Valve_Internal AND bQd75Ready AND NOT X8 AND NOT X9 AND NOT XA AND NOT M121 AND NOT M105;
 
-bM100_Old := M1000;

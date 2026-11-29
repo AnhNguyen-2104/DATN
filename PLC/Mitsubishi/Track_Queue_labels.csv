@@ -1,0 +1,4 @@
+"Robot_GANTRY"
+"Class"	"Label Name"	"Data Type"	"Constant"	"Device"	"Address"	"Comment"
+"VAR"	"bInit"	"BOOL"	""	""	""	"First scan init"
+"VAR"	"bM1000Q_Old"	"BOOL"	""	""	""	"M1000 edge history"
