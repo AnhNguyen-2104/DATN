@@ -37,3 +37,10 @@ Dừng toàn bộ thao tác GX/PLC. Không áp lại bất cứ gì cho tới kh
 - Master xác nhận lần ghi 13:34:50 là **Save body 486 dòng = repo `ABS_Home.st`** (md5 `e24cb3c8`), Rebuild All 0/0/0; `_hdb` = `5d9ea9c2…`, 2.458.624 B. Toi không thực hiện lần Save đó và không tự nhận.
 - Vì vậy KHÔNG hoàn nguyên thêm; không Save/Rebuild/thao tác GX trên `Robot_SCARA` cho tới khi chủ chọn.
 - **Khác biệt cần biết:** PID 32488 đã đóng (Close + Exit) từ ~13:34 và không còn trong tasklist; chỉ còn GD2 51756 (GANTRY) và 54736. Không mở lại.
+
+## Đường bit-exact qua git HEAD (xác nhận 2026-11-29)
+
+- `_hdb` **được git track**. Blob `HEAD:PLC/Mitsubishi/DATN_LINE/Robot_SCARA/_hdb` = sha256 `aa9cb47089a209db…`, 2.455.552 B (kiểm ở cả `E:\Orca\DATN` và worktree `bot/scara`, cùng commit `dbb49ca`).
+- Vậy sau khi đóng GX (đã đóng, PID 32488 không còn), chỉ cần `git checkout HEAD -- PLC/Mitsubishi/DATN_LINE/Robot_SCARA/` là về bit-exact, không cần copy backup.
+- Lưu ý: **không chỉ 6 file XML**. So với HEAD, live đang khác: `_hdb`, `checkout.xml`, `dataprotection.xml`, `history.xml`, `label.xml`, `labellink.xml`, `projectdatalist.xml`, `storedhistory.xml`, `user.xml` (9 file); `securitylevel.xml` và `Project.gd2` trùng.
+- Không tự chạy checkout: chờ chủ chọn ở item Needs you.
