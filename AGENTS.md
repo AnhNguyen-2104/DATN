@@ -12,3 +12,16 @@ Before each write make a restorable backup; record checkpoint/log and changed pa
 
 ## Active source location 2026-10-20 (user update)
 The user moved the currently edited Git project to C:\Users\aml\orca\DATN. This overrides the older Desktop\DATN workspace path above for all current Orca / VS / ChatGPT source edits. All existing safety and backup rules remain binding. Preserve files in Desktop\DATN as historical reference only; do not propagate changes there automatically.
+
+## 2026-11-29 — Owner-authorized live work (scoped override)
+
+The owner authorized direct work on the live GX Works2 projects and PLC testing. Within a task that explicitly names it, an agent MAY:
+
+1. Edit the open GX Works2 project directly (POU body, labels, parameters) after a restorable backup and recording SHA-256 of `_hdb` and `.gxw` before/after.
+2. Run Build / Rebuild All. Continue only on 0 errors; record warnings.
+3. Write to the PLC and run functional tests only with a live slot granted by Master-DATN, an operator present at the machine, the work area clear, and a functional E-Stop verified.
+4. Test functionality against the acceptance criteria of the task/spec, not by visual impression.
+
+Hard limits (never): bypass/force E-Stop, STO/FSoE or safety parameters; move J3/J4 before drives are installed; download, start motion or touch IO without a granted live slot; run two live sessions at once; let two agents write the same GX project or the same files.
+
+Single-writer areas, live-slot protocol and the known `M120..M123` cross-project collision are defined in `Docs/BOT_COORDINATION.md`. The read-only clause above remains the default for any task that does not name a live scope.

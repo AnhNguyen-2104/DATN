@@ -1,0 +1,45 @@
+# BOT_COORDINATION — DATN (2026-11-29)
+
+Mục đích: nhiều bot cùng làm trên một repo và một dây máy thật. Tài liệu này chốt vùng ghi, tài nguyên dùng chung và thủ tục cấp "live slot" để không xung đột.
+
+## 1. Vùng ghi (single-writer)
+| Bot | Được ghi | Được đọc |
+|---|---|---|
+| `Scara_Robot` | `PLC/Mitsubishi/DATN_LINE/Robot_SCARA/`, `PLC/Mitsubishi/ABS_Home.st`, `Docs/ABS_*` | tất cả |
+| `Gantry_Robot` | `PLC/Mitsubishi/DATN_LINE/Robot_GANTRY/`, `PLC/Mitsubishi/Tracking_4V_QD62.st`, `Docs/GANTRY_*`, `Docs/GX_*` | tất cả |
+| `WFP` | `App/`, `ReleaseCandidate/`, `Docs/APP_*` | tất cả |
+| `Master-DATN` | `AGENTS.md`, `Docs/README.md`, `Docs/MIGRATION_*`, `Docs/TAG_MATRIX.md`, `Docs/BOT_COORDINATION.md`, git commit/push | tất cả |
+
+Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → gửi yêu cầu cho chủ sở hữu hoặc master.
+
+## 2. Tài nguyên dùng chung (chỉ một người dùng tại một thời điểm)
+- Nạp chương trình xuống PLC (Write to PLC) và chạy thử chức năng.
+- Mở/Save project GX Works2 tương ứng (mỗi project chỉ một người giữ).
+- Điều khiển băng tải, camera, servo, van keo.
+- Lịch sử Git (chỉ master commit/push).
+
+## 3. Thủ tục cấp live slot
+1. Bot gửi `question` cho `bot:Master-DATN`: project, CPU/IP, mục đích, thời lượng dự kiến, các bước test, cách rollback.
+2. Master chỉ cấp khi không có slot khác đang chạy; ghi vào bảng §4 (giờ bắt đầu, người giữ).
+3. Người giữ slot, theo đúng thứ tự: backup có thể phục hồi → sửa → Build/Rebuild All **0 Error** → ghi SHA-256 `_hdb`/`.gxw` → nạp → test theo checklist → lưu bằng chứng vào `Docs/evidence/` → báo cáo → trả slot.
+4. Người không giữ slot: chỉ đọc phần cứng; được tiếp tục việc offline (tài liệu, code, build C#).
+5. Dừng khẩn: bất kỳ người nào có mặt được bấm E-Stop; người giữ slot dừng ngay, ghi lại, báo master.
+6. Slot quá hạn 2× thời lượng dự kiến mà không báo → master thu hồi.
+
+## 4. Sổ live slot
+| Ngày | Người giữ | Đích | Mục đích | Bắt đầu | Kết thúc | Kết quả |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — |
+
+## 5. Kiểm soát thay đổi
+- Trước mỗi lần ghi: backup vào `Docs/backups/` hoặc `PLC/Mitsubishi/_backup_*`; ghi hash trước/sau.
+- Build/Rebuild phải 0 Error mới được nạp; cảnh báo phải ghi lại.
+- Không nạp khi: thiếu người tại máy, vùng nguy hiểm có người/dụng cụ, E-Stop chưa kiểm, hoặc chưa có slot.
+- Bằng chứng: ảnh + readback + hash trong `Docs/evidence/<TÊN>_<YYYYMMDD>/`.
+
+## 6. Xung đột thiết bị đã biết
+`Robot_SCARA` (ABS_Home) và `Robot_GANTRY` (Tracking) cùng dùng `M120..M123` với nghĩa khác nhau. Không chạy/nạp cả hai trên cùng một CPU cho tới khi xung đột được giải quyết và ghi bằng chứng (xem `Docs/ABS_HOME_DEVICE_CONFLICT_AUDIT_20261125.md`).
+
+## 7. Git
+- Chỉ `Master-DATN` commit/push. Bot không chạy `git commit`/`git push`.
+- Master commit theo lô, ghi hash commit vào item tương ứng.

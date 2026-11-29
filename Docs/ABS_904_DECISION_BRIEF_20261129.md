@@ -2,11 +2,20 @@
 
 Tài liệu quyết định, **chỉ đọc**. Không thực thi, không ghi tham số, không lệnh PLC/GX/MC trong phiên soạn. Mọi giá trị "live" phải đọc lại và ghi biên bản có timestamp/ảnh.
 
+## 0. Quyết định đã chốt (2026-11-29)
+
+Chủ đã chốt mặc định; ghi lại để mọi lần chạy lại dùng cùng một căn cứ:
+
+- **Hướng xử lý 904: PA1** — dịch J1 vật lý tới ≥ datum rồi pulse `M131` đúng một lần; **không đổi tham số**. PA2 (`Pr.13`) chỉ xét sau khi đo dải cơ khí thật.
+- **`Pr.12`/`Pr.13` phải đo lại trên PLC trước mọi lần restore**; không dùng `26.672.320` hay `27.000.000` cũ làm chuẩn.
+- **Frame vision** khi đổi pose/giới hạn: master + bot WPF giữ; phải thông báo trước khi dịch J1.
+- Không thực thi PLC/GX trong tài liệu này; các mục 1–7 dưới là phân tích hỗ trợ, không thay đổi quyết định trên.
+
 ## 1. Tóm tắt
 
 - 904 ngày 28/11 do J1 `diQ = -99.270` < `Pr.13 = 0` (`ABS_Home.st:193`; `Docs/ABS_HOME_2AXIS_SCOPE_20261128.md:70,72`).
 - Danh tính build đang chạy trên CPU: **CHƯA XÁC MINH** (chưa có ảnh Verify `MAIN1`).
-- Cả hai nguồn đều không tự "cứu" raw `-3309`: as-built không deadband → `-3309×30 = -99.270`; repo có deadband ±10 nhưng `diDelta = -3309-(-1) = -3308` vẫn ngoài dải → `-99.240` [SUY LUẬN].
+- Cả hai nguồn đều không tự "cứu" raw `-3309`: as-built không deadband → `-3309×30 = -99.270`; repo có deadband ±10 nhưng J1 `ZeroPulse=0` nên `diDelta = -3309` vẫn ngoài dải → `-99.270` (không đổi).
 - Vì vậy phải chọn: dịch cơ khí J1 (PA1) hoặc nới `Pr.13` (PA2). Brief này không thực hiện phương án nào.
 
 ## 2. Sự kiện đã đo (nguồn)
