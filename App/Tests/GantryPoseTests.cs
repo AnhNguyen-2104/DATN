@@ -56,7 +56,8 @@ public static class GantryPoseTests
         Run("Commissioning JSON unreadable or unverified stays blocked", CommissioningBadFileBlocked);
         Run("ResetError pulses M105 only when M104 is latched", ResetErrorPulses);
         Run("PublishWithSlotProcess writes D340..D387 for all 8 slots", SlotProcessTableWritten);
-        Run("PublishWithSlotProcess KeepDefault writes zero tables", SlotProcessKeepDefaultWritesZeros);
+        Run("PublishWithSlotProcess KeepDefault inherits global and sets every flag", SlotProcessKeepDefaultInheritsGlobal);
+        Run("PublishWithSlotProcess without global fallback is refused", SlotProcessWithoutGlobalRefused);
         Run("PublishWithSlotProcess slot 7 lands at head+14 offsets", SlotProcessSlot7HeadOffsets);
         Run("PublishWithSlotProcess zeroes global D106..D111", SlotProcessGlobalWordsZeroed);
         Run("PublishWithSlotProcess never writes D274..D277/D290..D295", SlotProcessNeverWritesForbiddenRanges);
@@ -65,7 +66,7 @@ public static class GantryPoseTests
         Run("PublishWithSlotProcess writes ownership flags M160..M167", SlotProcessFlagsWritten);
         Run("Publish clears ownership flags M160..M167 before global values", GlobalPublishClearsFlags);
         Run("Publish refuses global Speed_Approach 0 before any write", GlobalSpeedZeroFailClosed);
-        Run("BuildSlotProcessFlags follows HasOwnValues", SlotProcessFlagsBuilder);
+        Run("BuildSlotProcessFlags marks every written slot as owned", SlotProcessFlagsBuilder);
         Run("GantryMcStatus reads job process D290..D295", McStatusJobProcess);
         Run("GantryContract slot/process addresses are the agreed literals", ContractLiterals);
 
@@ -325,15 +326,19 @@ public static class GantryPoseTests
         Assert(pulseOrder > speedOrder, "M1000 was raised before the slot tables");
         var poseWords = Mc3eGantryPoseSink.BuildPoseWords(new GantryPose(1, 2, 3));
         Assert(bus.WordWrites[poseIndex].Words.SequenceEqual(poseWords), "D100..D105 words do not match the pose");
-        for (int i = 0; i < 16; i++)
+        for (int i = 0; i < 16; i += 2)
         {
-            if (i == 2 || i == 3) continue;
-            Assert(speed.Words[i] == 0 && zDown.Words[i] == 0 && zSafe.Words[i] == 0,
-                $"slot word {i} should be zero");
+            if (i == 2) continue;
+            Assert(speed.Words[i] == 0xC6C0 && speed.Words[i + 1] == 0x2D,
+                $"inherited speed at word {i} was {speed.Words[i]:X4}/{speed.Words[i + 1]:X4}");
+            Assert(zDown.Words[i] == 0x9C40 && zDown.Words[i + 1] == 0,
+                $"inherited Z_Down at word {i} was {zDown.Words[i]:X4}/{zDown.Words[i + 1]:X4}");
+            Assert(zSafe.Words[i] == 0 && zSafe.Words[i + 1] == 0,
+                $"inherited Z_Safe at word {i} was not 0");
         }
     }
 
-    static void SlotProcessKeepDefaultWritesZeros()
+    static void SlotProcessKeepDefaultInheritsGlobal()
     {
         var bus = new ScriptedBus { DoneAfterStart = true };
         var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
@@ -342,11 +347,34 @@ public static class GantryPoseTests
             new GantryProcessLimits(3000000, 40000, 0), DefaultSlotTable(), TimeSpan.FromSeconds(2));
 
         Assert(result.Accepted, "keep-default publish was not accepted: " + result.Detail);
-        foreach (var head in new[] { GantryContract.SlotSpeedBase, GantryContract.SlotZDownBase, GantryContract.SlotZSafeBase })
+        foreach (var head in new[] { GantryContract.SlotSpeedBase, GantryContract.SlotZDownBase })
         {
             var write = bus.WordWrites.Single(w => w.Head == head);
-            Assert(write.Words.All(w => w == 0), $"head {head} was not all zero");
+            for (int i = 0; i < 16; i += 2)
+            {
+                int value = write.Words[i] | (write.Words[i + 1] << 16);
+                int expected = head == GantryContract.SlotSpeedBase ? 3000000 : 40000;
+                Assert(value == expected, $"head {head} slot {i / 2} was {value}, expected {expected}");
+            }
         }
+        var zSafe = bus.WordWrites.Single(w => w.Head == GantryContract.SlotZSafeBase);
+        Assert(zSafe.Words.All(w => w == 0), "inherited Z_Safe (global 0) must be 0");
+        var flags = bus.BitWrites.Single(b => b.Head == GantryContract.SlotProcessFlagBase);
+        Assert(flags.Bits.Length == 8 && flags.Bits.All(v => v), "inherited slots must still set every flag");
+    }
+
+    static void SlotProcessWithoutGlobalRefused()
+    {
+        var bus = new ScriptedBus { DoneAfterStart = true };
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var result = sink.PublishWithSlotProcess(new GantryPose(1, 2, 3),
+            new GantryProcessLimits(0, 40000, 0), DefaultSlotTable(), TimeSpan.FromSeconds(1));
+
+        Assert(!result.Accepted, "per-slot publish without global fallback must be refused");
+        Assert(result.Detail.Contains("Speed_Approach is 0"), "detail should explain the refusal: " + result.Detail);
+        Assert(bus.WordWrites.Count == 0, "no D words may be written when global fallback is missing");
+        Assert(bus.BitWrites.Count == 0, "no M bits may be written when global fallback is missing");
     }
 
     static void SlotProcessSlot7HeadOffsets()
@@ -463,8 +491,9 @@ public static class GantryPoseTests
         Assert(flags.Bits.Length == GantryContract.SlotProcessFlagCount,
             $"flag write had {flags.Bits.Length} bits");
         for (int i = 0; i < flags.Bits.Length; i++)
-            Assert(flags.Bits[i] == (i == 2), $"M{160 + i} flag was {flags.Bits[i]}");
-        Assert(!bus.Bit(160) && bus.Bit(162) && !bus.Bit(167), "M160/M162/M167 bits are wrong");
+            Assert(flags.Bits[i], $"M{160 + i} flag was {flags.Bits[i]}");
+        for (int i = 0; i < GantryContract.SlotProcessFlagCount; i++)
+            Assert(bus.Bit(160 + i), $"M{160 + i} was not set");
 
         var speed = bus.WordWrites.Single(w => w.Head == GantryContract.SlotSpeedBase);
         var zDown = bus.WordWrites.Single(w => w.Head == GantryContract.SlotZDownBase);
@@ -477,7 +506,7 @@ public static class GantryPoseTests
             $"Z_Safe=0 was not preserved at D374/D375");
 
         int speedOrder = bus.Order.IndexOf("word:" + GantryContract.SlotSpeedBase);
-        int flagOrder = bus.Order.IndexOf("bit:" + GantryContract.SlotProcessFlagBase + ":False");
+        int flagOrder = bus.Order.IndexOf("bit:" + GantryContract.SlotProcessFlagBase + ":True");
         int globalOrder = bus.Order.IndexOf("word:" + GantryContract.GlobalWordHead);
         int pulseOrder = bus.Order.IndexOf("bit:" + GantryContract.StartPulseBit + ":True");
         Assert(speedOrder >= 0 && flagOrder > speedOrder, "flags were not written after the slot tables");
@@ -538,15 +567,11 @@ public static class GantryPoseTests
     {
         var table = DefaultSlotTable();
         var flags = Mc3eGantryPoseSink.BuildSlotProcessFlags(table);
-        Assert(flags.Length == 8 && flags.All(v => !v), "KeepDefault slots must all be false");
+        Assert(flags.Length == 8 && flags.All(v => v), "a complete per-slot table must mark all slots owned");
 
         table[0] = new GantrySlotProcess(1, 0, 0);
         flags = Mc3eGantryPoseSink.BuildSlotProcessFlags(table);
-        Assert(flags[0] && flags.Skip(1).All(v => !v), "speed-only slot must be true at index 0");
-
-        table[0] = new GantrySlotProcess(0, 0, 0);
-        flags = Mc3eGantryPoseSink.BuildSlotProcessFlags(table);
-        Assert(!flags[0], "all-zero slot must be false");
+        Assert(flags.All(v => v), "mixed table must still mark every slot owned");
     }
 
     static void McStatusJobProcess()
