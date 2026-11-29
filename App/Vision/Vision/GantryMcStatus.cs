@@ -23,7 +23,10 @@ public sealed record GantryMcStatus(
     bool EnqueueRejected,
     ushort QueueSlots,
     ushort QueueMirror,
-    ushort QueueOverflow)
+    ushort QueueOverflow,
+    int JobSpeedApproach01MmMin,
+    int JobZDown01Um,
+    int JobZSafe01Um)
 {
     public static GantryMcStatus Read(IGantryPlcBus bus)
     {
@@ -40,6 +43,7 @@ public sealed record GantryMcStatus(
         var mirror = bus.ReadWords(GantryContract.QueueMirrorWord, 1);// D202
         var slots = bus.ReadWords(GantryContract.QueueSlotsWord, 1);  // D276
         var overflow = bus.ReadWords(GantryContract.OverflowWord, 1); // D277
+        var job = bus.ReadWords(GantryContract.JobSpeedWord, 6);      // D290..D295
 
         int xTarget = x[0] | (x[1] << 16);
         return new GantryMcStatus(
@@ -57,6 +61,9 @@ public sealed record GantryMcStatus(
             rejected[0],
             slots[0],
             mirror[0],
-            overflow[0]);
+            overflow[0],
+            job[0] | (job[1] << 16),
+            job[2] | (job[3] << 16),
+            job[4] | (job[5] << 16));
     }
 }

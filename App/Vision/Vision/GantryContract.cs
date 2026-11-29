@@ -39,4 +39,16 @@ public static class GantryContract
     public const ushort QueueMirrorWord = 202;   // D202 enqueue mirror/counter
     public const ushort OverflowWord = 277;      // D277 rejected/overflow count
     public const ushort ErrorCodeWord = 120;     // D120 software error code
+
+    // Per-slot process table: slot i = speed at 340+2i, Z_Down at 356+2i, Z_Safe at 372+2i.
+    public const ushort SlotSpeedBase = 340;  // D340..D355, DINT 0.01 mm/min
+    public const ushort SlotZDownBase = 356;  // D356..D371, DINT 0.1 um
+    public const ushort SlotZSafeBase = 372;  // D372..D387, DINT 0.1 um
+    public const int ProcessSlotStride = 2;
+    public const int ProcessSlotCount = 8;
+
+    // Job process readback (PLC -> WPF): D290..D295.
+    public const ushort JobSpeedWord = 290;
+    public const ushort JobZDownWord = 292;
+    public const ushort JobZSafeWord = 294;
 }

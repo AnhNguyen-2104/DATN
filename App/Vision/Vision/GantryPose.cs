@@ -67,6 +67,12 @@ public sealed record GantryProcessLimits(int SpeedApproach01MmMin, int ZDown01Um
     }
 }
 
+/// <summary>Per-queue-slot process values; all zero means keep the PLC default.</summary>
+public sealed record GantrySlotProcess(int SpeedApproach01MmMin, int ZDown01Um, int ZSafe01Um)
+{
+    public static GantrySlotProcess KeepDefault { get; } = new(0, 0, 0);
+}
+
 /// <summary>Result of a pose publish or error reset attempt.</summary>
 public sealed record GantryPoseResult(bool Accepted, string Detail, ushort? PlcErrorCode = null);
 
@@ -78,6 +84,11 @@ public sealed record GantryPoseResult(bool Accepted, string Detail, ushort? PlcE
 public interface IGantryPoseSink
 {
     GantryPoseResult Publish(GantryPose pose, GantryProcessLimits limits, TimeSpan? completionTimeout = null);
+
+    /// <summary>Writes the per-slot process table with the pose and enqueues it.</summary>
+    GantryPoseResult PublishWithSlotProcess(GantryPose pose, GantryProcessLimits limits,
+        System.Collections.Generic.IReadOnlyList<GantrySlotProcess> slotProcess,
+        TimeSpan? completionTimeout = null);
 
     /// <summary>Explicit operator reset: pulse M105 only when M104 is latched.</summary>
     GantryPoseResult ResetError();

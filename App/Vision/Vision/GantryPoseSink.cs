@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using PlateVision50.Mc;
@@ -30,7 +31,20 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
             throw new ArgumentOutOfRangeException(nameof(pollInterval), pollInterval, "Poll interval must be positive");
     }
 
-    public GantryPoseResult Publish(GantryPose pose, GantryProcessLimits limits, TimeSpan? completionTimeout = null)
+    public GantryPoseResult Publish(GantryPose pose, GantryProcessLimits limits, TimeSpan? completionTimeout = null) =>
+        PublishCore(pose, limits, null, completionTimeout);
+
+    public GantryPoseResult PublishWithSlotProcess(GantryPose pose, GantryProcessLimits limits,
+        IReadOnlyList<GantrySlotProcess> slotProcess, TimeSpan? completionTimeout = null)
+    {
+        if (pose is null) throw new ArgumentNullException(nameof(pose));
+        if (limits is null) throw new ArgumentNullException(nameof(limits));
+        ValidateSlotProcess(slotProcess);
+        return PublishCore(pose, limits, slotProcess, completionTimeout);
+    }
+
+    GantryPoseResult PublishCore(GantryPose pose, GantryProcessLimits limits,
+        IReadOnlyList<GantrySlotProcess>? slotProcess, TimeSpan? completionTimeout)
     {
         if (pose is null) throw new ArgumentNullException(nameof(pose));
         if (limits is null) throw new ArgumentNullException(nameof(limits));
@@ -58,10 +72,22 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
             try
             {
                 _bus.WriteWords(GantryContract.PoseWordHead, BuildPoseWords(pose));
-                var wanted = BuildGlobalWords(limits);
-                var current = _bus.ReadWords(GantryContract.GlobalWordHead, GantryContract.GlobalWordCount);
-                if (!SameWords(current, wanted))
-                    _bus.WriteWords(GantryContract.GlobalWordHead, wanted);
+                if (slotProcess is null)
+                {
+                    var wanted = BuildGlobalWords(limits);
+                    var current = _bus.ReadWords(GantryContract.GlobalWordHead, GantryContract.GlobalWordCount);
+                    if (!SameWords(current, wanted))
+                        _bus.WriteWords(GantryContract.GlobalWordHead, wanted);
+                }
+                else
+                {
+                    var table = BuildSlotProcessWords(slotProcess);
+                    _bus.WriteWords(GantryContract.SlotSpeedBase, table[0..16]);
+                    _bus.WriteWords(GantryContract.SlotZDownBase, table[16..32]);
+                    _bus.WriteWords(GantryContract.SlotZSafeBase, table[32..48]);
+                    // PLC captures the global block at enqueue; zero it so the slot table survives.
+                    _bus.WriteWords(GantryContract.GlobalWordHead, new ushort[GantryContract.GlobalWordCount]);
+                }
             }
             catch (Exception ex)
             {
@@ -99,6 +125,9 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
                     "M1000 PULSE RELEASE UNCONFIRMED: " + releaseFailure);
 
             // Enqueue is confirmed only by D276/D202 changing (M143 is one scan).
+            string written = slotProcess is null
+                ? "D100..D105 written"
+                : "D100..D105 + D340..D387 written";
             var observe = completionTimeout ?? DefaultObserveWindow;
             var watch = Stopwatch.StartNew();
             while (true)
@@ -109,7 +138,7 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
 
                 if (tail != tailBefore || mirror != mirrorBefore)
                     return new GantryPoseResult(true,
-                        $"Enqueued: D100..D105 written, M1000 pulsed; D276 {tailBefore}->{tail}, " +
+                        $"Enqueued: {written}, M1000 pulsed; D276 {tailBefore}->{tail}, " +
                         $"D202 {mirrorBefore}->{mirror}.");
 
                 var rejected = _bus.ReadBits(GantryContract.EnqueueRejectedBit, 1);
@@ -172,6 +201,61 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
         for (int i = 0; i < a.Length; i++)
             if (a[i] != b[i]) return false;
         return true;
+    }
+
+    static void ValidateSlotProcess(IReadOnlyList<GantrySlotProcess> slotProcess)
+    {
+        if (slotProcess is null)
+            throw new ArgumentException("A slot process table is required.", nameof(slotProcess));
+        if (slotProcess.Count != GantryContract.ProcessSlotCount)
+            throw new ArgumentException(
+                $"Slot process table must have exactly {GantryContract.ProcessSlotCount} entries; got {slotProcess.Count}.",
+                nameof(slotProcess));
+        for (int i = 0; i < slotProcess.Count; i++)
+        {
+            var slot = slotProcess[i]
+                ?? throw new ArgumentException($"Slot process entry {i} is null.", nameof(slotProcess));
+            if (slot.SpeedApproach01MmMin < 0 || slot.SpeedApproach01MmMin > GantryProcessLimits.MaxSpeedApproach01MmMin)
+                throw new ArgumentException(
+                    $"Slot {i} Speed_Approach must be 0..{GantryProcessLimits.MaxSpeedApproach01MmMin}; got {slot.SpeedApproach01MmMin}.",
+                    nameof(slotProcess));
+            if (slot.ZDown01Um < 0)
+                throw new ArgumentException($"Slot {i} Z_Down must be non-negative; got {slot.ZDown01Um}.", nameof(slotProcess));
+            if (slot.ZSafe01Um < 0)
+                throw new ArgumentException($"Slot {i} Z_Safe must be non-negative; got {slot.ZSafe01Um}.", nameof(slotProcess));
+        }
+    }
+
+    /// <summary>D340..D387: eight speed, Z_Down and Z_Safe DINT pairs, low word first.</summary>
+    public static ushort[] BuildSlotProcessWords(IReadOnlyList<GantrySlotProcess> slotProcess)
+    {
+        if (slotProcess is null) throw new ArgumentNullException(nameof(slotProcess));
+        if (slotProcess.Count != GantryContract.ProcessSlotCount)
+            throw new ArgumentException(
+                $"Expected {GantryContract.ProcessSlotCount} slots; got {slotProcess.Count}.", nameof(slotProcess));
+
+        int n = GantryContract.ProcessSlotCount;
+        var words = new ushort[n * GantryContract.ProcessSlotStride * 3];
+        int o = 0;
+        for (int i = 0; i < n; i++)
+        {
+            int speed = slotProcess[i]?.SpeedApproach01MmMin ?? 0;
+            words[o++] = (ushort)(speed & 0xFFFF);
+            words[o++] = (ushort)((uint)speed >> 16);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int zDown = slotProcess[i]?.ZDown01Um ?? 0;
+            words[o++] = (ushort)(zDown & 0xFFFF);
+            words[o++] = (ushort)((uint)zDown >> 16);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int zSafe = slotProcess[i]?.ZSafe01Um ?? 0;
+            words[o++] = (ushort)(zSafe & 0xFFFF);
+            words[o++] = (ushort)((uint)zSafe >> 16);
+        }
+        return words;
     }
 
     /// <summary>D100..D105: Xc, Yc, Theta, reserved 0.</summary>

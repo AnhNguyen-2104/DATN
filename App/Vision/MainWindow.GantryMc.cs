@@ -59,6 +59,17 @@ public partial class MainWindow
         UpdateMcPublishEnabled();
     }
 
+    private void McPublishInput_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_mcPoseArmed && !TryValidatePublishInputs(out string reason))
+        {
+            _mcPoseArmed = false;
+            McPoseArmCheck.IsChecked = false;
+            SetMcMessage("Disarmed: " + reason, error: true);
+        }
+        UpdateMcPublishEnabled();
+    }
+
     /// <summary>All preconditions for a pose publish; also used to enable the buttons.</summary>
     private bool TryValidatePublishInputs(out string reason)
     {
@@ -72,14 +83,19 @@ public partial class MainWindow
             reason = "no valid vision pose (_lastBelt) is available yet.";
             return false;
         }
-        if (!TryParseLimits(out _, out string limitError))
+        if (!TryReadCommissioning(out GantryCommissioningConfig config, out string commissioningError))
         {
-            reason = limitError;
+            reason = commissioningError;
             return false;
         }
-        if (!TryReadCalibration(out GantryCalibration? calibration, out string calibrationError))
+        if (!config.TryBuildCalibration(out GantryCalibration? calibration, out string calibrationError))
         {
             reason = calibrationError;
+            return false;
+        }
+        if (config.UseSlotProcess && !config.TryBuildSlots(out _, out string slotError))
+        {
+            reason = slotError;
             return false;
         }
         try
@@ -211,16 +227,38 @@ public partial class MainWindow
             return;
         }
 
-        if (!TryParseLimits(out var limits, out string limitError))
+        if (!TryReadCommissioning(out GantryCommissioningConfig config, out string commissioningError))
+        {
+            SetMcMessage("Publish refused: " + commissioningError, error: true);
+            return;
+        }
+
+        if (!config.TryBuildCalibration(out GantryCalibration? calibration, out string calibrationError))
+        {
+            SetMcMessage("Publish refused: " + calibrationError, error: true);
+            return;
+        }
+
+        bool useSlotProcess = config.UseSlotProcess;
+        GantryProcessLimits limits;
+        GantrySlotProcess[] slots = Array.Empty<GantrySlotProcess>();
+        if (useSlotProcess)
+        {
+            if (!config.TryBuildSlots(out slots, out string slotError))
+            {
+                SetMcMessage("Publish refused: " + slotError, error: true);
+                return;
+            }
+            limits = FirstNonDefaultSlotLimits(slots);
+        }
+        else if (!config.TryBuildLimits(out GantryProcessLimits? parsedLimits, out string limitError))
         {
             SetMcMessage("Publish refused: " + limitError, error: true);
             return;
         }
-
-        if (!TryReadCalibration(out GantryCalibration? calibration, out string calibrationError))
+        else
         {
-            SetMcMessage("Publish refused: " + calibrationError, error: true);
-            return;
+            limits = parsedLimits!;
         }
 
         var belt = _lastBelt;
@@ -242,17 +280,27 @@ public partial class MainWindow
             return;
         }
 
+        string modeLine = useSlotProcess
+            ? "Mode: PER-SLOT (8 slots) — writes D100..D105 and D340..D387; global D106..D111 = 0"
+            : "Mode: GLOBAL — writes D100..D105 and D106..D111 when changed";
+        string processLine = useSlotProcess
+            ? $"Slot placeholder (first non-default) speed/Z = {limits.SpeedApproach01MmMin}/{limits.ZDown01Um}/{limits.ZSafe01Um}\n"
+            : $"Speed_Approach = {limits.SpeedApproach01MmMin}  (0.01 mm/min)\n" +
+              $"Z_Down = {limits.ZDown01Um}  (0.1 µm)\n" +
+              $"Z_Safe = {limits.ZSafe01Um}  (0.1 µm)\n";
+
         var confirm = MessageBox.Show(
             "Publish this vision pose to the Gantry PLC?\n\n" +
+            modeLine + "\n" +
             $"Xc  = {pose.Xc01Um}  (0.1 µm)\n" +
             $"Yc  = {pose.Yc01Um}  (0.1 µm)\n" +
             $"Theta = {pose.Theta001Deg}  (0.01°)\n" +
-            $"Speed_Approach = {limits.SpeedApproach01MmMin}  (0.01 mm/min)\n" +
-            $"Z_Down = {limits.ZDown01Um}  (0.1 µm)\n" +
-            $"Z_Safe = {limits.ZSafe01Um}  (0.1 µm)\n" +
+            processLine +
             $"Calibration: offX={calibration.OffsetXmm} offY={calibration.OffsetYmm} deg={calibration.ThetaOffsetDeg} " +
             $"mirror={calibration.MirrorX}/{calibration.MirrorY} verified by {calibration.VerifiedBy}\n\n" +
-            "This writes D100..D105 and raises M1000 once. Physical motion is NOT verified from this HMI.",
+            (useSlotProcess
+                ? "This writes D100..D105 and D340..D387 (16 words each), writes global D106..D111 = 0, and raises M1000 once. Physical motion is NOT verified from this HMI."
+                : "This writes D100..D105 and raises M1000 once. Physical motion is NOT verified from this HMI."),
             "Confirm one-shot pose publish",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -263,14 +311,21 @@ public partial class MainWindow
         try
         {
             var result = await Task.Run(() =>
-                new Mc3eGantryPoseSink(client).Publish(pose, limits));
+            {
+                var sink = new Mc3eGantryPoseSink(client);
+                return useSlotProcess
+                    ? sink.PublishWithSlotProcess(pose, limits, slots)
+                    : sink.Publish(pose, limits);
+            });
 
             if (result.Accepted)
             {
-                SetMcMessage(
-                    "POSE ENQUEUED: wrote D100..D105 and pulsed M1000. " +
-                    "M1001/M103/M104 results are shown by the 1 s status poll. " +
-                    "Physical motion was NOT verified from this HMI.", error: false);
+                SetMcMessage(useSlotProcess
+                    ? "POSE ENQUEUED (per-slot): wrote D100..D105 and D340..D387, global D106..D111 = 0, pulsed M1000. " +
+                      "M1001/M103/M104 results are shown by the 1 s status poll. Physical motion was NOT verified from this HMI."
+                    : "POSE ENQUEUED (global): wrote D100..D105 and pulsed M1000. " +
+                      "M1001/M103/M104 results are shown by the 1 s status poll. Physical motion was NOT verified from this HMI.",
+                    error: false);
             }
             else
             {
@@ -345,15 +400,6 @@ public partial class MainWindow
         }
     }
 
-    private bool TryReadCalibration(out GantryCalibration? calibration, out string error)
-    {
-        calibration = null;
-        error = string.Empty;
-        if (!TryReadCommissioning(out GantryCommissioningConfig config, out error))
-            return false;
-        return config.TryBuildCalibration(out calibration, out error);
-    }
-
     /// <summary>Reads and validates every commissioning field; also the config to persist.</summary>
     private bool TryReadCommissioning(out GantryCommissioningConfig config, out string error)
     {
@@ -377,15 +423,44 @@ public partial class MainWindow
             error = "calibration is not marked verified (conveyor→machine not measured).";
             return false;
         }
-        if (!int.TryParse(McSpeedBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int speed)
-            || !int.TryParse(McZDownBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zDown)
-            || !int.TryParse(McZSafeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zSafe))
+        bool useSlotProcess = McUseSlotProcessCheck.IsChecked == true;
+        int? speed = null;
+        int? zDown = null;
+        int? zSafe = null;
+        if (useSlotProcess)
         {
-            error = "Speed_Approach / Z_Down / Z_Safe must be integers (0.01 mm/min, 0.1 µm).";
-            return false;
+            if (!_commissioning.TryBuildSlots(out _, out error))
+                return false;
+            if (int.TryParse(McSpeedBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int s)
+                && int.TryParse(McZDownBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zd)
+                && int.TryParse(McZSafeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zs))
+            {
+                speed = s;
+                zDown = zd;
+                zSafe = zs;
+            }
+            else
+            {
+                speed = _commissioning.SpeedApproach01MmMin;
+                zDown = _commissioning.ZDown01Um;
+                zSafe = _commissioning.ZSafe01Um;
+            }
         }
-        if (!GantryProcessLimits.TryCreate(speed, zDown, zSafe, out _, out error))
-            return false;
+        else
+        {
+            if (!int.TryParse(McSpeedBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int gSpeed)
+                || !int.TryParse(McZDownBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int gZDown)
+                || !int.TryParse(McZSafeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int gZSafe))
+            {
+                error = "Speed_Approach / Z_Down / Z_Safe must be integers (0.01 mm/min, 0.1 µm).";
+                return false;
+            }
+            if (!GantryProcessLimits.TryCreate(gSpeed, gZDown, gZSafe, out _, out error))
+                return false;
+            speed = gSpeed;
+            zDown = gZDown;
+            zSafe = gZSafe;
+        }
         config = new GantryCommissioningConfig
         {
             Status = "ĐÃ HIỆU CHUẨN",
@@ -399,6 +474,8 @@ public partial class MainWindow
             SpeedApproach01MmMin = speed,
             ZDown01Um = zDown,
             ZSafe01Um = zSafe,
+            UseSlotProcess = useSlotProcess,
+            Slots = _commissioning.Slots,
         };
         return true;
     }
@@ -422,6 +499,7 @@ public partial class MainWindow
         McSpeedBox.Text = config.SpeedApproach01MmMin?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         McZDownBox.Text = config.ZDown01Um?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         McZSafeBox.Text = config.ZSafe01Um?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        McUseSlotProcessCheck.IsChecked = config.UseSlotProcess;
     }
 
     private void McSaveConfig_Click(object sender, RoutedEventArgs e)
@@ -466,21 +544,14 @@ public partial class MainWindow
         return true;
     }
 
-    private bool TryParseLimits(out GantryProcessLimits limits, out string error)
+    private static GantryProcessLimits FirstNonDefaultSlotLimits(GantrySlotProcess[] slots)
     {
-        limits = new GantryProcessLimits(0, 0, 0);
-        error = string.Empty;
-        if (!int.TryParse(McSpeedBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int speed)
-            || !int.TryParse(McZDownBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zDown)
-            || !int.TryParse(McZSafeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zSafe))
+        foreach (var slot in slots)
         {
-            error = "Speed_Approach / Z_Down / Z_Safe must be integers (0.01 mm/min, 0.1 µm).";
-            return false;
+            if (slot.SpeedApproach01MmMin != 0 || slot.ZDown01Um != 0 || slot.ZSafe01Um != 0)
+                return new GantryProcessLimits(slot.SpeedApproach01MmMin, slot.ZDown01Um, slot.ZSafe01Um);
         }
-        if (!GantryProcessLimits.TryCreate(speed, zDown, zSafe, out GantryProcessLimits? parsed, out error))
-            return false;
-        limits = parsed!;
-        return true;
+        return new GantryProcessLimits(0, 0, 0);
     }
 
     private void StartMcPollTimer()
@@ -517,20 +588,26 @@ public partial class MainWindow
             : s.Done ? "DONE (M1001)"
             : "IDLE";
 
+        string jobSpeed = s.JobSpeedApproach01MmMin == 0 ? "default" : s.JobSpeedApproach01MmMin.ToString(CultureInfo.InvariantCulture);
+        string jobZDown = s.JobZDown01Um == 0 ? "default" : s.JobZDown01Um.ToString(CultureInfo.InvariantCulture);
+        string jobZSafe = s.JobZSafe01Um == 0 ? "default" : s.JobZSafe01Um.ToString(CultureInfo.InvariantCulture);
+        string jobProcess = $"job speed/Z = {jobSpeed}/{jobZDown}/{jobZSafe}";
+
         SetMcMessage(
             $"MC ONLINE — {endpoint} | M141 full={Bit(s.QueueFull)} M142 empty={Bit(s.QueueEmpty)} " +
             $"M146 rejected={Bit(s.EnqueueRejected)} slots D276={s.QueueSlots} mirror D202={s.QueueMirror} " +
             $"overflow D277={s.QueueOverflow} | " +
             $"M102={Bit(s.Busy)} M103={Bit(s.AtPosition)} M104={Bit(s.Error)} " +
             $"M1001={Bit(s.Done)} M105={Bit(s.ResetPulse)} | Xtarget={s.XTarget01Um} (0.1 µm) | " +
-            $"vertex={s.Vertex}/4 | D120={s.ErrorCode} | D200={s.FsmStep}",
+            $"vertex={s.Vertex}/4 | D120={s.ErrorCode} | D200={s.FsmStep} | {jobProcess}",
             error: s.Error || s.EnqueueRejected || s.QueueOverflow != 0);
 
         DashGantryPlc.Text = $"Mitsubishi MC 3E: ONLINE ({endpoint})";
         DashGantryState.Text = "Gantry: " + state;
         DashGantryVertex.Text = $"Vertex {s.Vertex}/4 · X target {s.XTarget01Um / 10000.0:F4} mm";
         DashGantryStats.Text = $"D120={s.ErrorCode} · FSM D200={s.FsmStep} · M102/M103/M104/M1001/M105 = " +
-            $"{Bit(s.Busy)}/{Bit(s.AtPosition)}/{Bit(s.Error)}/{Bit(s.Done)}/{Bit(s.ResetPulse)}";
+            $"{Bit(s.Busy)}/{Bit(s.AtPosition)}/{Bit(s.Error)}/{Bit(s.Done)}/{Bit(s.ResetPulse)} · {jobProcess}";
+        McJobSlotStatusText.Text = $"Job speed/Z = {jobSpeed}/{jobZDown}/{jobZSafe}";
 
         CellGantryQuality.Text = s.Error ? "GANTRY: ERROR (M104)"
             : s.Busy ? "GANTRY: BUSY"
@@ -555,6 +632,7 @@ public partial class MainWindow
         CellGantryLink.Text = "MC 3E: NOT CONNECTED";
         CellGantryCycle.Text = "GANTRY: NOT CONNECTED";
         CellGantryQueue.Text = "GANTRY: NOT CONNECTED";
+        McJobSlotStatusText.Text = "Job speed/Z = —";
     }
 
     private void SetMcMessage(string message, bool error)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -29,6 +30,9 @@ public sealed record GantryCommissioningConfig
     public int? SpeedApproach01MmMin { get; init; }
     public int? ZDown01Um { get; init; }
     public int? ZSafe01Um { get; init; }
+
+    public bool UseSlotProcess { get; init; }
+    public List<GantrySlotProcess>? Slots { get; init; }
 
     [JsonIgnore]
     public bool IsCalibrated =>
@@ -67,6 +71,49 @@ public sealed record GantryCommissioningConfig
         }
         return GantryProcessLimits.TryCreate(
             SpeedApproach01MmMin.Value, ZDown01Um.Value, ZSafe01Um.Value, out limits, out error);
+    }
+
+    /// <summary>Expands the per-slot table to exactly eight entries, padding missing slots with keep-default.</summary>
+    public bool TryBuildSlots(out GantrySlotProcess[] slots, out string error)
+    {
+        slots = Array.Empty<GantrySlotProcess>();
+        error = string.Empty;
+        if (Slots is null || Slots.Count == 0)
+        {
+            error = "per-slot table missing; save a config with 8 slots.";
+            return false;
+        }
+        if (Slots.Count > GantryContract.ProcessSlotCount)
+        {
+            error = $"per-slot table has {Slots.Count} entries; at most {GantryContract.ProcessSlotCount} are supported.";
+            return false;
+        }
+
+        var built = new GantrySlotProcess[GantryContract.ProcessSlotCount];
+        for (int i = 0; i < built.Length; i++)
+        {
+            GantrySlotProcess slot = i < Slots.Count ? Slots[i] : GantrySlotProcess.KeepDefault;
+            if (slot is null) slot = GantrySlotProcess.KeepDefault;
+            if (slot.SpeedApproach01MmMin < 0)
+            {
+                error = $"slot {i}: Speed_Approach must be non-negative (0 = keep default).";
+                return false;
+            }
+            if (slot.SpeedApproach01MmMin > GantryProcessLimits.MaxSpeedApproach01MmMin)
+            {
+                error = $"slot {i}: Speed_Approach must be at most {GantryProcessLimits.MaxSpeedApproach01MmMin} (0.01 mm/min).";
+                return false;
+            }
+            if (slot.ZDown01Um < 0 || slot.ZSafe01Um < 0)
+            {
+                error = $"slot {i}: Z_Down / Z_Safe must be non-negative (0 = keep default).";
+                return false;
+            }
+            built[i] = slot;
+        }
+
+        slots = built;
+        return true;
     }
 
     public static GantryCommissioningConfig Uncalibrated() => new();

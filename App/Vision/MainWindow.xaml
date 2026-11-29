@@ -741,9 +741,14 @@
                         <CheckBox x:Name="McCalMirrorYCheck" Content="Mirror Y" Foreground="{DynamicResource VDTheme072}" Margin="0,0,16,0" />
                         <CheckBox x:Name="McCalVerifyCheck" Content="Calibration measured and verified (blocks publish until checked)" Foreground="{DynamicResource VDTheme072}" />
                       </WrapPanel>
+                      <WrapPanel Margin="4,0,0,6">
+                        <CheckBox x:Name="McUseSlotProcessCheck" Content="Per-slot speed/Z (8 slots)" Foreground="{DynamicResource VDTheme072}" Margin="0,0,16,0" Checked="McPublishInput_Changed" Unchecked="McPublishInput_Changed" />
+                        <TextBlock Text="writes D340..D387; global D106..D111 = 0" Foreground="{DynamicResource VDTheme076}" FontWeight="Bold" VerticalAlignment="Center" />
+                      </WrapPanel>
                       <TextBlock Text="There is no default transform: publish stays blocked until this calibration is entered, marked verified and a name is given." Foreground="{DynamicResource VDTheme076}" FontWeight="Bold" TextWrapping="Wrap" Margin="4,0,0,8" />
                       <TextBlock Text="IP/port must be confirmed by Master/Gantry before any write. M1000/M105 require a live slot and an operator at the machine." Foreground="{DynamicResource VDTheme076}" FontWeight="Bold" TextWrapping="Wrap" Margin="4,2,0,4" />
                       <TextBlock x:Name="McStatusText" Text="NOT CONNECTED — MC client in progress" Foreground="{DynamicResource VDTheme014}" TextWrapping="Wrap" Margin="2,8,0,10" />
+                      <TextBlock x:Name="McJobSlotStatusText" Text="Job speed/Z = —" Foreground="{DynamicResource VDTheme063}" TextWrapping="Wrap" Margin="2,0,0,8" />
                       <CheckBox x:Name="McPoseArmCheck" IsEnabled="True" Content="Arm pose publish (one shot, requires live slot)" Foreground="{DynamicResource VDTheme072}" Margin="6,3,0,9" Checked="McPoseArm_Checked" Unchecked="McPoseArm_Unchecked" />
                       <WrapPanel Margin="0,2,0,0">
                         <Button x:Name="McPublishPoseButton" Content="PUBLISH POSE" IsEnabled="False" MinHeight="30" Margin="4,0,7,0" Background="{DynamicResource VDTheme003}" Foreground="{DynamicResource VDTheme004}" Click="McPublishPose_Click" />
