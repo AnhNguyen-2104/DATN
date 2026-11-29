@@ -99,14 +99,9 @@ CASE iState OF
            AND bQd75Ready AND M120 AND NOT M121 AND M122
            AND NOT XC AND NOT XD AND NOT XE
            AND NOT X8 AND NOT X9 AND NOT XA AND NOT M105 THEN
-            DMOV(TRUE, D290, dSpeedApproach);   (* per-slot tu Queue (B); 0 -> fallback D106 *)
-            IF dSpeedApproach <= 0 THEN
-                DMOV(TRUE, D106, dSpeedApproach);
-            END_IF;
+            (* Speed/Z lay nguyen tu slot (0 la toa do that; khong fallback) *)
+            DMOV(TRUE, D290, dSpeedApproach);
             DMOV(TRUE, D292, dZDown);
-            IF dZDown <= 0 THEN
-                DMOV(TRUE, D108, dZDown);
-            END_IF;
             DMOV(TRUE, D294, dZSafe);
 
             DMOV(TRUE, D150, dX1);

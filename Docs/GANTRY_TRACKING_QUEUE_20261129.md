@@ -65,8 +65,9 @@ Với thứ tự này, Queue nạp job -> Geometry tính đỉnh -> Tracking ti�
 | `M146` | bQueueOverflow (latch; M105 reset) |
 | `M147` | bJobAbort (Tracking->Queue abort, xung 1 scan) |
 | `M148` | bJobDone (Tracking -> Queue, 1 scan) |
+| `M160..M167` | bSlotSet[i] (WPF ghi; 1 = mảng speed/Z của slot i đã đặt, xem §9.6) |
 
-Đã kiểm không trùng: M140..M148, D202, D210..D287, D146..D147 không được dùng bởi `Robot_GANTRY` hiện tại hay các tài liệu SCARA (M120..M131 là vùng ABS_Home).
+Đã kiểm không trùng: M140..M148, M160..M167, D202, D210..D287, D146..D147, D340..D295 không được dùng bởi `Robot_GANTRY` hiện tại hay source SCARA (M120..M131 là vùng ABS_Home); chi tiết grep ở §9.7.
 
 ---
 
@@ -238,14 +239,32 @@ Enqueue ghi thêm 3 giá trị tại index `wTail`; admit copy vào job (thêm `
 | `D290..D291` | DINT | Job Speed_Approach đang chạy (PLC copy) |
 | `D292..D293` | DINT | Job Z_Down |
 | `D294..D295` | DINT | Job Z_Safe |
+| `M160..M167` | BOOL | `bSlotSet[i]` WPF ghi: 1 = slot đã đặt, không chụp global |
 
-Quy tắc PLC (đã code trong `Track_Queue.st`):
+Quy tắc PLC (đã code trong `Track_Queue.st` + `Tracking_4V_QD62.st`, 2026-11-29):
 
-- First scan: `D340/D356/D372` khởi tạo mặc định 3000000 / 40000 / 0 cho cả 8 slot.
-- Enqueue: chụp global `D106/D108/D110` vào index `wTail` của 3 mảng, **chỉ khi global > 0**; global = 0 giữ mặc định.
+- First scan: `D340/D356/D372` khởi tạo mặc định 3000000 / 40000 / 0; `M160..M167 = 0`.
+- Enqueue: nếu `M160+wTail = 0` -> chụp global `D106/D108/D110` vào index `wTail` của 3 mảng
+  (0 là giá trị hợp lệ, không còn `>0`); nếu `M160+wTail = 1` -> giữ nguyên 3 mảng WPF đã ghi
+  (kể cả `Z_Safe = 0`), không bị global ghi đè.
 - Admit: copy 3 mảng index `wHead` vào `D290..D295`.
-- Tracking: đọc `D290..D295`; `D290 <= 0` fallback `D106`, `D292 <= 0` fallback `D108`.
+- Tracking: đọc thẳng `D290..D295`; **không fallback** khi `<= 0` (0 là toạ độ thật).
+  Kiểm lỗi 503 giữ nguyên: `Z_Down >= Z_Safe` mới hợp lệ.
 
-Quy tắc WPF: bản đồ enqueue cũ **không đổi** (D100..D104 + xung M1000). Muốn speed/Z riêng cho vật sắp vào queue, ghi `D340+2i`/`D356+2i`/`D372+2i` cho index sẽ nhận — an toàn nhất là ghi cho mọi index 0..7 trước khi pulse, vì `wTail` do PLC giữ. WPF không ghi `D290..D295`.
+Quy tắc WPF: bản đồ enqueue cũ **không đổi** (D100..D104 + xung M1000). Muốn speed/Z riêng cho
+vật sắp vào queue: ghi `D340+2i`/`D356+2i`/`D372+2i` cho index sẽ nhận rồi đặt `M160+i = 1`
+(an toàn nhất là làm cho mọi index 0..7 trước khi pulse, vì `wTail` do PLC giữ). WPF không ghi `D290..D295`.
 
-Harness BẢNG 5: slot 0/2 mặc định, slot 1 copy đúng (1200000/30000/5000), ghi 0 giữ mặc định, slot 7 đúng index — PASS.
+Harness BẢNG 5/6: slot 0/2 mặc định, slot 1 copy đúng (1200000/30000/5000); cờ=0 chụp global;
+cờ=1 giữ `Z_Safe=0`; cờ=1 không bị global ghi đè; cờ độc lập theo slot — PASS.
+
+### 9.7. Bang chung dai M160..M167 trong (2026-11-29)
+
+- `grep -rnoE '\bM16[0-7]\b' PLC/Mitsubishi App Docs --include=*.st --include=*.cs --include=*.csv --include=*.md` -> khong ket qua.
+- `grep -rnoE '\bM1[5-7][0-9]\b' ...` -> khong ket qua (ca dai M150..M179 trong).
+- `grep -l "M160" PLC/Mitsubishi/*.csv` -> khong ket qua.
+- Thiet bi M dung trong source SCARA (`ABS_Home.st`, `Conveyor.st`): M20, M21, M105, M111..M114,
+  M120..M123, M125..M131, M1000 — khong co M160..M167.
+- Gioi han: `Robot_SCARA` va `Robot_GANTRY` trong GX la du an nhi phan `_hdb`; device ref ma hoa nhi phan
+  nen `grep` text khong chung minh tuyet doi. Da doi chieu source ST/CSV — nguon sinh chuong trinh — va
+  khong thay tham chieu. Truoc khi nap can xac nhan lai bang Cross Reference trong GX Works2.

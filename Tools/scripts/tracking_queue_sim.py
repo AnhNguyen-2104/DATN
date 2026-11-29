@@ -154,17 +154,30 @@ class TrackQueue:
         self.m147_abort_pulse = False  # M147 xung 1 scan
         self.last_abort_code = 0       # D288
         # --- Phuong an B: 3 mang song song speed/Z theo slot (D340/D356/D372) ---
+        # Global D106/D108/D110: chi chup vao slot khi co M160+slot = 0.
         self.spd = [DEFAULT_SPEED_APPROACH] * QUEUE_N
         self.zdown = [DEFAULT_Z_DOWN] * QUEUE_N
         self.zsafe = [DEFAULT_Z_SAFE] * QUEUE_N
+        self.global_spd = DEFAULT_SPEED_APPROACH
+        self.global_zdown = DEFAULT_Z_DOWN
+        self.global_zsafe = DEFAULT_Z_SAFE
+        self.slot_set = [False] * QUEUE_N   # M160..M167 bSlotSet
 
     def _refresh_derived(self):
         self.m141_full = (self.count == 8)
         self.m142_empty = (self.count == 0)
 
     def enqueue(self, xc, yc, theta, count_trig):
-        """Cạnh lên M1000: ghi slot nếu chưa đầy, ngược lại overflow."""
+        """Cạnh lên M1000: ghi slot nếu chưa đầy, ngược lại overflow.
+
+        Mô phỏng Track_Queue: nếu bSlotSet[tail]=0 thì chụp global D106/D108/D110
+        vào mảng; nếu =1 thì giữ nguyên giá trị WPF đã ghi (0 là toạ độ thật).
+        """
         if self.count < QUEUE_N:
+            if not self.slot_set[self.tail]:
+                self.spd[self.tail] = self.global_spd
+                self.zdown[self.tail] = self.global_zdown
+                self.zsafe[self.tail] = self.global_zsafe
             self.slots[self.tail] = {
                 "Xc": xc, "Yc": yc, "Theta": theta, "CountTrig": count_trig,
             }
@@ -191,14 +204,27 @@ class TrackQueue:
             return dict(self.job)
         return None
 
+    def set_global_speedz(self, spd=None, zdown=None, zsafe=None):
+        """Mô phỏng WPF ghi global D106/D108/D110 (áp cho slot có cờ = 0)."""
+        if spd is not None:
+            self.global_spd = spd
+        if zdown is not None:
+            self.global_zdown = zdown
+        if zsafe is not None:
+            self.global_zsafe = zsafe
+
     def set_slot_speedz(self, idx, spd=None, zdown=None, zsafe=None):
-        """Mô phỏng WPF ghi D340+2i / D356+2i / D372+2i (0 = giữ mặc định)."""
-        if spd is not None and spd > 0:
+        """Mô phỏng WPF ghi D340+2i / D356+2i / D372+2i rồi đặt M160+i=1.
+
+        0 là giá trị hợp lệ (đặc biệt Z_Safe=0 = rút hết); không bị bỏ qua.
+        """
+        if spd is not None:
             self.spd[idx] = spd
-        if zdown is not None and zdown > 0:
+        if zdown is not None:
             self.zdown[idx] = zdown
-        if zsafe is not None and zsafe > 0:
+        if zsafe is not None:
             self.zsafe[idx] = zsafe
+        self.slot_set[idx] = True
 
     def complete(self):
         """M148: giải phóng job head, head++, count--."""
@@ -519,7 +545,8 @@ def table_abort():
 def table_speedz():
     print("=" * 78)
     print("[MÔ PHỎNG] BẢNG 5 — Speed/Z theo slot (phương án B): D340/D356/D372, copy vào job")
-    print("[MÔ PHỎNG]   Mặc định: speed=3000000, zdown=40000, zsafe=0; 0 = giữ mặc định.")
+    print("[MÔ PHỎNG]   Mặc định: speed=3000000, zdown=40000, zsafe=0.")
+    print("[MÔ PHỎNG]   Cờ M160+i=0 -> chụp global; =1 -> giữ slot (0 là giá trị thật).")
     print()
 
     q = TrackQueue()
@@ -559,11 +586,11 @@ def table_speedz():
         job2["SpeedApproach"], job2["ZDown"]))
     q.complete()
 
-    # ghi 0 không được ghi đè mặc định
+    # cờ = 1: ghi 0 là toạ độ thật, không bị bỏ qua và không bị global ghi đè
     q.set_slot_speedz(3, spd=0, zdown=0, zsafe=0)
-    require(q.spd[3] == DEFAULT_SPEED_APPROACH and q.zdown[3] == DEFAULT_Z_DOWN,
-            "5e: ghi 0 phải giữ mặc định")
-    print("  5e) Ghi 0 vào slot 3 -> giữ mặc định (OK)")
+    require(q.slot_set[3] and q.spd[3] == 0 and q.zdown[3] == 0 and q.zsafe[3] == 0,
+            "5e: slot cờ=1 ghi 0 phải giữ 0, không lấy mặc định")
+    print("  5e) Slot 3 cờ=1 ghi 0/0/0 -> giữ đúng 0 (OK)")
 
     # wrap: slot 7 dùng mảng index 7, không lẫn slot 0
     q7 = TrackQueue()
@@ -577,6 +604,63 @@ def table_speedz():
             "5f: slot 7 phải đọc mảng index 7; nhận {}".format(job7))
     print("  5f) Slot 7 -> speed={} (đúng index, không lẫn slot 0) (OK)".format(
         job7["SpeedApproach"]))
+    print()
+
+
+def table_slotflag():
+    print("=" * 78)
+    print("[MÔ PHỎNG] BẢNG 6 — Cờ M160..M167 bSlotSet: chụp global vs giữ slot")
+    print()
+
+    # 6a: cờ = 0 -> chụp global D106/D108/D110 vào slot lúc enqueue
+    q = TrackQueue()
+    q.set_global_speedz(spd=1500000, zdown=25000, zsafe=3000)
+    q.enqueue(-300.0, 85.0, 0.0, 0)
+    require(not q.slot_set[0] and q.spd[0] == 1500000
+            and q.zdown[0] == 25000 and q.zsafe[0] == 3000,
+            "6a: cờ=0 phải chụp global; nhận spd={} zdown={} zsafe={}".format(
+                q.spd[0], q.zdown[0], q.zsafe[0]))
+    print("  6a) cờ=0 -> chụp global: speed={}, zdown={}, zsafe={} (OK)".format(
+        q.spd[0], q.zdown[0], q.zsafe[0]))
+
+    # 6b: cờ = 1 + Z_Safe = 0 -> giữ đúng 0 (0 là toạ độ thật, không phải "chưa đặt")
+    q2 = TrackQueue()
+    q2.set_slot_speedz(0, spd=2000000, zdown=40000, zsafe=0)
+    q2.set_global_speedz(spd=999999, zdown=11111, zsafe=2222)
+    q2.enqueue(-300.0, 85.0, 0.0, 0)
+    require(q2.slot_set[0] and q2.zsafe[0] == 0 and q2.zdown[0] == 40000
+            and q2.spd[0] == 2000000,
+            "6b: cờ=1 + Z_Safe=0 phải giữ 0; nhận spd={} zdown={} zsafe={}".format(
+                q2.spd[0], q2.zdown[0], q2.zsafe[0]))
+    job = q2.admit()
+    require(job["ZSafe"] == 0 and job["ZDown"] == 40000 and job["SpeedApproach"] == 2000000,
+            "6b: job phải copy 40000/0; nhận {}".format(job))
+    print("  6b) cờ=1 + Z_Safe=0 -> job speed={}, zdown={}, zsafe={} (giữ 0) (OK)".format(
+        job["SpeedApproach"], job["ZDown"], job["ZSafe"]))
+
+    # 6c: cờ = 1 -> global không ghi đè mảng
+    q3 = TrackQueue()
+    q3.set_slot_speedz(0, spd=1234567, zdown=33333, zsafe=4444)
+    q3.set_global_speedz(spd=1000000, zdown=20000, zsafe=2000)
+    q3.enqueue(-300.0, 85.0, 0.0, 0)
+    require(q3.spd[0] == 1234567 and q3.zdown[0] == 33333 and q3.zsafe[0] == 4444,
+            "6c: cờ=1 không được bị global ghi đè; nhận spd={} zdown={} zsafe={}".format(
+                q3.spd[0], q3.zdown[0], q3.zsafe[0]))
+    print("  6c) cờ=1 -> global không ghi đè: speed={}, zdown={}, zsafe={} (OK)".format(
+        q3.spd[0], q3.zdown[0], q3.zsafe[0]))
+
+    # 6d: cờ theo slot độc lập
+    q4 = TrackQueue()
+    q4.set_slot_speedz(0, spd=1111111, zdown=31000, zsafe=1000)
+    q4.set_global_speedz(spd=2222222, zdown=32000, zsafe=2000)
+    q4.enqueue(-300.0, 85.0, 0.0, 0)   # slot 0 cờ=1
+    q4.enqueue(-200.0, 85.0, 0.0, 0)   # slot 1 cờ=0 -> chụp global
+    require(q4.spd[0] == 1111111 and q4.spd[1] == 2222222
+            and q4.zsafe[0] == 1000 and q4.zsafe[1] == 2000,
+            "6d: cờ theo slot độc lập; slot0={}/{}, slot1={}/{}".format(
+                q4.spd[0], q4.zsafe[0], q4.spd[1], q4.zsafe[1]))
+    print("  6d) cờ độc lập theo slot: slot0={}/{}, slot1={}/{} (OK)".format(
+        q4.spd[0], q4.zsafe[0], q4.spd[1], q4.zsafe[1]))
     print()
 
 
@@ -605,6 +689,7 @@ def main():
     table_queue_cases()
     table_abort()
     table_speedz()
+    table_slotflag()
 
     print("=" * 78)
     if FAILURES:

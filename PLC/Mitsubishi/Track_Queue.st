@@ -1,6 +1,7 @@
 (**************************************************************************************************)
 (* PROGRAM : Track_Queue (ST) - FIFO N=8 cho job 4 dinh GANTRY (moc offline)                       *)
 (* BASE    : D210, stride 8: +0..1 Xc DINT, +2..3 Yc DINT, +4 Theta INT, +5 State, +6..7 Count    *)
+(* FLAG-IN : M160..M167 bSlotSet[i] do WPF ghi (1 = mang da dat, khong chup global)               *)
 (* PTR     : D274 wHead, D275 wTail, D276 wCount, D277 wOverflowCount, D202 mirror telemetry       *)
 (* JOB     : D280..281 Xc, D282..283 Yc, D284 Theta, D285..286 Count, D287 Valid                   *)
 (* FLAG    : M141 full, M142 empty, M143 enqueued, M144 job loaded, M146 overflow latch            *)
@@ -38,6 +39,15 @@ IF SM402 OR NOT bInit THEN
     DMOV(TRUE, 40000, D364); DMOV(TRUE, 40000, D366); DMOV(TRUE, 40000, D368); DMOV(TRUE, 40000, D370);
     DMOV(TRUE, 0, D372); DMOV(TRUE, 0, D374); DMOV(TRUE, 0, D376); DMOV(TRUE, 0, D378);
     DMOV(TRUE, 0, D380); DMOV(TRUE, 0, D382); DMOV(TRUE, 0, D384); DMOV(TRUE, 0, D386);
+    (* Co hop le theo slot do WPF ghi (1 = giu nguyen mang, 0 = chup global) *)
+    M160 := FALSE;
+    M161 := FALSE;
+    M162 := FALSE;
+    M163 := FALSE;
+    M164 := FALSE;
+    M165 := FALSE;
+    M166 := FALSE;
+    M167 := FALSE;
     iJobInvalidTicks := 0;
     bM1000Q_Old := M1000;
     bInit := TRUE;
@@ -67,41 +77,27 @@ ELSE
                 7: DMOV(TRUE, D100, D266); DMOV(TRUE, D102, D268); MOV(TRUE, D104, D270); MOV(TRUE, 1, D271); DMOV(TRUE, D140, D272);
             END_CASE;
 
-            (* Phuong an B: chup speed/Z global vao mang theo slot (giu mac dinh neu global = 0) *)
-            IF D106 > 0 THEN
+            (* Slot da dat rieng (co M160+wTail = 1) thi KHONG chup global *)
+            CASE D275 OF
+                0: bSlotHasOwn := M160;
+                1: bSlotHasOwn := M161;
+                2: bSlotHasOwn := M162;
+                3: bSlotHasOwn := M163;
+                4: bSlotHasOwn := M164;
+                5: bSlotHasOwn := M165;
+                6: bSlotHasOwn := M166;
+                7: bSlotHasOwn := M167;
+            END_CASE;
+            IF NOT bSlotHasOwn THEN
                 CASE D275 OF
-                    0: DMOV(TRUE, D106, D340);
-                    1: DMOV(TRUE, D106, D342);
-                    2: DMOV(TRUE, D106, D344);
-                    3: DMOV(TRUE, D106, D346);
-                    4: DMOV(TRUE, D106, D348);
-                    5: DMOV(TRUE, D106, D350);
-                    6: DMOV(TRUE, D106, D352);
-                    7: DMOV(TRUE, D106, D354);
-                END_CASE;
-            END_IF;
-            IF D108 > 0 THEN
-                CASE D275 OF
-                    0: DMOV(TRUE, D108, D356);
-                    1: DMOV(TRUE, D108, D358);
-                    2: DMOV(TRUE, D108, D360);
-                    3: DMOV(TRUE, D108, D362);
-                    4: DMOV(TRUE, D108, D364);
-                    5: DMOV(TRUE, D108, D366);
-                    6: DMOV(TRUE, D108, D368);
-                    7: DMOV(TRUE, D108, D370);
-                END_CASE;
-            END_IF;
-            IF D110 > 0 THEN
-                CASE D275 OF
-                    0: DMOV(TRUE, D110, D372);
-                    1: DMOV(TRUE, D110, D374);
-                    2: DMOV(TRUE, D110, D376);
-                    3: DMOV(TRUE, D110, D378);
-                    4: DMOV(TRUE, D110, D380);
-                    5: DMOV(TRUE, D110, D382);
-                    6: DMOV(TRUE, D110, D384);
-                    7: DMOV(TRUE, D110, D386);
+                    0: DMOV(TRUE, D106, D340); DMOV(TRUE, D108, D356); DMOV(TRUE, D110, D372);
+                    1: DMOV(TRUE, D106, D342); DMOV(TRUE, D108, D358); DMOV(TRUE, D110, D374);
+                    2: DMOV(TRUE, D106, D344); DMOV(TRUE, D108, D360); DMOV(TRUE, D110, D376);
+                    3: DMOV(TRUE, D106, D346); DMOV(TRUE, D108, D362); DMOV(TRUE, D110, D378);
+                    4: DMOV(TRUE, D106, D348); DMOV(TRUE, D108, D364); DMOV(TRUE, D110, D380);
+                    5: DMOV(TRUE, D106, D350); DMOV(TRUE, D108, D366); DMOV(TRUE, D110, D382);
+                    6: DMOV(TRUE, D106, D352); DMOV(TRUE, D108, D368); DMOV(TRUE, D110, D384);
+                    7: DMOV(TRUE, D106, D354); DMOV(TRUE, D108, D370); DMOV(TRUE, D110, D386);
                 END_CASE;
             END_IF;
             IF D275 < 7 THEN
