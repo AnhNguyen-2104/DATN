@@ -7,23 +7,28 @@ namespace PlateVision50.Vision;
 
 /// <summary>
 /// Gantry pose sink for the Mitsubishi Q-series MC 3E bus.
-/// Writes the vision input block D100..D111, raises M1000, waits for M1001
-/// (done) or M104 (error), then always releases M1000. M105 is never pulsed
-/// automatically; <see cref="ResetError"/> is the explicit operator reset.
+/// Writes the vision input block D100..D111, pulses M1000 (enqueue), and reads
+/// M1001/M103/M104 for the result. M1000 is a pulse, not a hold: it is always
+/// released after at least one PLC scan, independently of M1001.
+/// M105 is never pulsed automatically; <see cref="ResetError"/> is the explicit
+/// operator reset.
 /// </summary>
 public sealed class Mc3eGantryPoseSink : IGantryPoseSink
 {
-    public const ushort PoseWordHead = 100;     // D100..D111
+    public const ushort PoseWordHead = 100;      // D100..D111
     public const int PoseWordCount = 12;
-    public const ushort StartBitHead = 1000;    // M1000 Cmd_Start
-    public const ushort DoneBitHead = 1001;     // M1001 Tracking done
-    public const ushort BusyBitHead = 102;      // M102, M103, M104, M105
-    public const ushort ErrorBitHead = 104;     // M104
-    public const ushort ResetBitHead = 105;     // M105 software reset
-    public const ushort ErrorCodeWordHead = 120; // D120
+    public const ushort StartBitHead = 1000;     // M1000 enqueue pulse
+    public const ushort DoneBitHead = 1001;      // M1001 done pulse (one job)
+    public const ushort AtPositionBitHead = 103; // M103 at position
+    public const ushort ErrorBitHead = 104;      // M104 error
+    public const ushort ResetBitHead = 105;      // M105 software reset
+    public const ushort QueueFullBitHead = 141;  // M141 queue full
+    public const ushort QueueEmptyBitHead = 142;// M142 queue empty
+    public const ushort ErrorCodeWordHead = 120; // D120 software error code
 
     static readonly TimeSpan DefaultPollInterval = TimeSpan.FromMilliseconds(100);
-    static readonly TimeSpan DefaultCompletionTimeout = TimeSpan.FromSeconds(15);
+    static readonly TimeSpan DefaultObserveWindow = TimeSpan.FromMilliseconds(500);
+    static readonly TimeSpan PulseHold = TimeSpan.FromMilliseconds(150);
 
     readonly IGantryPlcBus _bus;
     readonly TimeSpan _pollInterval;
@@ -43,80 +48,81 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
 
         try
         {
-            var flags = _bus.ReadBits(BusyBitHead, 4); // M102,M103,M104,M105
-            bool busy = flags[0];
-            bool error = flags[2];
+            var queue = _bus.ReadBits(QueueFullBitHead, 2); // M141 full, M142 empty
+            if (queue[0])
+                return new GantryPoseResult(false,
+                    "Refused: gantry queue is full (M141 set). No D block written.");
 
-            var doneNow = _bus.ReadBits(DoneBitHead, 1);
-            if (busy)
-                return new GantryPoseResult(false, "Refused: PLC reports busy (M102 set).");
-            if (doneNow[0])
-                return new GantryPoseResult(false, "Refused: M1001 is still set from a previous cycle.");
-            if (error)
+            var error = _bus.ReadBits(ErrorBitHead, 1);
+            if (error[0])
             {
-                ushort code = ReadErrorCode();
-                return new GantryPoseResult(false, $"Refused: PLC error latched (M104 set, D120={code}).", code);
+                ushort latched = ReadErrorCode();
+                return new GantryPoseResult(false,
+                    $"Refused: PLC error latched (M104 set, D120={latched}).", latched);
             }
+
+            var startNow = _bus.ReadBits(StartBitHead, 1);
+            if (startNow[0])
+                return new GantryPoseResult(false,
+                    "Refused: M1000 is already set (previous enqueue pulse not released).");
 
             var words = BuildPoseWords(pose, limits);
 
-            string? releaseFailure = null;
-            GantryPoseResult result;
+            string? writeFailure = null;
             try
             {
                 _bus.WriteWords(PoseWordHead, words);
                 _bus.WriteBits(StartBitHead, new[] { true });
-
-                var timeout = completionTimeout ?? DefaultCompletionTimeout;
-                var watch = Stopwatch.StartNew();
-                while (true)
-                {
-                    var poll = _bus.ReadBits(BusyBitHead, 3); // M102,M103,M104
-                    var done = _bus.ReadBits(DoneBitHead, 1);
-                    if (poll[2])
-                    {
-                        ushort code = ReadErrorCode();
-                        result = new GantryPoseResult(false,
-                            $"PLC error during cycle (M104 set, D120={code}).", code);
-                        break;
-                    }
-                    if (done[0])
-                    {
-                        result = new GantryPoseResult(true,
-                            "PLC acknowledged the pose (M1001 set).");
-                        break;
-                    }
-                    if (watch.Elapsed >= timeout)
-                    {
-                        result = new GantryPoseResult(false,
-                            $"Timed out after {timeout.TotalSeconds:0.###} s waiting for M1001/M104.");
-                        break;
-                    }
-                    Thread.Sleep(_pollInterval);
-                }
             }
             catch (Exception ex)
             {
-                result = new GantryPoseResult(false, "MC/PLC failure: " + ex.Message);
-            }
-            finally
-            {
-                // Fail closed: always try to drop the start bit, even after a failure.
-                try
-                {
-                    _bus.WriteBits(StartBitHead, new[] { false });
-                }
-                catch (Exception ex)
-                {
-                    releaseFailure = ex.Message;
-                }
+                writeFailure = ex.Message;
             }
 
+            string? releaseFailure = null;
+            try
+            {
+                if (writeFailure is null)
+                    Thread.Sleep(PulseHold); // hold M1000 across at least one PLC scan
+                _bus.WriteBits(StartBitHead, new[] { false });
+            }
+            catch (Exception ex)
+            {
+                releaseFailure = ex.Message;
+            }
+
+            if (writeFailure is not null)
+                return new GantryPoseResult(false, "MC/PLC failure before enqueue: " + writeFailure);
             if (releaseFailure is not null)
                 return new GantryPoseResult(false,
-                    result.Detail + " | M1000 RELEASE UNCONFIRMED: " + releaseFailure,
-                    result.PlcErrorCode);
-            return result;
+                    "M1000 PULSE RELEASE UNCONFIRMED: " + releaseFailure);
+
+            // Enqueue is confirmed by the MC write acknowledgement + M1000 pulse.
+            // M1001/M103/M104 are then observed best-effort (M1001 is a pulse and
+            // can be missed by polling; the 1 s status poll reports later results).
+            var observe = completionTimeout ?? DefaultObserveWindow;
+            var watch = Stopwatch.StartNew();
+            while (true)
+            {
+                var err = _bus.ReadBits(ErrorBitHead, 1);
+                if (err[0])
+                {
+                    ushort code = ReadErrorCode();
+                    return new GantryPoseResult(false,
+                        $"PLC error after enqueue (M104 set, D120={code}).", code);
+                }
+
+                var done = _bus.ReadBits(DoneBitHead, 1);
+                if (done[0])
+                    return new GantryPoseResult(true,
+                        "Enqueued: D100..D111 written, M1000 pulsed; M1001 observed.");
+
+                if (watch.Elapsed >= observe)
+                    return new GantryPoseResult(true,
+                        "Enqueued: D100..D111 written, M1000 pulsed; M1001 not observed in the observe window.");
+
+                Thread.Sleep(_pollInterval);
+            }
         }
         catch (Exception ex)
         {

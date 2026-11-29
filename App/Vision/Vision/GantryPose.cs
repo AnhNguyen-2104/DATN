@@ -15,8 +15,9 @@ public sealed record GantryProcessLimits(int SpeedApproach01MmMin, int ZDown01Um
 public sealed record GantryPoseResult(bool Accepted, string Detail, ushort? PlcErrorCode = null);
 
 /// <summary>
-/// Writes one pose snapshot to the Gantry PLC and waits for its ACK.
-/// Implementations MUST fail closed and MUST NOT claim success without M1001.
+/// Writes one pose snapshot to the Gantry PLC queue and pulses M1000 (enqueue).
+/// Implementations MUST fail closed and MUST NOT report success unless the MC
+/// write acknowledgement and the M1000 pulse both completed.
 /// </summary>
 public interface IGantryPoseSink
 {

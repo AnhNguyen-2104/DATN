@@ -40,10 +40,12 @@ public static class GantryPoseTests
         Run("GantryPoseMapping rejects NaN", MappingRejectsNaN);
         Run("GantryPoseMapping rejects int32 overflow", MappingRejectsOverflow);
         Run("GantryPoseMapping rounds half away from zero", MappingRoundsAwayFromZero);
-        Run("Publish happy path writes D100..D111 then M1000 true/false", PublishHappyPath);
-        Run("Publish refuses M102 busy without D/M1000 writes", PublishBusyRefused);
+        Run("Publish happy path writes D100..D111 and pulses M1000", PublishHappyPath);
+        Run("Publish refuses full queue M141 without writes", PublishQueueFullRefused);
+        Run("Publish refuses stuck M1000 without writes", PublishStuckStartRefused);
+        Run("Publish enqueues while M102 (robot) is busy", PublishWhileBusyAllowed);
         Run("Publish M104 + D120=501 returns error and releases M1000", PublishErrorCode);
-        Run("Publish timeout fails closed and releases M1000", PublishTimeoutReleases);
+        Run("Publish without M1001 enqueues and releases M1000", PublishWithoutDone);
         Run("ResetError pulses M105 only when M104 is latched", ResetErrorPulses);
 
         return (passed, failed);
@@ -127,17 +129,42 @@ public static class GantryPoseTests
         Assert(startWrites[1].Bits.Length == 1 && !startWrites[1].Bits[0], "last M1000 write was not false");
     }
 
-    static void PublishBusyRefused()
+    static void PublishQueueFullRefused()
     {
         var bus = new ScriptedBus();
+        bus.SetBit(141, true);
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1), TimeSpan.FromSeconds(1));
+
+        Assert(!result.Accepted, "full-queue publish should be refused");
+        Assert(bus.WordWrites.Count == 0, "D words must not be written while M141 is set");
+        Assert(!bus.BitWrites.Any(b => b.Head == 1000), "M1000 must not be pulsed while M141 is set");
+    }
+
+    static void PublishStuckStartRefused()
+    {
+        var bus = new ScriptedBus();
+        bus.SetBit(1000, true);
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1), TimeSpan.FromSeconds(1));
+
+        Assert(!result.Accepted, "stuck-M1000 publish should be refused");
+        Assert(bus.WordWrites.Count == 0, "D words must not be written when M1000 is already set");
+    }
+
+    static void PublishWhileBusyAllowed()
+    {
+        var bus = new ScriptedBus { DoneAfterStart = true };
         bus.SetBit(102, true);
         var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
 
         var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1), TimeSpan.FromSeconds(1));
 
-        Assert(!result.Accepted, "busy publish should be refused");
-        Assert(bus.WordWrites.Count == 0, "D words must not be written while M102 is set");
-        Assert(!bus.BitWrites.Any(b => b.Head == 1000), "M1000 must not be written while M102 is set");
+        Assert(result.Accepted, "enqueue should be allowed while the robot is busy: " + result.Detail);
+        Assert(bus.WordWrites.Count == 1, "D block should be written once");
+        Assert(bus.BitWrites.Any(b => b.Head == 1000 && b.Bits[0]), "M1000 pulse was not raised");
     }
 
     static void PublishErrorCode()
@@ -154,18 +181,19 @@ public static class GantryPoseTests
         Assert(!bus.BitWrites.Any(b => b.Head == 105), "M105 must never be pulsed automatically");
     }
 
-    static void PublishTimeoutReleases()
+    static void PublishWithoutDone()
     {
         var bus = new ScriptedBus();
         var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
 
         var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1),
-            TimeSpan.FromMilliseconds(120));
+            TimeSpan.FromMilliseconds(40));
 
-        Assert(!result.Accepted, "timeout publish should fail");
+        Assert(result.Accepted, "enqueue is confirmed by the write ACK: " + result.Detail);
+        Assert(result.Detail.Contains("M1001 not observed"), "detail should say M1001 was not observed");
         Assert(bus.BitWrites.Any(b => b.Head == 1000 && b.Bits[0]), "M1000 was never raised");
-        Assert(bus.BitWrites.Last(b => b.Head == 1000).Bits[0] == false, "M1000 was not released on timeout");
-        Assert(!bus.BitWrites.Any(b => b.Head == 105), "M105 must not be pulsed on timeout");
+        Assert(bus.BitWrites.Last(b => b.Head == 1000).Bits[0] == false, "M1000 was not released");
+        Assert(!bus.BitWrites.Any(b => b.Head == 105), "M105 must not be pulsed automatically");
     }
 
     static void ResetErrorPulses()

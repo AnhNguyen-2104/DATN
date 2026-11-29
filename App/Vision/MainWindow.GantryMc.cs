@@ -235,12 +235,13 @@ public partial class MainWindow
         try
         {
             var result = await Task.Run(() =>
-                new Mc3eGantryPoseSink(client).Publish(pose, limits, TimeSpan.FromSeconds(15)));
+                new Mc3eGantryPoseSink(client).Publish(pose, limits));
 
             if (result.Accepted)
             {
                 SetMcMessage(
-                    "POSE ACCEPTED: wrote D100..D111; M1000 was raised and released after the M1001 ACK. " +
+                    "POSE ENQUEUED: wrote D100..D111 and pulsed M1000. " +
+                    "M1001/M103/M104 results are shown by the 1 s status poll. " +
                     "Physical motion was NOT verified from this HMI.", error: false);
             }
             else
@@ -344,10 +345,12 @@ public partial class MainWindow
             : "IDLE";
 
         SetMcMessage(
-            $"MC ONLINE — {endpoint} | M102={Bit(s.Busy)} M103={Bit(s.AtPosition)} M104={Bit(s.Error)} " +
+            $"MC ONLINE — {endpoint} | M141 full={Bit(s.QueueFull)} M142 empty={Bit(s.QueueEmpty)} " +
+            $"slots={s.QueueSlots} mirror={s.QueueMirror} overflow={s.QueueOverflow} | " +
+            $"M102={Bit(s.Busy)} M103={Bit(s.AtPosition)} M104={Bit(s.Error)} " +
             $"M1001={Bit(s.Done)} M105={Bit(s.ResetPulse)} | Xtarget={s.XTarget01Um} (0.1 µm) | " +
             $"vertex={s.Vertex}/4 | D120={s.ErrorCode} | D200={s.FsmStep}",
-            error: s.Error);
+            error: s.Error || s.QueueOverflow != 0);
 
         DashGantryPlc.Text = $"Mitsubishi MC 3E: ONLINE ({endpoint})";
         DashGantryState.Text = "Gantry: " + state;
@@ -361,7 +364,7 @@ public partial class MainWindow
             : "GANTRY: IDLE";
         CellGantryLink.Text = $"MC 3E: ONLINE ({endpoint})";
         CellGantryCycle.Text = $"FSM step D200 = {s.FsmStep} · vertex {s.Vertex}/4";
-        CellGantryQueue.Text = $"D120 error = {s.ErrorCode}";
+        CellGantryQueue.Text = $"Queue M141/M142={Bit(s.QueueFull)}/{Bit(s.QueueEmpty)} · slots D276={s.QueueSlots} · overflow D277={s.QueueOverflow} · D120={s.ErrorCode}";
         CellGantryVision.Text = "Camera 1: " +
             (_directHik?.IsOpen == true || _sessions.Count > 0 ? "LIVE"
                 : _video != null ? "VIDEO TEST" : "DISCONNECTED");
