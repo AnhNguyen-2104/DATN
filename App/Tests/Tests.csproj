@@ -23,5 +23,6 @@
     <Compile Include="..\Vision\Vision\GantryPose.cs" Link="GantryPose.cs" />
     <Compile Include="..\Vision\Vision\GantryPoseSink.cs" Link="GantryPoseSink.cs" />
     <Compile Include="..\Vision\Vision\GantryMcStatus.cs" Link="GantryMcStatus.cs" />
+    <Compile Include="..\Vision\Vision\GantryCommissioning.cs" Link="GantryCommissioning.cs" />
   </ItemGroup>
 </Project>

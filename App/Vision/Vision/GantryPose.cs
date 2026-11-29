@@ -27,8 +27,45 @@ public sealed record GantryCalibration(
         !string.IsNullOrWhiteSpace(VerifiedBy) && VerifiedUtc != default;
 }
 
-/// <summary>Commissioning process limits (D106..D111).</summary>
-public sealed record GantryProcessLimits(int SpeedApproach01MmMin, int ZDown01Um, int ZSafe01Um);
+/// <summary></summary>
+/// <remarks>
+/// Speed_Approach is 0.01 mm/min; the upper bound is the PLC Track_Queue
+/// first-scan default (3,000,000) used as the documented process ceiling.
+/// Z_Down must not be deeper than Z_Safe (values are 0.1 µm, larger = further).
+/// </remarks>
+public sealed record GantryProcessLimits(int SpeedApproach01MmMin, int ZDown01Um, int ZSafe01Um)
+{
+    public const int MaxSpeedApproach01MmMin = 3_000_000;
+
+    public static bool TryCreate(int speedApproach01MmMin, int zDown01Um, int zSafe01Um,
+        out GantryProcessLimits? limits, out string error)
+    {
+        limits = null;
+        error = string.Empty;
+        if (speedApproach01MmMin <= 0 || speedApproach01MmMin > MaxSpeedApproach01MmMin)
+        {
+            error = $"Speed_Approach must be 1..{MaxSpeedApproach01MmMin} (0.01 mm/min); got {speedApproach01MmMin}.";
+            return false;
+        }
+        if (zDown01Um < 0)
+        {
+            error = "Z_Down must be non-negative (0.1 µm).";
+            return false;
+        }
+        if (zSafe01Um < 0)
+        {
+            error = "Z_Safe must be non-negative (0.1 µm).";
+            return false;
+        }
+        if (zDown01Um > zSafe01Um)
+        {
+            error = "Z_Down must not exceed Z_Safe (0.1 µm).";
+            return false;
+        }
+        limits = new GantryProcessLimits(speedApproach01MmMin, zDown01Um, zSafe01Um);
+        return true;
+    }
+}
 
 /// <summary>Result of a pose publish or error reset attempt.</summary>
 public sealed record GantryPoseResult(bool Accepted, string Detail, ushort? PlcErrorCode = null);

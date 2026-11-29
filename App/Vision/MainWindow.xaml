@@ -748,6 +748,8 @@
                       <WrapPanel Margin="0,2,0,0">
                         <Button x:Name="McPublishPoseButton" Content="PUBLISH POSE" IsEnabled="False" MinHeight="30" Margin="4,0,7,0" Background="{DynamicResource VDTheme003}" Foreground="{DynamicResource VDTheme004}" Click="McPublishPose_Click" />
                         <Button x:Name="McRefreshButton" Content="REFRESH" IsEnabled="True" MinHeight="30" Margin="4,0,7,0" Background="{DynamicResource VDTheme028}" Foreground="{DynamicResource VDTheme029}" Click="McRefresh_Click" />
+                        <Button x:Name="McSaveConfigButton" Content="SAVE CONFIG" IsEnabled="True" MinHeight="30" Margin="4,0,7,0" Background="{DynamicResource VDTheme028}" Foreground="{DynamicResource VDTheme029}" Click="McSaveConfig_Click" />
+                        <Button x:Name="McLoadConfigButton" Content="LOAD CONFIG" IsEnabled="True" MinHeight="30" Margin="4,0,7,0" Background="{DynamicResource VDTheme028}" Foreground="{DynamicResource VDTheme029}" Click="McLoadConfig_Click" />
                         <Button x:Name="McResetErrorButton" Content="RESET ERROR (M105)" IsEnabled="False" MinHeight="30" Background="{DynamicResource VDTheme028}" Foreground="{DynamicResource VDTheme029}" Click="McResetError_Click" />
                       </WrapPanel>
                       <TextBlock Text="M1000/M105 motion commands require a live slot and an operator at the machine. No PLC or camera command is sent automatically from this page." Foreground="{DynamicResource VDTheme076}" FontWeight="Bold" TextWrapping="Wrap" Margin="4,10,0,0" />

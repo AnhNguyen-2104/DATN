@@ -18,11 +18,13 @@ public partial class MainWindow
     private bool _mcPublishBusy;
     private bool _mcPoseArmed;
     private GantryMcStatus? _dashMcStatus;
+    private GantryCommissioningConfig _commissioning = GantryCommissioningConfig.Uncalibrated();
 
     private void McWindow_Loaded(object sender, RoutedEventArgs e)
     {
         McRefreshButton.IsEnabled = true;
         McPoseArmCheck.IsEnabled = true;
+        LoadCommissioningConfig();
         SetMcOffline("enter the Master/Gantry-confirmed IP and port, then press REFRESH.");
         UpdateMcPublishEnabled();
     }
@@ -309,13 +311,22 @@ public partial class MainWindow
             return;
         }
         var confirm = MessageBox.Show(
-            "Pulse M105 to clear the latched PLC software error (M104)?\n\n" +
+            "Step 1 of 2: clear the latched PLC software error with an M105 pulse?\n\n" +
             "This is a software reset, NOT an emergency stop. Verify the machine is safe " +
             "and the cause is understood before resetting.",
-            "Confirm M105 software reset",
+            "Confirm M105 software reset (1/2)",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes) return;
+
+        var confirmFinal = MessageBox.Show(
+            "Step 2 of 2: pulse M105 now?\n\n" +
+            $"MC {McIpBox.Text.Trim()}:{McPortBox.Text.Trim()} · D120={_dashMcStatus?.ErrorCode}\n" +
+            "The PLC will drop the latched M104 error flag.",
+            "Confirm M105 software reset (2/2)",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (confirmFinal != MessageBoxResult.Yes) return;
 
         McResetErrorButton.IsEnabled = false;
         try
@@ -338,6 +349,16 @@ public partial class MainWindow
     {
         calibration = null;
         error = string.Empty;
+        if (!TryReadCommissioning(out GantryCommissioningConfig config, out error))
+            return false;
+        return config.TryBuildCalibration(out calibration, out error);
+    }
+
+    /// <summary>Reads and validates every commissioning field; also the config to persist.</summary>
+    private bool TryReadCommissioning(out GantryCommissioningConfig config, out string error)
+    {
+        config = _commissioning;
+        error = string.Empty;
         if (!double.TryParse(McCalOffXBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double offX)
             || !double.TryParse(McCalOffYBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double offY)
             || !double.TryParse(McCalThetaBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double theta))
@@ -356,15 +377,74 @@ public partial class MainWindow
             error = "calibration is not marked verified (conveyor→machine not measured).";
             return false;
         }
-        calibration = new GantryCalibration(
-            offX,
-            offY,
-            theta,
-            McCalMirrorXCheck.IsChecked == true,
-            McCalMirrorYCheck.IsChecked == true,
-            verifiedBy,
-            DateTime.UtcNow);
+        if (!int.TryParse(McSpeedBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int speed)
+            || !int.TryParse(McZDownBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zDown)
+            || !int.TryParse(McZSafeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zSafe))
+        {
+            error = "Speed_Approach / Z_Down / Z_Safe must be integers (0.01 mm/min, 0.1 µm).";
+            return false;
+        }
+        if (!GantryProcessLimits.TryCreate(speed, zDown, zSafe, out _, out error))
+            return false;
+        config = new GantryCommissioningConfig
+        {
+            Status = "ĐÃ HIỆU CHUẨN",
+            OffsetXmm = offX,
+            OffsetYmm = offY,
+            ThetaOffsetDeg = theta,
+            MirrorX = McCalMirrorXCheck.IsChecked == true,
+            MirrorY = McCalMirrorYCheck.IsChecked == true,
+            VerifiedBy = verifiedBy,
+            VerifiedUtc = DateTime.UtcNow,
+            SpeedApproach01MmMin = speed,
+            ZDown01Um = zDown,
+            ZSafe01Um = zSafe,
+        };
         return true;
+    }
+
+    private void LoadCommissioningConfig()
+    {
+        _commissioning = GantryCommissioningStore.Load(GantryCommissioningStore.DefaultPath, out string note);
+        ApplyCommissioningToFields(_commissioning);
+        SetMcMessage(note, error: !_commissioning.IsCalibrated);
+    }
+
+    private void ApplyCommissioningToFields(GantryCommissioningConfig config)
+    {
+        McCalOffXBox.Text = config.OffsetXmm?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        McCalOffYBox.Text = config.OffsetYmm?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        McCalThetaBox.Text = config.ThetaOffsetDeg?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        McCalVerifiedByBox.Text = config.VerifiedBy ?? string.Empty;
+        McCalMirrorXCheck.IsChecked = config.MirrorX;
+        McCalMirrorYCheck.IsChecked = config.MirrorY;
+        McCalVerifyCheck.IsChecked = config.IsCalibrated;
+        McSpeedBox.Text = config.SpeedApproach01MmMin?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        McZDownBox.Text = config.ZDown01Um?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        McZSafeBox.Text = config.ZSafe01Um?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+    }
+
+    private void McSaveConfig_Click(object sender, RoutedEventArgs e)
+    {
+        if (!TryReadCommissioning(out GantryCommissioningConfig config, out string error))
+        {
+            SetMcMessage("Save refused: " + error, error: true);
+            return;
+        }
+        if (!GantryCommissioningStore.TrySave(GantryCommissioningStore.DefaultPath, config, out error))
+        {
+            SetMcMessage(error, error: true);
+            return;
+        }
+        _commissioning = config;
+        SetMcMessage("Commissioning saved: " + GantryCommissioningStore.DefaultPath, error: false);
+        UpdateMcPublishEnabled();
+    }
+
+    private void McLoadConfig_Click(object sender, RoutedEventArgs e)
+    {
+        LoadCommissioningConfig();
+        UpdateMcPublishEnabled();
     }
 
     private bool TryReadEndpoint(out string host, out int port, out string error)
@@ -391,24 +471,15 @@ public partial class MainWindow
         limits = new GantryProcessLimits(0, 0, 0);
         error = string.Empty;
         if (!int.TryParse(McSpeedBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int speed)
-            || speed <= 0)
+            || !int.TryParse(McZDownBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zDown)
+            || !int.TryParse(McZSafeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zSafe))
         {
-            error = "Speed_Approach must be a positive integer (0.01 mm/min).";
+            error = "Speed_Approach / Z_Down / Z_Safe must be integers (0.01 mm/min, 0.1 µm).";
             return false;
         }
-        if (!int.TryParse(McZDownBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zDown)
-            || zDown < 0)
-        {
-            error = "Z_Down must be a non-negative integer (0.1 µm).";
+        if (!GantryProcessLimits.TryCreate(speed, zDown, zSafe, out GantryProcessLimits? parsed, out error))
             return false;
-        }
-        if (!int.TryParse(McZSafeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int zSafe)
-            || zSafe < 0)
-        {
-            error = "Z_Safe must be a non-negative integer (0.1 µm).";
-            return false;
-        }
-        limits = new GantryProcessLimits(speed, zDown, zSafe);
+        limits = parsed!;
         return true;
     }
 

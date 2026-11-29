@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -49,6 +50,10 @@ public static class GantryPoseTests
         Run("Publish M104 + D120=501 returns error and releases M1000", PublishErrorCode);
         Run("Publish rejected at pulse (M141/M146/D277) reports rejection", PublishRejectedAtPulse);
         Run("Publish without D276/D202 change is not confirmed", PublishUnconfirmedFails);
+        Run("Limits reject speed 0 / above max / negative Z / Z_Down > Z_Safe", LimitsValidation);
+        Run("Commissioning default blocks calibration and limits", CommissioningUncalibrated);
+        Run("Commissioning JSON round-trips calibration and limits", CommissioningRoundTrip);
+        Run("Commissioning JSON unreadable or unverified stays blocked", CommissioningBadFileBlocked);
         Run("ResetError pulses M105 only when M104 is latched", ResetErrorPulses);
 
         return (passed, failed);
@@ -278,6 +283,102 @@ public static class GantryPoseTests
             return;
         }
         throw new Exception("expected an exception but none was thrown");
+    }
+
+    static void LimitsValidation()
+    {
+        Assert(!GantryProcessLimits.TryCreate(0, 100, 200, out _, out _), "speed 0 accepted");
+        Assert(!GantryProcessLimits.TryCreate(GantryProcessLimits.MaxSpeedApproach01MmMin + 1, 100, 200, out _, out _),
+            "speed above max accepted");
+        Assert(!GantryProcessLimits.TryCreate(1000, -1, 200, out _, out _), "negative Z_Down accepted");
+        Assert(!GantryProcessLimits.TryCreate(1000, 100, -1, out _, out _), "negative Z_Safe accepted");
+        Assert(!GantryProcessLimits.TryCreate(1000, 300, 200, out _, out _), "Z_Down > Z_Safe accepted");
+        Assert(GantryProcessLimits.TryCreate(1000, 200, 200, out var ok, out _) && ok is not null,
+            "valid limits rejected");
+    }
+
+    static void CommissioningUncalibrated()
+    {
+        var config = GantryCommissioningConfig.Uncalibrated();
+        Assert(!config.IsCalibrated, "default must be uncalibrated");
+        Assert(!config.TryBuildCalibration(out _, out string calError), "uncalibrated config built a calibration");
+        Assert(calError.Contains(GantryCommissioningConfig.UncalibratedStatus), "error should say CHƯA HIỆU CHUẨN");
+        Assert(!config.TryBuildLimits(out _, out _), "empty limits were accepted");
+    }
+
+    static void CommissioningRoundTrip()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "gantry-commissioning-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var config = new GantryCommissioningConfig
+            {
+                Status = "ĐÃ HIỆU CHUẨN",
+                OffsetXmm = 12.5,
+                OffsetYmm = -3.25,
+                ThetaOffsetDeg = 0.75,
+                MirrorX = true,
+                MirrorY = false,
+                VerifiedBy = "operator-A",
+                VerifiedUtc = new DateTime(2026, 11, 29, 8, 0, 0, DateTimeKind.Utc),
+                SpeedApproach01MmMin = 1200000,
+                ZDown01Um = 3000,
+                ZSafe01Um = 5000,
+            };
+            Assert(GantryCommissioningStore.TrySave(path, config, out string saveError), "save failed: " + saveError);
+
+            var loaded = GantryCommissioningStore.Load(path, out string note);
+            Assert(note.StartsWith("Loaded"), "load note was: " + note);
+            Assert(loaded.IsCalibrated, "round-tripped config lost calibration");
+            Assert(loaded.OffsetXmm == 12.5 && loaded.OffsetYmm == -3.25 && loaded.ThetaOffsetDeg == 0.75,
+                "offsets changed in round-trip");
+            Assert(loaded.MirrorX && !loaded.MirrorY, "mirror flags changed in round-trip");
+            Assert(loaded.TryBuildCalibration(out var calibration, out _), "round-tripped calibration unusable");
+            Assert(GantryPoseMapping.FromBelt(calibration, 0, 0, 10).Theta001Deg == 1075,
+                "theta offset not applied after round-trip");
+            Assert(loaded.TryBuildLimits(out var limits, out _) && limits!.SpeedApproach01MmMin == 1200000,
+                "limits not restored");
+        }
+        finally
+        {
+            try { File.Delete(path); } catch { }
+        }
+    }
+
+    static void CommissioningBadFileBlocked()
+    {
+        string missing = Path.Combine(Path.GetTempPath(), "gantry-missing-" + Guid.NewGuid().ToString("N") + ".json");
+        var absent = GantryCommissioningStore.Load(missing, out string note);
+        Assert(!absent.IsCalibrated && note.Contains(GantryCommissioningConfig.UncalibratedStatus),
+            "missing file did not stay uncalibrated");
+
+        string bad = Path.Combine(Path.GetTempPath(), "gantry-bad-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            File.WriteAllText(bad, "{ not json");
+            var parsed = GantryCommissioningStore.Load(bad, out string badNote);
+            Assert(!parsed.IsCalibrated, "malformed file produced a calibrated config");
+            Assert(badNote.Contains("unreadable"), "malformed note was: " + badNote);
+        }
+        finally
+        {
+            try { File.Delete(bad); } catch { }
+        }
+
+        var unverified = new GantryCommissioningConfig
+        {
+            Status = GantryCommissioningConfig.UncalibratedStatus,
+            OffsetXmm = 1,
+            OffsetYmm = 2,
+            ThetaOffsetDeg = 0,
+            VerifiedBy = "operator-B",
+            VerifiedUtc = new DateTime(2026, 11, 29, 0, 0, 0, DateTimeKind.Utc),
+            SpeedApproach01MmMin = 100000,
+            ZDown01Um = 100,
+            ZSafe01Um = 200,
+        };
+        Assert(!unverified.IsCalibrated, "CHƯA HIỆU CHUẨN status was treated as calibrated");
+        Assert(!unverified.TryBuildCalibration(out _, out _), "unverified config built a calibration");
     }
 
     static void Assert(bool condition, string message)
