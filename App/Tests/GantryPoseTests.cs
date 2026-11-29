@@ -1,0 +1,261 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using PlateVision50.Mc;
+using PlateVision50.Vision;
+
+namespace PlateVision50.Tests;
+
+/// <summary>
+/// Offline tests for the Gantry pose mapping and MC 3E pose sink.
+/// A scripted in-memory bus records every write; no socket, PLC or camera
+/// is touched.
+/// </summary>
+public static class GantryPoseTests
+{
+    public static (int Passed, int Failed) RunAll()
+    {
+        int passed = 0, failed = 0;
+
+        void Run(string name, Action test)
+        {
+            try
+            {
+                test();
+                passed++;
+                Console.WriteLine("PASS " + name);
+            }
+            catch (Exception ex)
+            {
+                failed++;
+                Console.WriteLine($"FAIL {name}: {ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        Run("GantryPoseMapping 1 mm -> 10000 (0.1 um)", MappingPositive);
+        Run("GantryPoseMapping -12.345 mm -> -123450 (0.1 um)", MappingNegative);
+        Run("GantryPoseMapping theta 45/-45 -> +/-4500", MappingThetaEdges);
+        Run("GantryPoseMapping rejects theta 45.01", MappingThetaTooLarge);
+        Run("GantryPoseMapping rejects NaN", MappingRejectsNaN);
+        Run("GantryPoseMapping rejects int32 overflow", MappingRejectsOverflow);
+        Run("GantryPoseMapping rounds half away from zero", MappingRoundsAwayFromZero);
+        Run("Publish happy path writes D100..D111 then M1000 true/false", PublishHappyPath);
+        Run("Publish refuses M102 busy without D/M1000 writes", PublishBusyRefused);
+        Run("Publish M104 + D120=501 returns error and releases M1000", PublishErrorCode);
+        Run("Publish timeout fails closed and releases M1000", PublishTimeoutReleases);
+        Run("ResetError pulses M105 only when M104 is latched", ResetErrorPulses);
+
+        return (passed, failed);
+    }
+
+    static void MappingPositive()
+    {
+        var pose = GantryPoseMapping.FromBelt(1.0, 1.0, 0.0);
+        Assert(pose.Xc01Um == 10000, $"Xc was {pose.Xc01Um}");
+        Assert(pose.Yc01Um == 10000, $"Yc was {pose.Yc01Um}");
+        Assert(pose.Theta001Deg == 0, $"Theta was {pose.Theta001Deg}");
+    }
+
+    static void MappingNegative()
+    {
+        var pose = GantryPoseMapping.FromBelt(-12.345, -12.345, 0.0);
+        Assert(pose.Xc01Um == -123450, $"Xc was {pose.Xc01Um}");
+        Assert(pose.Yc01Um == -123450, $"Yc was {pose.Yc01Um}");
+    }
+
+    static void MappingThetaEdges()
+    {
+        Assert(GantryPoseMapping.FromBelt(0, 0, 45.0).Theta001Deg == 4500, "45 deg was not 4500");
+        Assert(GantryPoseMapping.FromBelt(0, 0, -45.0).Theta001Deg == -4500, "-45 deg was not -4500");
+    }
+
+    static void MappingThetaTooLarge()
+    {
+        AssertThrows(() => GantryPoseMapping.FromBelt(0, 0, 45.01));
+    }
+
+    static void MappingRejectsNaN()
+    {
+        AssertThrows(() => GantryPoseMapping.FromBelt(double.NaN, 0, 0));
+        AssertThrows(() => GantryPoseMapping.FromBelt(0, double.PositiveInfinity, 0));
+        AssertThrows(() => GantryPoseMapping.FromBelt(0, 0, double.NaN));
+    }
+
+    static void MappingRejectsOverflow()
+    {
+        AssertThrows(() => GantryPoseMapping.FromBelt(300000.0, 0, 0));
+    }
+
+    static void MappingRoundsAwayFromZero()
+    {
+        Assert(GantryPoseMapping.FromBelt(0.00005, -0.00005, 0).Xc01Um == 1, "positive half was not rounded up");
+        Assert(GantryPoseMapping.FromBelt(0.00005, -0.00005, 0).Yc01Um == -1, "negative half was not rounded away");
+    }
+
+    static void PublishHappyPath()
+    {
+        var bus = new ScriptedBus { DoneAfterStart = true };
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var pose = new GantryPose(1000, -2000, 4500);
+        var limits = new GantryProcessLimits(3000000, 40000, 0);
+        var result = sink.Publish(pose, limits, TimeSpan.FromSeconds(2));
+
+        Assert(result.Accepted, "publish was not accepted: " + result.Detail);
+        Assert(bus.WordWrites.Count == 1, $"expected one word write, got {bus.WordWrites.Count}");
+        var write = bus.WordWrites[0];
+        Assert(write.Head == 100, $"word write head was {write.Head}");
+        Assert(write.Words.Length == 12, $"expected 12 words, got {write.Words.Length}");
+
+        ushort[] expected =
+        {
+            1000, 0,
+            unchecked((ushort)(-2000 & 0xFFFF)), unchecked((ushort)((uint)-2000 >> 16)),
+            4500,
+            0,
+            0xC6C0, 0x002D,
+            0x9C40, 0,
+            0, 0,
+        };
+        Assert(write.Words.SequenceEqual(expected),
+            "D words were " + string.Join(",", write.Words.Select(w => "0x" + w.ToString("X4"))));
+
+        var startWrites = bus.BitWrites.Where(b => b.Head == 1000).ToList();
+        Assert(startWrites.Count == 2, $"expected M1000 true+false, got {startWrites.Count}");
+        Assert(startWrites[0].Bits.Length == 1 && startWrites[0].Bits[0], "first M1000 write was not true");
+        Assert(startWrites[1].Bits.Length == 1 && !startWrites[1].Bits[0], "last M1000 write was not false");
+    }
+
+    static void PublishBusyRefused()
+    {
+        var bus = new ScriptedBus();
+        bus.SetBit(102, true);
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1), TimeSpan.FromSeconds(1));
+
+        Assert(!result.Accepted, "busy publish should be refused");
+        Assert(bus.WordWrites.Count == 0, "D words must not be written while M102 is set");
+        Assert(!bus.BitWrites.Any(b => b.Head == 1000), "M1000 must not be written while M102 is set");
+    }
+
+    static void PublishErrorCode()
+    {
+        var bus = new ScriptedBus { ErrorAfterStart = true, ErrorCode = 501 };
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1), TimeSpan.FromSeconds(2));
+
+        Assert(!result.Accepted, "error publish should fail");
+        Assert(result.PlcErrorCode == 501, $"PlcErrorCode was {result.PlcErrorCode}");
+        Assert(bus.BitWrites.Any(b => b.Head == 1000 && b.Bits[0]), "M1000 was never raised");
+        Assert(bus.BitWrites.Last(b => b.Head == 1000).Bits[0] == false, "M1000 was not released");
+        Assert(!bus.BitWrites.Any(b => b.Head == 105), "M105 must never be pulsed automatically");
+    }
+
+    static void PublishTimeoutReleases()
+    {
+        var bus = new ScriptedBus();
+        var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
+
+        var result = sink.Publish(new GantryPose(1, 2, 3), new GantryProcessLimits(1, 1, 1),
+            TimeSpan.FromMilliseconds(120));
+
+        Assert(!result.Accepted, "timeout publish should fail");
+        Assert(bus.BitWrites.Any(b => b.Head == 1000 && b.Bits[0]), "M1000 was never raised");
+        Assert(bus.BitWrites.Last(b => b.Head == 1000).Bits[0] == false, "M1000 was not released on timeout");
+        Assert(!bus.BitWrites.Any(b => b.Head == 105), "M105 must not be pulsed on timeout");
+    }
+
+    static void ResetErrorPulses()
+    {
+        var bus = new ScriptedBus();
+        bus.SetBit(104, true);
+        var sink = new Mc3eGantryPoseSink(bus);
+
+        var result = sink.ResetError();
+        Assert(result.Accepted, "reset should be accepted: " + result.Detail);
+        var pulses = bus.BitWrites.Where(b => b.Head == 105).ToList();
+        Assert(pulses.Count == 2, $"expected two M105 writes, got {pulses.Count}");
+        Assert(pulses[0].Bits[0], "first M105 pulse was not true");
+        Assert(!pulses[1].Bits[0], "second M105 pulse was not false");
+
+        var idle = new ScriptedBus();
+        var idleSink = new Mc3eGantryPoseSink(idle);
+        var idleResult = idleSink.ResetError();
+        Assert(!idleResult.Accepted, "reset without M104 should not be accepted");
+        Assert(idle.BitWrites.Count == 0, "M105 must not be written when M104 is clear");
+    }
+
+    static void AssertThrows(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception)
+        {
+            return;
+        }
+        throw new Exception("expected an exception but none was thrown");
+    }
+
+    static void Assert(bool condition, string message)
+    {
+        if (!condition) throw new Exception(message);
+    }
+
+    sealed class ScriptedBus : IGantryPlcBus
+    {
+        readonly Dictionary<int, bool> _m = new();
+        readonly Dictionary<int, ushort> _d = new();
+
+        public readonly List<(ushort Head, ushort[] Words)> WordWrites = new();
+        public readonly List<(ushort Head, bool[] Bits)> BitWrites = new();
+
+        public bool DoneAfterStart { get; init; }
+        public bool ErrorAfterStart { get; init; }
+        public ushort ErrorCode { get; init; }
+
+        public void SetBit(int address, bool value) => _m[address] = value;
+
+        public ushort[] ReadWords(ushort headDevice, int count)
+        {
+            var result = new ushort[count];
+            for (int i = 0; i < count; i++)
+                result[i] = _d.TryGetValue(headDevice + i, out var value) ? value : (ushort)0;
+            return result;
+        }
+
+        public bool[] ReadBits(ushort headDevice, int count)
+        {
+            var result = new bool[count];
+            for (int i = 0; i < count; i++)
+                result[i] = _m.TryGetValue(headDevice + i, out var value) && value;
+            return result;
+        }
+
+        public void WriteWords(ushort headDevice, ushort[] words)
+        {
+            WordWrites.Add((headDevice, (ushort[])words.Clone()));
+            for (int i = 0; i < words.Length; i++)
+                _d[headDevice + i] = words[i];
+        }
+
+        public void WriteBits(ushort headDevice, bool[] bits)
+        {
+            BitWrites.Add((headDevice, (bool[])bits.Clone()));
+            for (int i = 0; i < bits.Length; i++)
+                _m[headDevice + i] = bits[i];
+
+            if (headDevice != 1000 || bits.Length == 0 || !bits[0]) return;
+            if (DoneAfterStart) _m[1001] = true;
+            if (ErrorAfterStart)
+            {
+                _m[104] = true;
+                _d[120] = ErrorCode;
+            }
+        }
+    }
+}

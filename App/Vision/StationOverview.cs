@@ -5,50 +5,12 @@ using System.Windows.Controls;
 
 namespace PlateVision50;
 
-// Operator station overview: no hardware writes. All data comes from
-// existing camera processing and read-only TwinCAT ADS polling.
+// Operator station overview. TwinCAT/ADS has been removed, so all PLC/I-O
+// fields are explicit offline text; camera tracking remains real local data.
 public partial class MainWindow
 {
     private DateTime _stationLastFrameUtc = DateTime.MinValue;
-    private LineStatus? _lastSensorSnapshot;
     private readonly System.Collections.ObjectModel.ObservableCollection<string> _stationSensorEvents = new();
-
-    private void SensorHistory(string message)
-    {
-        _stationSensorEvents.Insert(0, DateTime.Now.ToString("HH:mm:ss") + "  •  " + message);
-        while (_stationSensorEvents.Count > 80)
-            _stationSensorEvents.RemoveAt(_stationSensorEvents.Count - 1);
-    }
-
-    private void RecordSensorEdges(LineStatus? now)
-    {
-        var old = _lastSensorSnapshot;
-        _lastSensorSnapshot = now;
-        if (now is null)
-        {
-            if (old is not null) SensorHistory("ADS 851 DISCONNECTED / PLC signals unavailable");
-            return;
-        }
-        if (old is null)
-        {
-            SensorHistory("ADS 851 LIVE / signal monitoring started");
-            return;
-        }
-        void Edge(string label,bool oldValue,bool newValue)
-        {
-            if (oldValue!=newValue) SensorHistory(label + ": " + (newValue ? "ON" : "OFF"));
-        }
-        Edge("E-STOP AUX DI0 (non safety-rated)",old.EstopOk,now.EstopOk);
-        Edge("PLC SOFTWARE STOP",old.GlobalStop,now.GlobalStop);
-        Edge("PLC-Q TCP",old.PlcQConnected,now.PlcQConnected);
-        Edge("Gantry Busy",old.GantryBusy,now.GantryBusy);
-        Edge("Gantry Alarm",old.GantryError,now.GantryError);
-        Edge("MD200 RUN DO",old.BeltRun,now.BeltRun);
-        bool wasServo = old.SymbolPresence.TryGetValue("MAIN.bServo_Ready",out var oldOk) && oldOk;
-        bool isServo = now.SymbolPresence.TryGetValue("MAIN.bServo_Ready",out var newOk) && newOk;
-        if (wasServo && isServo) Edge("Servo Ready",old.ServoReady,now.ServoReady);
-    }
-
 
     private void StationFrameReceived()
     {
@@ -62,8 +24,9 @@ public partial class MainWindow
         // crosses the image trigger; no duplicated tracking process.
         OverviewGantryLog.ItemsSource = _auditRows;
         OverviewSensorLog.ItemsSource = _stationSensorEvents;
+        _stationSensorEvents.Insert(0, DateTime.Now.ToString("HH:mm:ss") + "  •  TWINCAT REMOVED / no live telemetry");
         UpdateStationOverviewVision();
-        OverviewGlobalAuthority.Text = "Global START/STOP not commissioned; use the physical E-Stop circuit";
+        OverviewGlobalAuthority.Text = "TWINCAT REMOVED — no live telemetry; use the physical E-Stop circuit";
     }
 
     private void UpdateStationOverviewVision()
@@ -102,69 +65,31 @@ public partial class MainWindow
 
     private void UpdateStationOverviewIoIndicators(LineStatus? status)
     {
-        // ADS port 851 diagnostic snapshot. These are NOT safety-rated I/O indicators.
-        void Pin(System.Windows.Controls.TextBlock element, string label, bool? value, string high="ON",string low="OFF",bool alarmOn=false,bool criticalOff=false)
+        // No ADS transport exists; every indicator states offline explicitly.
+        void Pin(System.Windows.Controls.TextBlock element, string label)
         {
-            element.Text = label + "  |  " + (value == null ? "UNAVAILABLE" : value.Value ? high : low);
-            bool fault = value.HasValue && ((alarmOn && value.Value) || (criticalOff && !value.Value));
-            element.Foreground = DashBrush(value == null ? "#E4C47A" : fault ? "#FF8A85" : value.Value ? "#7FDBC4" : "#B9CAD6");
+            element.Text = label + "  |  TWINCAT REMOVED";
+            element.Foreground = DashBrush("#E4C47A");
         }
-        if (status is null)
-        {
-            Pin(OverviewIoEstop,"ST-1228 DI0 AUX",null);
-            Pin(OverviewIoServo,"SERVO READY",null);
-            Pin(OverviewIoPlcQ,"PLC-Q LINK",null);
-            Pin(OverviewIoGantryBusy,"GANTRY BUSY",null);
-            Pin(OverviewIoGantryAlarm,"GANTRY ALARM",null);
-            Pin(OverviewIoVision,"VISION BRIDGE",null);
-            Pin(OverviewIoBeltDO,"ST-2318 DO0",null);
-            Pin(OverviewIoMd200Cmd,"MD200 START REQ",null);
-            Pin(OverviewIoEncoder,"ST-5114 ENCODER",null);
-            Pin(OverviewIoAo,"ST-4424 AO1",null);
-            return;
-        }
-        bool? Optional(string symbol, bool value) =>
-            status.SymbolPresence.TryGetValue(symbol,out var ok) && ok ? value : null;
-        bool? Encoder = status.SymbolPresence.TryGetValue("MAIN.rConveyorSpeed",out var okSpeed)
-            && okSpeed ? Math.Abs(status.BeltSpeed)>0.01 : null;
-        Pin(OverviewIoEstop,"ST-1228 DI0 AUX",status.EstopOk,"ON","OFF",criticalOff:true);
-        Pin(OverviewIoServo,"SERVO READY",Optional("MAIN.bServo_Ready",status.ServoReady));
-        Pin(OverviewIoPlcQ,"PLC-Q LINK",Optional("MAIN.bPlcQConnected",status.PlcQConnected),"CONNECTED","DISCONNECTED",criticalOff:true);
-        Pin(OverviewIoGantryBusy,"GANTRY BUSY",Optional("MAIN.bGlueCycleBusy",status.GantryBusy));
-        Pin(OverviewIoGantryAlarm,"GANTRY ALARM",Optional("MAIN.bGlueCycleError",status.GantryError),alarmOn:true);
-        Pin(OverviewIoVision,"VISION BRIDGE",Optional("MAIN.bVisionFeedVerified",status.VisionBridgeVerified));
-        Pin(OverviewIoBeltDO,"ST-2318 DO0",status.BeltRun);
-        Pin(OverviewIoMd200Cmd,"MD200 START REQ",status.BeltRequest);
-        Pin(OverviewIoEncoder,"ST-5114 ENCODER",Encoder,"MOVING","STATIONARY");
-        OverviewIoAo.Text=$"ST-4424 AO1  |  {status.AoRaw} RAW";
-        OverviewIoAo.Foreground=DashBrush("#B9CAD6");
+        Pin(OverviewIoEstop,"ST-1228 DI0 AUX");
+        Pin(OverviewIoServo,"SERVO READY");
+        Pin(OverviewIoPlcQ,"PLC-Q LINK");
+        Pin(OverviewIoGantryBusy,"GANTRY BUSY");
+        Pin(OverviewIoGantryAlarm,"GANTRY ALARM");
+        Pin(OverviewIoVision,"VISION BRIDGE");
+        Pin(OverviewIoBeltDO,"ST-2318 DO0");
+        Pin(OverviewIoMd200Cmd,"MD200 START REQ");
+        Pin(OverviewIoEncoder,"ST-5114 ENCODER");
+        OverviewIoAo.Text="ST-4424 AO1  |  TWINCAT REMOVED";
+        OverviewIoAo.Foreground=DashBrush("#E4C47A");
     }
 
     private void UpdateStationOverviewPlc(LineStatus? status)
     {
-        RecordSensorEdges(status);
         UpdateStationOverviewIoIndicators(status);
-        if (status is null)
-        {
-            OverviewSensors.Text = "ADS OFFLINE / input feedback unavailable; machine safety is unverified.";
-            OverviewGantrySensors.Text = "PLC-Q / Gantry / Encoder: OFFLINE";
-            OverviewGlobalAuthority.Text = "ADS OFFLINE · GLOBAL START/STOP NOT WIRED TO PLC";
-            UpdateStationOverviewVision();
-            return;
-        }
-        string BoolState(bool v) => v ? "ON" : "OFF";
-        string Quality(string tag) => status.SymbolPresence.TryGetValue(tag, out var q) && q ? "LIVE" : "READ_FAIL";
-        string servo = Quality("MAIN.bServo_Ready") == "READ_FAIL" ? "READ_FAIL" : BoolState(status.ServoReady);
-        OverviewSensors.Text =
-            $"E-STOP AUX DI0: {BoolState(status.EstopOk)}  |  TwinCAT STOP REQUEST: {BoolState(status.GlobalStop)}  |  " +
-            $"SERVO READY: {servo}  |  MD200 RUN DO: {BoolState(status.BeltRun)}  |  ENCODER: {status.BeltSpeed:F2} mm/s";
-        OverviewGantrySensors.Text =
-            $"PLC-Q TCP: {(status.PlcQConnected ? "CONNECTED" : "DISCONNECTED")}  |  " +
-            $"VISION BRIDGE: {BoolState(status.VisionBridgeVerified)}  |  GANTRY BUSY: {BoolState(status.GantryBusy)}" +
-            $"  |  ALARM: {BoolState(status.GantryError)}";
-        OverviewGlobalAuthority.Text = status.EstopOk && !status.GlobalStop
-            ? "ADS LIVE · GLOBAL START/STOP NOT COMMISSIONED; PHYSICAL E-STOP REQUIRED"
-            : "PLC STOP REQUESTED / E-STOP AUX NOT OK · DO NOT START EQUIPMENT";
+        OverviewSensors.Text = "TWINCAT REMOVED — no live telemetry; machine safety is unverified.";
+        OverviewGantrySensors.Text = "PLC-Q / Gantry / Encoder: TWINCAT REMOVED";
+        OverviewGlobalAuthority.Text = "TWINCAT REMOVED — no live telemetry; global START/STOP not commissioned";
         UpdateStationOverviewVision();
     }
 
@@ -173,13 +98,13 @@ public partial class MainWindow
         var action = (sender as Button)?.Tag?.ToString() ?? "UNKNOWN";
         string details = action switch
         {
-            "START" => "GLOBAL START is not connected to TwinCAT. A commissioned Cmd/Ack handshake and validated interlocks are required for Gantry, SCARA, conveyor and the physical emergency stop. NO PLC COMMAND WAS SENT.",
-            "STOP" => "GLOBAL STOP requires a validated PLC sequence, robot cancellation and conveyor stop acknowledgement. No commissioned global stop tag exists. NO PLC COMMAND WAS SENT.",
-            "ESTOP" => "THIS IS NOT AN EMERGENCY-STOP CONTROL. In danger, use the PHYSICAL E-STOP button on the machine. This UI only monitors auxiliary DI0 feedback and cannot remove hazardous energy.",
+            "START" => "GLOBAL START is not connected: TwinCAT/ADS has been removed. A commissioned MC/PLC handshake and validated interlocks are required for Gantry, SCARA, conveyor and the physical emergency stop. NO COMMAND WAS SENT.",
+            "STOP" => "GLOBAL STOP requires a validated MC/PLC sequence, robot cancellation and conveyor stop acknowledgement. No commissioned global stop exists. NO COMMAND WAS SENT.",
+            "ESTOP" => "THIS IS NOT AN EMERGENCY-STOP CONTROL. In danger, use the PHYSICAL E-STOP button on the machine. This UI cannot remove hazardous energy.",
             _ => "No command."
         };
         var stamp = DateTime.Now.ToString("HH:mm:ss");
-        OverviewRecentEvent.Text = $"{stamp} · HMI REQUEST {action}: NOT SENT TO PLC";
+        OverviewRecentEvent.Text = $"{stamp} · HMI REQUEST {action}: NOT SENT";
         MessageBox.Show(details, "DATN / Global Command Information",
             MessageBoxButton.OK, MessageBoxImage.Warning);
     }
@@ -193,7 +118,6 @@ public partial class MainWindow
 
     private void StationVisionStart_Click(object sender, RoutedEventArgs e)
     {
-        // Existing image-only handler disarms guarded ADS benchmark writes.
         StartTracking_Click(sender, e);
         UpdateStationOverviewVision();
     }
