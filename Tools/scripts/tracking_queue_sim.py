@@ -145,6 +145,10 @@ class TrackQueue:
         self.m142_empty = True
         self.m146_overflow_latch = False
         self._refresh_derived()
+        # --- timeout/abort job (M147): D287=1 nhung M145=0 qua 2 s ---
+        self.job_invalid_ticks = 0     # iJobInvalidTicks, tick 100 ms
+        self.m147_abort_pulse = False  # M147 xung 1 scan
+        self.last_abort_code = 0       # D288
 
     def _refresh_derived(self):
         self.m141_full = (self.count == 8)
@@ -186,6 +190,32 @@ class TrackQueue:
         self.job = None
         self.job_valid = 0
         self._refresh_derived()
+
+    def tick_100ms(self, job_geometry_ready):
+        """Mô phỏng TC4/TS4: mỗi tick 100 ms, abort job nếu D287=1 và M145=0 >= 20 tick.
+
+        Trả về True nếu tick này abort một job.
+        """
+        invalid = (self.job_valid == 1) and (not job_geometry_ready)
+        if not invalid:
+            self.job_invalid_ticks = 0
+            self.m147_abort_pulse = False
+            return False
+        self.job_invalid_ticks += 1
+        if self.job_invalid_ticks >= 20:      # 2 s
+            if self.count > 0:
+                self.states[self.head] = 3    # 3 = aborted
+                self.slots[self.head] = None
+                self.head = (self.head + 1) % QUEUE_N
+                self.count -= 1
+            self.job = None
+            self.job_valid = 0
+            self.last_abort_code = 507        # 507: pose/geometry khong hop le
+            self.m147_abort_pulse = True
+            self.job_invalid_ticks = 0
+            self._refresh_derived()
+            return True
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -404,6 +434,66 @@ def table_queue_cases():
                 "3e: theta=180 V{} sai số {:.6f} > tol".format(i + 1, err))
     print("  -> 180/-180 wrap OK, đỉnh trùng tính tay (<= {:.3f} mm)".format(TOL_MM))
     print()
+# ---------------------------------------------------------------------------
+def table_abort():
+    print("=" * 78)
+    print("[MÔ PHỎNG] BẢNG 4 — Timeout/abort job khi pose/geometry không hợp lệ (M145=0)")
+    print("[MÔ PHỎNG]   Quy tắc: D287=1 AND M145=0 liên tục >= 20 tick 100 ms (2 s)")
+    print("[MÔ PHỎNG]   -> bỏ job, head++, count--, D287=0, D288=507, M147 xung 1 scan.")
+    print()
+
+    q = TrackQueue()
+    q.enqueue(-300.0, 85.0, 0.0, 0)      # vật A hợp lệ
+    q.enqueue(10.0, 85.0, 0.0, 0)        # vật B (sẽ là job lỗi)
+    print("  enqueue 2 vật: count={}, head={}, tail={}".format(q.count, q.head, q.tail))
+    job_a = q.admit()
+    require(job_a is not None, "4a: admit vật A")
+    print("  admit A: Xc={:.1f}, count={}".format(job_a["Xc"], q.count))
+    # A chấm xong bình thường
+    q.complete()
+    print("  complete A: count={}, head={}".format(q.count, q.head))
+
+    job_b = q.admit()
+    require(job_b is not None, "4b: admit vật B")
+    print("  admit B: Xc={:.1f}, job_valid={}".format(job_b["Xc"], q.job_valid))
+
+    # M145=0 (pose B không hợp lệ): đếm tick
+    aborted_at = None
+    abort_pulse = False
+    for t in range(1, 26):
+        did = q.tick_100ms(job_geometry_ready=False)
+        if t in (1, 19, 20, 21):
+            print("    tick {:>2} ({} ms): job_invalid_ticks={}, abort={}".format(
+                t, t * 100, q.job_invalid_ticks, did))
+        if did and aborted_at is None:
+            aborted_at = t
+            abort_pulse = q.m147_abort_pulse
+    require(aborted_at == 20, "4c: phải abort đúng tick 20 (2 s); abort tại {}".format(aborted_at))
+    require(q.job_valid == 0 and q.count == 0, "4c: sau abort job_valid=0, count=0")
+    require(q.last_abort_code == 507, "4c: D288 phải = 507; nhận {}".format(q.last_abort_code))
+    require(abort_pulse, "4c: M147 phải xung TRUE ở tick abort")
+    print("  -> abort tại tick 20 (2.0 s), count=0, job_valid=0, D288={}, M147=1".format(
+        q.last_abort_code))
+
+    # M145=1 trong lúc chờ -> reset đếm, không abort
+    q2 = TrackQueue()
+    q2.enqueue(10.0, 85.0, 0.0, 0)
+    q2.admit()
+    aborted = False
+    for t in range(1, 41):
+        ready = (t % 10 != 0)          # cứ mỗi 10 tick lại có 1 tick M145=1
+        if q2.tick_100ms(job_geometry_ready=ready):
+            aborted = True
+    require(not aborted and q2.job_valid == 1,
+            "4d: M145 dao động phải reset bộ đếm, không abort")
+    print("  4d) M145 chập chờn (1 tick mỗi 10) -> không abort, job giữ nguyên (OK)")
+    print()
+
+    # tick sau abort phải hạ M147 (xung 1 scan)
+    q.tick_100ms(job_geometry_ready=False)
+    require(not q.m147_abort_pulse, "4e: M147 phải về FALSE ở scan kế tiếp")
+    print("  4e) Scan kế tiếp: M147=FALSE (xung 1 scan) (OK)")
+    print()
 
 
 # ---------------------------------------------------------------------------
@@ -427,6 +517,7 @@ def main():
     table_objects()
     table_angles()
     table_queue_cases()
+    table_abort()
 
     print("=" * 78)
     if FAILURES:

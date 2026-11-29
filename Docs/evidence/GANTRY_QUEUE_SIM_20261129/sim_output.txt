@@ -107,4 +107,22 @@
   -> 180/-180 wrap OK, đỉnh trùng tính tay (<= 0.001 mm)
 
 ==============================================================================
+[MÔ PHỎNG] BẢNG 4 — Timeout/abort job khi pose/geometry không hợp lệ (M145=0)
+[MÔ PHỎNG]   Quy tắc: D287=1 AND M145=0 liên tục >= 20 tick 100 ms (2 s)
+[MÔ PHỎNG]   -> bỏ job, head++, count--, D287=0, D288=507, M147 xung 1 scan.
+
+  enqueue 2 vật: count=2, head=0, tail=2
+  admit A: Xc=-300.0, count=2
+  complete A: count=1, head=1
+  admit B: Xc=10.0, job_valid=1
+    tick  1 (100 ms): job_invalid_ticks=1, abort=False
+    tick 19 (1900 ms): job_invalid_ticks=19, abort=False
+    tick 20 (2000 ms): job_invalid_ticks=0, abort=True
+    tick 21 (2100 ms): job_invalid_ticks=0, abort=False
+  -> abort tại tick 20 (2.0 s), count=0, job_valid=0, D288=507, M147=1
+  4d) M145 chập chờn (1 tick mỗi 10) -> không abort, job giữ nguyên (OK)
+
+  4e) Scan kế tiếp: M147=FALSE (xung 1 scan) (OK)
+
+==============================================================================
 [MÔ PHỎNG] KẾT QUẢ: PASS — tất cả assert đạt (exit 0)

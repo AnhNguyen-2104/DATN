@@ -9,6 +9,7 @@
 
 M143 := FALSE;                           (* xung 1 scan, set lai khi enqueue *)
 M144 := FALSE;                           (* xung 1 scan, set lai khi admit *)
+M147 := FALSE;                           (* xung 1 scan khi abort job *)
 
 IF SM402 OR NOT bInit THEN
     MOV(TRUE, 0, D274);
@@ -29,6 +30,8 @@ IF SM402 OR NOT bInit THEN
     M143 := FALSE;
     M144 := FALSE;
     M146 := FALSE;
+    MOV(TRUE, 0, D288);                  (* ma loi queue gan nhat *)
+    iJobInvalidTicks := 0;
     bM1000Q_Old := M1000;
     bInit := TRUE;
 END_IF;
@@ -40,6 +43,8 @@ IF M105 THEN
     MOV(TRUE, 0, D276);
     MOV(TRUE, 0, D287);
     M146 := FALSE;
+    MOV(TRUE, 0, D288);
+    iJobInvalidTicks := 0;
 ELSE
     (* ENQUEUE khi canh len M1000 *)
     IF M1000 AND NOT bM1000Q_Old THEN
@@ -81,6 +86,7 @@ ELSE
             7: DMOV(TRUE, D266, D280); DMOV(TRUE, D268, D282); MOV(TRUE, D270, D284); DMOV(TRUE, D272, D285); MOV(TRUE, 2, D271);
         END_CASE;
         MOV(TRUE, 1, D287);
+        MOV(TRUE, 0, D288);              (* xoa ma loi khi nhan job moi *)
         M144 := TRUE;
     END_IF;
 
@@ -105,6 +111,38 @@ ELSE
             SUB(TRUE, D276, 1, D276);
         END_IF;
         MOV(TRUE, 0, D287);
+    END_IF;
+    (* TIMEOUT JOB: D287=1 nhung M145=0 (pose/geometry khong hop le) qua 2 s -> abort *)
+    bJobInvalid := (D287 = 1) AND NOT M145;
+    OUTH_T(bJobInvalid, TC4, 10);        (* 100 ms *)
+    IF TS4 THEN
+        RST(TRUE, TC4);
+        iJobInvalidTicks := iJobInvalidTicks + 1;
+        IF iJobInvalidTicks >= 20 THEN   (* 2 s *)
+            CASE D274 OF
+                0: MOV(TRUE, 3, D215);
+                1: MOV(TRUE, 3, D223);
+                2: MOV(TRUE, 3, D231);
+                3: MOV(TRUE, 3, D239);
+                4: MOV(TRUE, 3, D247);
+                5: MOV(TRUE, 3, D255);
+                6: MOV(TRUE, 3, D263);
+                7: MOV(TRUE, 3, D271);
+            END_CASE;
+            IF D274 < 7 THEN
+                ADD(TRUE, D274, 1, D274);
+            ELSE
+                MOV(TRUE, 0, D274);
+            END_IF;
+            SUB(TRUE, D276, 1, D276);
+            MOV(TRUE, 0, D287);
+            MOV(TRUE, 507, D288);        (* 507: job pose/geometry khong hop le, timeout *)
+            M147 := TRUE;                (* bao WPF: job bi bo *)
+            iJobInvalidTicks := 0;
+        END_IF;
+    END_IF;
+    IF NOT bJobInvalid THEN
+        iJobInvalidTicks := 0;
     END_IF;
 END_IF;
 

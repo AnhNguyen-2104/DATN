@@ -46,6 +46,7 @@ Với thứ tự này, Queue nạp job -> Geometry tính đỉnh -> Tracking ti�
 | `D284` | iJobTheta |
 | `D285..D286` | dJobCountTrig (count lúc enqueue) |
 | `D287` | iJobValid (0/1) |
+| `D288` | iJobAbortCode (0 = không có; 507 = job pose/geometry không hợp lệ, timeout) |
 
 ### 2.3. Geometry
 
@@ -62,6 +63,7 @@ Với thứ tự này, Queue nạp job -> Geometry tính đỉnh -> Tracking ti�
 | `M144` | bJobLoadedPulse (1 scan) |
 | `M145` | bGeomReady |
 | `M146` | bQueueOverflow (latch; M105 reset) |
+| `M147` | bJobAbort (Tracking->Queue abort, xung 1 scan) |
 | `M148` | bJobDone (Tracking -> Queue, 1 scan) |
 
 Đã kiểm không trùng: M140..M148, D202, D210..D287, D146..D147 không được dùng bởi `Robot_GANTRY` hiện tại hay các tài liệu SCARA (M120..M131 là vùng ABS_Home).
@@ -129,6 +131,15 @@ Sai số tuyệt đối lớn nhất so với tính tay (ma trận quay): **0.00
 - `v=0`: vật không bao giờ vào vùng (`t_enter=None`).
 - Theta ±180/540 chuẩn hoá về 180.00°, 4 đỉnh trùng tính tay.
 
+### 5.4. Timeout/abort job lỗi (`M147`, `D288=507`)
+
+Quy tắc: `D287=1` AND `M145=0` liên tục **≥ 20 tick 100 ms (2 s)** -> Track_Queue bỏ job: `SlotState(head)=3`, `head++`, `count--`, `D287=0`, `D288=507`, `M147` xung 1 scan. Ai xoá job: **Track_Queue** (không phải Tracking, không phải WPF). Tracking chỉ chờ `D287`; nếu job bị bỏ trước khi Tracking nhận, nó đơn giản thấy `D287=0`.
+
+- Harness: abort đúng tick 20 (2.000 s); `count=0`, `job_valid=0`, `D288=507`, `M147=1`.
+- `M145` chập chờn (1 tick/10) -> bộ đếm reset, không abort.
+- Scan kế tiếp `M147=FALSE`.
+- WPF đọc `D288`/`M147` để biết job bị bỏ; mã 507 tách biệt với 501/502/503 (pose sai ngay) và 901/905 (hardware/watchdog).
+
 ---
 
 ## 6. Giả định và phần CHƯA XÁC MINH
@@ -137,7 +148,7 @@ Sai số tuyệt đối lớn nhất so với tính tay (ma trận quay): **0.00
 - **`REAL_TO_DINT` giả định làm tròn** (round half away from zero); harness dùng `round()`. Nếu GX cắt cụt (truncate), sai số ≤ 1 đơn vị 0.1 µm — cần xác nhận khi build.
 - **QD62D chưa lắp**; encoder ảo chỉ là test, không thay thế phần cứng. `M140` mặc định FALSE.
 - **Handshake vision thay đổi:** `M1000` nay là **xung enqueue** (1 vật/lần, có thể hạ ngay sau khi enqueue); không cần giữ tới `M1001`. Phía vision/app chưa cập nhật — CHƯA XÁC MINH.
-- **Deadlock tiềm ẩn:** nếu job có pose không hợp lệ (`M122=0`) thì `D287` giữ 1 và Queue không nhận job mới; watchdog 15 s chỉ chạy khi `bJobActive`. Cần cơ chế timeout/abort khi jobs lỗi (đề xuất mốc sau).
+- **Deadlock đã xử lý:** job có pose không hợp lệ (`M145=0`) được Track_Queue bỏ sau 2 s (`D288=507`, `M147`), không còn giữ `D287` vô hạn. Xem §5.4.
 - **`D146..D147`** đặt default 200000 ở first scan; nếu vận hành muốn nửa cạnh khác phải ghi sau khi PLC chạy (hoặc sửa default).
 - Harness mô phỏng đúng công thức, **không chạy ST thật**; số liệu là `[MÔ PHỎNG]`.
 - Track_Queue dùng `CASE` trải 8 slot (không index động) để hợp cú pháp GX.
@@ -148,14 +159,15 @@ Sai số tuyệt đối lớn nhất so với tính tay (ma trận quay): **0.00
 
 | Tệp | Dòng | SHA-256 |
 |---|---:|---|
-| `PLC/Mitsubishi/Track_Queue.st` (mới) | 116 | `1938634ce1c61cdfacd53814629bd1ecb06c1f01b300d41f6028133305470b2b` |
+| `PLC/Mitsubishi/Track_Queue.st` | 154 | `6424a0eea8680d858df9b19e89c9b62ca2fdba74dc49f68ecaa7291bca5125b0` |
 | `PLC/Mitsubishi/Track_Encoder.st` | 81 | `13ae04bac53a555aa01cfddbc26caa642fe270419d1052cc86094e36b500c6fc` |
 | `PLC/Mitsubishi/Track_Geometry.st` | 59 | `5527dc98f458da06c0339b5014c7d93d7632afe309800e3cd7274f660f3a9841` |
 | `PLC/Mitsubishi/Tracking_4V_QD62.st` | 302 | `242b989315bd1fe4e456a2672b958535ce55e649fca72bb844aa5a68925a6004` |
-| `Tools/scripts/tracking_queue_sim.py` | 442 | `3cca9c7c901dbe41ec8bd27106ea4095533b2fe2891716c76d5bd4802928abfe` |
-| `Docs/evidence/GANTRY_QUEUE_SIM_20261129/sim_output.txt` | 110 | (output harness, exit 0) |
+| `Tools/scripts/tracking_queue_sim.py` | 533 | `d30df6bcc68271717f74d0fc8c6388853fb078b0981fa3c5ad730f228a50fe5d` |
+| `Docs/evidence/GANTRY_QUEUE_SIM_20261129/sim_output.txt` | 128 | `0351130efe8e9f7bb8842414806d79b0b04e7e7a7bf2d07c1e29c41f4fe70c10` |
 
 Label CSV: `Track_Queue_labels.csv` (mới), `Track_Encoder_labels.csv`, `Track_Geometry_labels.csv`, `Tracking_4V_QD62_labels.csv` (đã bỏ `bM100_Old` không còn dùng).
+`Track_Queue.st` tăng lên 154 dòng do thêm khối timeout/abort (`TC4`, `M147`, `D288`); `Track_Queue_labels.csv` thêm `bJobInvalid`, `iJobInvalidTicks`.
 
 ---
 
@@ -165,4 +177,53 @@ Label CSV: `Track_Queue_labels.csv` (mới), `Track_Encoder_labels.csv`, `Track_
 2. Import label CSV; `Rebuild All` tới `Error: 0, Warning: 0`.
 3. Xác nhận `REAL_TO_DINT` làm tròn; nếu không, thêm bù ±0.5.
 4. Cập nhật phía vision: `M1000` là xung enqueue; đọc `M1001/M103` theo từng job.
-5. Thêm timeout/abort cho job có pose lỗi.
+5. Timeout/abort job lỗi: **đã code** (`M147`/`D288=507`), xem §5.4; cần build GX xác nhận `OUTH_T` với `TC4`.
+6. Tuỳ chọn speed/Z theo từng slot: xem §9 (chưa code, chờ chốt).
+
+---
+
+## 9. Đề xuất: speed/Z theo từng slot (CHƯA code, chờ chốt)
+
+### 9.1. Vấn đề
+
+Hiện `D106..D111` (Speed_Approach, Z_Down, Z_Safe) là **global**: Tracking đọc một lần khi nhận job. Nếu WPF đổi speed/Z cho vật kế tiếp trong lúc vật hiện tại đang chấm, job sau có thể dùng nhầm giá trị. Nếu mọi vật cùng speed/Z thì không cần làm gì.
+
+### 9.2. Phương án A — mở rộng slot (khuyến nghị)
+
+Đổi stride từ 8 -> **14** words, base giữ `D210`, N=8: slot 7 kết thúc `D210+8*14-1 = D321`.
+
+| Offset | Field |
+|---:|---|
+| +0..1 | Xc DINT |
+| +2..3 | Yc DINT |
+| +4 | Theta INT |
+| +5 | SlotState INT |
+| +6..7 | CountAtEnqueue DINT |
+| +8..9 | Speed_Approach DINT (0.01 mm/min) |
+| +10..11 | Z_Down DINT (0.1 µm) |
+| +12..13 | Z_Safe DINT (0.1 µm) |
+
+Con trỏ dời: head `D322`, tail `D323`, count `D324`, overflow `D325`, abort code `D326`; mirror count `D202` giữ nguyên. Job block dời: `D328..D336` (Xc, Yc, Theta, CountTrig, Valid, Speed, ZDown, ZSafe). Cần kiểm lại vùng `D322..D336` trống (đã trống tới `D3000`).
+
+Ưu: mỗi vật mang đủ dữ liệu, Tracking không phụ thuộc thời điểm WPF ghi. Nhược: đổi toàn bộ địa chỉ queue/job, WPF phải ghi thêm 3 DINT khi enqueue; mọi tài liệu/tool đang dùng D274..D288 phải cập nhật.
+
+### 9.3. Phương án B — bảng song song (ít xáo trộn)
+
+Giữ nguyên slot 8 words và con trỏ; thêm 3 mảng song song, mỗi mảng 8 DINT = 16 words:
+
+- `D340..D355` Speed_Approach (slot i tại `D340+2i`).
+- `D356..D371` Z_Down (`D356+2i`).
+- `D372..D387` Z_Safe (`D372+2i`).
+
+
+Enqueue ghi thêm 3 giá trị tại index `wTail`; admit copy vào job (thêm `D290..D295`). Ưu: slot/pointer hiện tại không đổi, WPF chỉ thêm 3 vùng ghi. Nhược: 3 mảng rời, dễ lệch index nếu sau này đổi N; cần CASE trải thêm 8 nhánh mỗi mảng.
+
+### 9.4. Ảnh hưởng WPF
+
+- Phương án A: enqueue ghi `D100..D111` (đủ 12 words) thay vì `D100..D104`; xác nhận bằng `D324`/`D202`.
+- Phương án B: enqueue ghi `D100..D104` + 3 giá trị vào `D340+2i`, `D356+2i`, `D372+2i`; xác nhận bằng `D276`/`D202` như hiện tại.
+- Cả hai: WPF vẫn dùng xung `M1000`, không ghi con trỏ.
+
+### 9.5. Khuyến nghị
+
+Phương án A nếu chấp nhận đổi bản đồ địa chỉ một lần (sạch, một nguồn dữ liệu); Phương án B nếu muốn giữ tương thích ngược với WPF đang code. **Chưa code** — chờ chủ chốt.
