@@ -40,6 +40,8 @@ public static class GantryPoseTests
         Run("GantryPoseMapping rejects NaN", MappingRejectsNaN);
         Run("GantryPoseMapping rejects int32 overflow", MappingRejectsOverflow);
         Run("GantryPoseMapping rounds half away from zero", MappingRoundsAwayFromZero);
+        Run("GantryPoseMapping requires a verified calibration", MappingRequiresCalibration);
+        Run("GantryPoseMapping applies offset, mirror and rotation", MappingAppliesCalibration);
         Run("Publish happy path writes D100..D105 and pulses M1000", PublishHappyPath);
         Run("Publish refuses full queue M141 without writes", PublishQueueFullRefused);
         Run("Publish refuses stuck M1000 without writes", PublishStuckStartRefused);
@@ -52,9 +54,13 @@ public static class GantryPoseTests
         return (passed, failed);
     }
 
+    static GantryCalibration Cal(double offX = 0, double offY = 0, double theta = 0,
+        bool mirrorX = false, bool mirrorY = false) =>
+        new(offX, offY, theta, mirrorX, mirrorY, "test", new DateTime(2026, 11, 29, 0, 0, 0, DateTimeKind.Utc));
+
     static void MappingPositive()
     {
-        var pose = GantryPoseMapping.FromBelt(1.0, 1.0, 0.0);
+        var pose = GantryPoseMapping.FromBelt(Cal(), 1.0, 1.0, 0.0);
         Assert(pose.Xc01Um == 10000, $"Xc was {pose.Xc01Um}");
         Assert(pose.Yc01Um == 10000, $"Yc was {pose.Yc01Um}");
         Assert(pose.Theta001Deg == 0, $"Theta was {pose.Theta001Deg}");
@@ -62,38 +68,61 @@ public static class GantryPoseTests
 
     static void MappingNegative()
     {
-        var pose = GantryPoseMapping.FromBelt(-12.345, -12.345, 0.0);
+        var pose = GantryPoseMapping.FromBelt(Cal(), -12.345, -12.345, 0.0);
         Assert(pose.Xc01Um == -123450, $"Xc was {pose.Xc01Um}");
         Assert(pose.Yc01Um == -123450, $"Yc was {pose.Yc01Um}");
     }
 
     static void MappingThetaEdges()
     {
-        Assert(GantryPoseMapping.FromBelt(0, 0, 45.0).Theta001Deg == 4500, "45 deg was not 4500");
-        Assert(GantryPoseMapping.FromBelt(0, 0, -45.0).Theta001Deg == -4500, "-45 deg was not -4500");
+        Assert(GantryPoseMapping.FromBelt(Cal(), 0, 0, 45.0).Theta001Deg == 4500, "45 deg was not 4500");
+        Assert(GantryPoseMapping.FromBelt(Cal(), 0, 0, -45.0).Theta001Deg == -4500, "-45 deg was not -4500");
     }
 
     static void MappingThetaTooLarge()
     {
-        AssertThrows(() => GantryPoseMapping.FromBelt(0, 0, 45.01));
+        AssertThrows(() => GantryPoseMapping.FromBelt(Cal(), 0, 0, 45.01));
     }
 
     static void MappingRejectsNaN()
     {
-        AssertThrows(() => GantryPoseMapping.FromBelt(double.NaN, 0, 0));
-        AssertThrows(() => GantryPoseMapping.FromBelt(0, double.PositiveInfinity, 0));
-        AssertThrows(() => GantryPoseMapping.FromBelt(0, 0, double.NaN));
+        AssertThrows(() => GantryPoseMapping.FromBelt(Cal(), double.NaN, 0, 0));
+        AssertThrows(() => GantryPoseMapping.FromBelt(Cal(), 0, double.PositiveInfinity, 0));
+        AssertThrows(() => GantryPoseMapping.FromBelt(Cal(), 0, 0, double.NaN));
     }
 
     static void MappingRejectsOverflow()
     {
-        AssertThrows(() => GantryPoseMapping.FromBelt(300000.0, 0, 0));
+        AssertThrows(() => GantryPoseMapping.FromBelt(Cal(), 300000.0, 0, 0));
     }
 
     static void MappingRoundsAwayFromZero()
     {
-        Assert(GantryPoseMapping.FromBelt(0.00005, -0.00005, 0).Xc01Um == 1, "positive half was not rounded up");
-        Assert(GantryPoseMapping.FromBelt(0.00005, -0.00005, 0).Yc01Um == -1, "negative half was not rounded away");
+        Assert(GantryPoseMapping.FromBelt(Cal(), 0.00005, -0.00005, 0).Xc01Um == 1, "positive half was not rounded up");
+        Assert(GantryPoseMapping.FromBelt(Cal(), 0.00005, -0.00005, 0).Yc01Um == -1, "negative half was not rounded away");
+    }
+
+    static void MappingRequiresCalibration()
+    {
+        AssertThrows(() => GantryPoseMapping.FromBelt(null, 1, 1, 0));
+        var unverified = new GantryCalibration(0, 0, 0, false, false, "", default);
+        AssertThrows(() => GantryPoseMapping.FromBelt(unverified, 1, 1, 0));
+    }
+
+    static void MappingAppliesCalibration()
+    {
+        var offset = GantryPoseMapping.FromBelt(Cal(offX: 10, offY: -5), 1, 2, 0);
+        Assert(offset.Xc01Um == 110000 && offset.Yc01Um == -30000,
+            $"offset gave Xc={offset.Xc01Um} Yc={offset.Yc01Um}");
+
+        var mirrored = GantryPoseMapping.FromBelt(Cal(mirrorX: true), 1, 2, 0);
+        Assert(mirrored.Xc01Um == -10000 && mirrored.Yc01Um == 20000,
+            $"mirror gave Xc={mirrored.Xc01Um} Yc={mirrored.Yc01Um}");
+
+        var rotated = GantryPoseMapping.FromBelt(Cal(theta: 90), 1, 0, 10);
+        Assert(rotated.Xc01Um == 0 && rotated.Yc01Um == 10000,
+            $"rotation gave Xc={rotated.Xc01Um} Yc={rotated.Yc01Um}");
+        Assert(rotated.Theta001Deg == 1000, $"theta offset gave {rotated.Theta001Deg}");
     }
 
     static void PublishHappyPath()

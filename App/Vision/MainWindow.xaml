@@ -717,12 +717,38 @@
                           <TextBox x:Name="McZSafeBox" Text="" Width="110" />
                         </StackPanel>
                       </WrapPanel>
+                      <TextBlock Text="CONVEYOR → MACHINE CALIBRATION (required before publish)" Style="{StaticResource SectionHeading}" FontSize="13" Margin="4,10,0,4" />
+                      <WrapPanel Margin="0,2,0,6">
+                        <StackPanel Margin="4,0,14,0">
+                          <TextBlock Text="Offset X (mm)" Style="{StaticResource FieldLabel}" />
+                          <TextBox x:Name="McCalOffXBox" Text="" Width="110" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,14,0">
+                          <TextBlock Text="Offset Y (mm)" Style="{StaticResource FieldLabel}" />
+                          <TextBox x:Name="McCalOffYBox" Text="" Width="110" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,14,0">
+                          <TextBlock Text="Theta offset (deg)" Style="{StaticResource FieldLabel}" />
+                          <TextBox x:Name="McCalThetaBox" Text="" Width="110" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,14,0">
+                          <TextBlock Text="Verified by" Style="{StaticResource FieldLabel}" />
+                          <TextBox x:Name="McCalVerifiedByBox" Text="" Width="140" />
+                        </StackPanel>
+                      </WrapPanel>
+                      <WrapPanel Margin="4,0,0,6">
+                        <CheckBox x:Name="McCalMirrorXCheck" Content="Mirror X" Foreground="{DynamicResource VDTheme072}" Margin="0,0,16,0" />
+                        <CheckBox x:Name="McCalMirrorYCheck" Content="Mirror Y" Foreground="{DynamicResource VDTheme072}" Margin="0,0,16,0" />
+                        <CheckBox x:Name="McCalVerifyCheck" Content="Calibration measured and verified (blocks publish until checked)" Foreground="{DynamicResource VDTheme072}" />
+                      </WrapPanel>
+                      <TextBlock Text="There is no default transform: publish stays blocked until this calibration is entered, marked verified and a name is given." Foreground="{DynamicResource VDTheme076}" FontWeight="Bold" TextWrapping="Wrap" Margin="4,0,0,8" />
                       <TextBlock Text="IP/port must be confirmed by Master/Gantry before any write. M1000/M105 require a live slot and an operator at the machine." Foreground="{DynamicResource VDTheme076}" FontWeight="Bold" TextWrapping="Wrap" Margin="4,2,0,4" />
                       <TextBlock x:Name="McStatusText" Text="NOT CONNECTED — MC client in progress" Foreground="{DynamicResource VDTheme014}" TextWrapping="Wrap" Margin="2,8,0,10" />
                       <CheckBox x:Name="McPoseArmCheck" IsEnabled="True" Content="Arm pose publish (one shot, requires live slot)" Foreground="{DynamicResource VDTheme072}" Margin="6,3,0,9" Checked="McPoseArm_Checked" Unchecked="McPoseArm_Unchecked" />
                       <WrapPanel Margin="0,2,0,0">
                         <Button x:Name="McPublishPoseButton" Content="PUBLISH POSE" IsEnabled="False" MinHeight="30" Margin="4,0,7,0" Background="{DynamicResource VDTheme003}" Foreground="{DynamicResource VDTheme004}" Click="McPublishPose_Click" />
-                        <Button x:Name="McRefreshButton" Content="REFRESH" IsEnabled="True" MinHeight="30" Background="{DynamicResource VDTheme028}" Foreground="{DynamicResource VDTheme029}" Click="McRefresh_Click" />
+                        <Button x:Name="McRefreshButton" Content="REFRESH" IsEnabled="True" MinHeight="30" Margin="4,0,7,0" Background="{DynamicResource VDTheme028}" Foreground="{DynamicResource VDTheme029}" Click="McRefresh_Click" />
+                        <Button x:Name="McResetErrorButton" Content="RESET ERROR (M105)" IsEnabled="False" MinHeight="30" Background="{DynamicResource VDTheme028}" Foreground="{DynamicResource VDTheme029}" Click="McResetError_Click" />
                       </WrapPanel>
                       <TextBlock Text="M1000/M105 motion commands require a live slot and an operator at the machine. No PLC or camera command is sent automatically from this page." Foreground="{DynamicResource VDTheme076}" FontWeight="Bold" TextWrapping="Wrap" Margin="4,10,0,0" />
                     </StackPanel>

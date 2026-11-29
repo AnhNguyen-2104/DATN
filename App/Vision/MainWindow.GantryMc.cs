@@ -17,6 +17,7 @@ public partial class MainWindow
     private bool _mcPollBusy;
     private bool _mcPublishBusy;
     private bool _mcPoseArmed;
+    private GantryMcStatus? _dashMcStatus;
 
     private void McWindow_Loaded(object sender, RoutedEventArgs e)
     {
@@ -38,35 +39,11 @@ public partial class MainWindow
 
     private void McPoseArm_Checked(object sender, RoutedEventArgs e)
     {
-        if (_video != null)
+        if (!TryValidatePublishInputs(out string reason))
         {
             _mcPoseArmed = false;
             McPoseArmCheck.IsChecked = false;
-            SetMcMessage("Arm refused: pose publish is disabled in demo/video mode.", error: true);
-            return;
-        }
-
-        if (!_last.Found)
-        {
-            _mcPoseArmed = false;
-            McPoseArmCheck.IsChecked = false;
-            SetMcMessage("Arm refused: no valid vision pose (_lastBelt) is available yet.", error: true);
-            return;
-        }
-
-        if (!TryParseLimits(out _, out string limitError))
-        {
-            _mcPoseArmed = false;
-            McPoseArmCheck.IsChecked = false;
-            SetMcMessage("Arm refused: " + limitError, error: true);
-            return;
-        }
-
-        if (_mcClient?.IsConnected != true)
-        {
-            _mcPoseArmed = false;
-            McPoseArmCheck.IsChecked = false;
-            SetMcMessage("Arm refused: MC is not connected. Press REFRESH first.", error: true);
+            SetMcMessage("Arm refused: " + reason, error: true);
             return;
         }
 
@@ -78,6 +55,47 @@ public partial class MainWindow
     {
         _mcPoseArmed = false;
         UpdateMcPublishEnabled();
+    }
+
+    /// <summary>All preconditions for a pose publish; also used to enable the buttons.</summary>
+    private bool TryValidatePublishInputs(out string reason)
+    {
+        if (_video != null)
+        {
+            reason = "pose publish is disabled in demo/video mode.";
+            return false;
+        }
+        if (!_last.Found)
+        {
+            reason = "no valid vision pose (_lastBelt) is available yet.";
+            return false;
+        }
+        if (!TryParseLimits(out _, out string limitError))
+        {
+            reason = limitError;
+            return false;
+        }
+        if (!TryReadCalibration(out GantryCalibration? calibration, out string calibrationError))
+        {
+            reason = calibrationError;
+            return false;
+        }
+        try
+        {
+            GantryPoseMapping.FromBelt(calibration, _lastBelt.Xmm, _lastBelt.Ymm, _lastBelt.ThetaDeg);
+        }
+        catch (Exception ex)
+        {
+            reason = ex.Message;
+            return false;
+        }
+        if (_mcClient?.IsConnected != true)
+        {
+            reason = "MC is not connected. Press REFRESH first.";
+            return false;
+        }
+        reason = string.Empty;
+        return true;
     }
 
     private async Task RefreshMcStatusAsync()
@@ -197,11 +215,17 @@ public partial class MainWindow
             return;
         }
 
+        if (!TryReadCalibration(out GantryCalibration? calibration, out string calibrationError))
+        {
+            SetMcMessage("Publish refused: " + calibrationError, error: true);
+            return;
+        }
+
         var belt = _lastBelt;
         GantryPose pose;
         try
         {
-            pose = GantryPoseMapping.FromBelt(belt.Xmm, belt.Ymm, belt.ThetaDeg);
+            pose = GantryPoseMapping.FromBelt(calibration, belt.Xmm, belt.Ymm, belt.ThetaDeg);
         }
         catch (Exception ex)
         {
@@ -223,8 +247,10 @@ public partial class MainWindow
             $"Theta = {pose.Theta001Deg}  (0.01°)\n" +
             $"Speed_Approach = {limits.SpeedApproach01MmMin}  (0.01 mm/min)\n" +
             $"Z_Down = {limits.ZDown01Um}  (0.1 µm)\n" +
-            $"Z_Safe = {limits.ZSafe01Um}  (0.1 µm)\n\n" +
-            "This writes D100..D111 and raises M1000 once. Physical motion is NOT verified from this HMI.",
+            $"Z_Safe = {limits.ZSafe01Um}  (0.1 µm)\n" +
+            $"Calibration: offX={calibration.OffsetXmm} offY={calibration.OffsetYmm} deg={calibration.ThetaOffsetDeg} " +
+            $"mirror={calibration.MirrorX}/{calibration.MirrorY} verified by {calibration.VerifiedBy}\n\n" +
+            "This writes D100..D105 and raises M1000 once. Physical motion is NOT verified from this HMI.",
             "Confirm one-shot pose publish",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -240,7 +266,7 @@ public partial class MainWindow
             if (result.Accepted)
             {
                 SetMcMessage(
-                    "POSE ENQUEUED: wrote D100..D111 and pulsed M1000. " +
+                    "POSE ENQUEUED: wrote D100..D105 and pulsed M1000. " +
                     "M1001/M103/M104 results are shown by the 1 s status poll. " +
                     "Physical motion was NOT verified from this HMI.", error: false);
             }
@@ -264,9 +290,81 @@ public partial class MainWindow
     private void UpdateMcPublishEnabled()
     {
         bool connected = _mcClient?.IsConnected == true;
-        bool poseReady = _last.Found && _video == null;
-        bool limitsOk = TryParseLimits(out _, out _);
-        McPublishPoseButton.IsEnabled = _mcPoseArmed && connected && poseReady && limitsOk;
+        bool ready = connected && TryValidatePublishInputs(out _);
+        McPublishPoseButton.IsEnabled = _mcPoseArmed && ready;
+        McResetErrorButton.IsEnabled = connected && _dashMcStatus is { Error: true };
+    }
+
+    private async void McResetError_Click(object sender, RoutedEventArgs e)
+    {
+        if (_dashMcStatus is not { Error: true })
+        {
+            SetMcMessage("Reset refused: M104 is not latched.", error: true);
+            return;
+        }
+        var client = _mcClient;
+        if (client is null || !client.IsConnected)
+        {
+            SetMcMessage("Reset refused: MC is not connected.", error: true);
+            return;
+        }
+        var confirm = MessageBox.Show(
+            "Pulse M105 to clear the latched PLC software error (M104)?\n\n" +
+            "This is a software reset, NOT an emergency stop. Verify the machine is safe " +
+            "and the cause is understood before resetting.",
+            "Confirm M105 software reset",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        McResetErrorButton.IsEnabled = false;
+        try
+        {
+            var result = await Task.Run(() => new Mc3eGantryPoseSink(client).ResetError());
+            SetMcMessage(result.Detail, error: !result.Accepted);
+            await RefreshMcStatusAsync();
+        }
+        catch (Exception ex)
+        {
+            SetMcMessage("Reset failed: " + ex.Message, error: true);
+        }
+        finally
+        {
+            UpdateMcPublishEnabled();
+        }
+    }
+
+    private bool TryReadCalibration(out GantryCalibration? calibration, out string error)
+    {
+        calibration = null;
+        error = string.Empty;
+        if (!double.TryParse(McCalOffXBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double offX)
+            || !double.TryParse(McCalOffYBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double offY)
+            || !double.TryParse(McCalThetaBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double theta))
+        {
+            error = "calibration offsets are empty or invalid (mm, mm, deg).";
+            return false;
+        }
+        string verifiedBy = McCalVerifiedByBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(verifiedBy))
+        {
+            error = "calibration needs the name of the person who verified it.";
+            return false;
+        }
+        if (McCalVerifyCheck.IsChecked != true)
+        {
+            error = "calibration is not marked verified (conveyor→machine not measured).";
+            return false;
+        }
+        calibration = new GantryCalibration(
+            offX,
+            offY,
+            theta,
+            McCalMirrorXCheck.IsChecked == true,
+            McCalMirrorYCheck.IsChecked == true,
+            verifiedBy,
+            DateTime.UtcNow);
+        return true;
     }
 
     private bool TryReadEndpoint(out string host, out int port, out string error)
@@ -333,11 +431,15 @@ public partial class MainWindow
             client = _mcClient;
             _mcClient = null;
         }
+        _dashMcStatus = null;
         try { client?.Dispose(); } catch { }
+        UpdateMcPublishEnabled();
     }
 
     private void ApplyMcStatus(GantryMcStatus s)
     {
+        _dashMcStatus = s;
+        UpdateMcPublishEnabled();
         string endpoint = McIpBox.Text.Trim() + ":" + McPortBox.Text.Trim();
         string state = s.Error ? "ERROR (M104)"
             : s.Busy ? "BUSY (M102)"
