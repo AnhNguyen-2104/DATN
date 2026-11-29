@@ -31,7 +31,7 @@ public sealed record GantryCalibration(
 /// <remarks>
 /// Speed_Approach is 0.01 mm/min; the upper bound is the PLC Track_Queue
 /// first-scan default (3,000,000) used as the documented process ceiling.
-/// Z_Down must not be deeper than Z_Safe (values are 0.1 µm, larger = further).
+/// Z_Down must be at least Z_Safe (values are 0.1 µm, larger = deeper; Z_Safe=0 = fully retracted).
 /// </remarks>
 public sealed record GantryProcessLimits(int SpeedApproach01MmMin, int ZDown01Um, int ZSafe01Um)
 {
@@ -57,9 +57,9 @@ public sealed record GantryProcessLimits(int SpeedApproach01MmMin, int ZDown01Um
             error = "Z_Safe must be non-negative (0.1 µm).";
             return false;
         }
-        if (zDown01Um > zSafe01Um)
+        if (zDown01Um < zSafe01Um)
         {
-            error = "Z_Down must not exceed Z_Safe (0.1 µm).";
+            error = "Z_Down must not be shallower than Z_Safe (0.1 µm, larger = deeper).";
             return false;
         }
         limits = new GantryProcessLimits(speedApproach01MmMin, zDown01Um, zSafe01Um);

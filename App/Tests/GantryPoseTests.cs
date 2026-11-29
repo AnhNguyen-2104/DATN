@@ -490,7 +490,12 @@ public static class GantryPoseTests
             "speed above max accepted");
         Assert(!GantryProcessLimits.TryCreate(1000, -1, 200, out _, out _), "negative Z_Down accepted");
         Assert(!GantryProcessLimits.TryCreate(1000, 100, -1, out _, out _), "negative Z_Safe accepted");
-        Assert(!GantryProcessLimits.TryCreate(1000, 300, 200, out _, out _), "Z_Down > Z_Safe accepted");
+        Assert(GantryProcessLimits.TryCreate(1000, 40000, 0, out _, out _), "PLC default 40000/0 rejected");
+        Assert(!GantryProcessLimits.TryCreate(1000, 5000, 30000, out _, out _),
+            "5000/30000 accepted though Z_Down < Z_Safe (master list says PASS; PLC rule says fail)");
+        Assert(GantryProcessLimits.TryCreate(1000, 30000, 5000, out _, out _), "30000/5000 rejected");
+        Assert(!GantryProcessLimits.TryCreate(1000, 30000, 40000, out _, out _), "Z_Down < Z_Safe accepted");
+        Assert(GantryProcessLimits.TryCreate(1000, 0, 0, out _, out _), "0/0 (keep default) rejected");
         Assert(GantryProcessLimits.TryCreate(1000, 200, 200, out var ok, out _) && ok is not null,
             "valid limits rejected");
     }
@@ -520,8 +525,8 @@ public static class GantryPoseTests
                 VerifiedBy = "operator-A",
                 VerifiedUtc = new DateTime(2026, 11, 29, 8, 0, 0, DateTimeKind.Utc),
                 SpeedApproach01MmMin = 1200000,
-                ZDown01Um = 3000,
-                ZSafe01Um = 5000,
+                ZDown01Um = 5000,
+                ZSafe01Um = 3000,
                 UseSlotProcess = true,
                 Slots = new List<GantrySlotProcess>
                 {
