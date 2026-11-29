@@ -40,6 +40,17 @@ Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → 
 ## 6. Xung đột thiết bị đã biết
 `Robot_SCARA` (ABS_Home) và `Robot_GANTRY` (Tracking) cùng dùng `M120..M123` với nghĩa khác nhau. Không chạy/nạp cả hai trên cùng một CPU cho tới khi xung đột được giải quyết và ghi bằng chứng (xem `Docs/ABS_HOME_DEVICE_CONFLICT_AUDIT_20261125.md`).
 
-## 7. Git
-- Chỉ `Master-DATN` commit/push. Bot không chạy `git commit`/`git push`.
-- Master commit theo lô, ghi hash commit vào item tương ứng.
+## 7. Git — mỗi bot một nhánh
+- `main` = nhánh tích hợp. Chỉ `Master-DATN` merge và push `main`.
+- Mỗi bot có nhánh và worktree riêng:
+
+| Bot | Nhánh | Worktree (vùng ghi) |
+|---|---|---|
+| `Scara_Robot` | `bot/scara` | `E:\Orca\worktrees\scara` |
+| `Gantry_Robot` | `bot/gantry` | `E:\Orca\worktrees\gantry` |
+| `WFP` | `bot/wpf` | `E:\Orca\worktrees\wpf` |
+
+- Bot commit + push **chỉ nhánh của mình**; không commit/push `main`, không force-push, không sửa nhánh bot khác.
+- Trước khi báo xong: `git fetch origin`, `git merge origin/main` vào nhánh mình; xung đột trong phạm vi mình tự xử lý, xung đột chéo → dừng và báo master.
+- `E:\Orca\DATN` (main) là bản tích hợp, nơi giữ project GX live và evidence chưa track; bot chỉ đọc. Sửa GX binary diễn ra tại đây theo live slot, master commit.
+- Không commit `Docs/backups/`, `_scratch/`, `ReleaseCandidate/`, `.agents/`.
