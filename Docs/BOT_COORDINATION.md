@@ -40,6 +40,11 @@ Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → 
 - `WFP` sở hữu **toàn bộ App/WPF**.
 - Không chia ownership theo từng device. Device trùng giữa hai PLC độc lập chỉ là finding tích hợp do Master ghi nhận; không giao chéo và không tự coi là blocker của bot trạm kia.
 
+## 2.5. Check là QA dùng chung
+- `Check` là QA bot dùng chung cho **tất cả** bot/trạm: `Gantry_Robot`, `Scara_Robot`, `WFP` và bot mới.
+- `Check` không sở hữu source hoặc slice; chỉ review độc lập build/test/diff/evidence/hash/readback/safety contract.
+- FAIL/HOLD phải gửi finding về đúng bot thực thi; bot đó sửa và gửi Check review lại.
+
 ## 3. Thủ tục cấp live slot
 1. Bot gửi `question` cho `bot:Master-DATN`: project, CPU/IP, mục đích, thời lượng dự kiến, các bước test, cách rollback.
 2. Master chỉ cấp khi không có slot khác đang chạy; ghi vào bảng §4 (giờ bắt đầu, người giữ).
