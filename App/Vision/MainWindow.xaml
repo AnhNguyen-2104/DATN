@@ -869,6 +869,7 @@
               <Button Content="AUTO PICK (LOCKED)" IsEnabled="False" Margin="0,0,6,0"/>
               <Button Content="JOG / HOME (LOCKED)" IsEnabled="False" Margin="0,0,6,0"/>
               <Button Content="TRAY RESET (LOCKED)" IsEnabled="False"/>
+              <Button Content="MOVING PICK SETUP (OFFLINE)" Click="OpenMovingPick_Click" Margin="0,0,6,0"/>
             </WrapPanel>
             <TextBlock Text="Planned: GVL_SCARA.*, GVL_CAMERA2.*. These symbols have not been verified in the PLC. No simulated readings or SCARA commands." Foreground="#A5BDCB" TextWrapping="Wrap" Margin="0,14,0,0"/>
           </StackPanel>

@@ -24,5 +24,9 @@
     <Compile Include="..\Vision\Vision\GantryPoseSink.cs" Link="GantryPoseSink.cs" />
     <Compile Include="..\Vision\Vision\GantryMcStatus.cs" Link="GantryMcStatus.cs" />
     <Compile Include="..\Vision\Vision\GantryCommissioning.cs" Link="GantryCommissioning.cs" />
+    <Compile Include="..\Vision\Vision\PickContract.cs" Link="PickContract.cs" />
+    <Compile Include="..\Vision\Vision\TrayZigZag.cs" Link="TrayZigZag.cs" />
+    <Compile Include="..\Vision\Vision\MovingPickConfig.cs" Link="MovingPickConfig.cs" />
+    <Compile Include="..\Vision\Vision\MovingPickCoordinator.cs" Link="MovingPickCoordinator.cs" />
   </ItemGroup>
 </Project>

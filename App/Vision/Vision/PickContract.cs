@@ -1,0 +1,368 @@
+using System;
+
+namespace PlateVision50.Vision;
+
+public enum PickRejectReason
+{
+    None = 0,
+    VersionUnsupported,
+    SequenceNotIncreasing,
+    ProductIdInvalid,
+    PoseOutOfRange,
+    PlaceOutOfRange,
+    ChecksumMismatch,
+    FrameStale,
+    CalibrationMissing,
+    EncoderInvalid,
+    SlotInvalid,
+    ConveyorNotIdle,
+    TrayFull,
+    RuntimeNotAuthorized,
+    NotArmed,
+    CorrelationMissing,
+}
+
+[Flags]
+public enum PickJobFlags : ushort
+{
+    None = 0,
+    Fresh = 1,
+    Calibrated = 2,
+    EncoderValid = 4,
+    SlotValid = 8,
+    TrayReset = 16,
+}
+
+public sealed record PickJobLimits(
+    double MaxAbsPickXmm,
+    double MaxAbsPickYmm,
+    double MaxAbsThetaDeg,
+    double MaxAbsPlaceXmm,
+    double MaxAbsPlaceYmm,
+    double MaxAbsPlaceThetaDeg)
+{
+    public static PickJobLimits Default { get; } = new(1000, 1000, 45, 2000, 2000, 45);
+}
+
+public sealed record PickJob(
+    byte Version,
+    int Seq,
+    int ProductId,
+    int SourceTrackKey,
+    int EncoderCountAtCapture,
+    long CapturedUnixMs,
+    int Epoch,
+    int PickX01Um,
+    int PickY01Um,
+    int PickTheta00001Deg,
+    int PlaceSlot,
+    int PlaceX01Um,
+    int PlaceY01Um,
+    int PlaceTheta00001Deg,
+    PickJobFlags Flags);
+
+public static class PickContract
+{
+    public const byte VersionCurrent = 1;
+    public const int WordCount = 24;
+    public const int ChecksumIndex = 23;
+    public const int MaxSlotIndex = 65535;
+    public const int MaxEpoch = 65535;
+
+    const double MmToUnit = 10000.0;
+    const double DegToUnit = 100000.0;
+    const int FlagsWordIndex = 11;
+    const int CaptureWordIndex = 20;
+    const int EpochWordIndex = 22;
+
+    public static bool TryCreate(
+        byte version,
+        int seq,
+        int productId,
+        int sourceTrackKey,
+        int encoderCount,
+        long capturedUnixMs,
+        int epoch,
+        double pickXmm,
+        double pickYmm,
+        double pickThetaDeg,
+        int placeSlot,
+        double placeXmm,
+        double placeYmm,
+        double placeThetaDeg,
+        PickJobFlags flags,
+        PickJobLimits limits,
+        out PickJob? job,
+        out PickRejectReason reason)
+    {
+        job = null;
+        if (version != VersionCurrent)
+        {
+            reason = PickRejectReason.VersionUnsupported;
+            return false;
+        }
+        // Epoch has no dedicated reject reason, so an out-of-range epoch is reported as VersionUnsupported.
+        if (epoch < 0 || epoch > MaxEpoch)
+        {
+            reason = PickRejectReason.VersionUnsupported;
+            return false;
+        }
+        if (productId < 0)
+        {
+            reason = PickRejectReason.ProductIdInvalid;
+            return false;
+        }
+        if (limits is null)
+        {
+            reason = PickRejectReason.PoseOutOfRange;
+            return false;
+        }
+        if (!TryScale(pickXmm, MmToUnit, limits.MaxAbsPickXmm, out int pickX)
+            || !TryScale(pickYmm, MmToUnit, limits.MaxAbsPickYmm, out int pickY)
+            || !TryScale(pickThetaDeg, DegToUnit, limits.MaxAbsThetaDeg, out int pickTheta))
+        {
+            reason = PickRejectReason.PoseOutOfRange;
+            return false;
+        }
+        if (!TryScale(placeXmm, MmToUnit, limits.MaxAbsPlaceXmm, out int placeX)
+            || !TryScale(placeYmm, MmToUnit, limits.MaxAbsPlaceYmm, out int placeY)
+            || !TryScale(placeThetaDeg, DegToUnit, limits.MaxAbsPlaceThetaDeg, out int placeTheta))
+        {
+            reason = PickRejectReason.PlaceOutOfRange;
+            return false;
+        }
+        if (placeSlot < 0 || placeSlot > MaxSlotIndex)
+        {
+            reason = PickRejectReason.SlotInvalid;
+            return false;
+        }
+
+        job = new PickJob(version, seq, productId, sourceTrackKey, encoderCount, capturedUnixMs, epoch,
+            pickX, pickY, pickTheta, placeSlot, placeX, placeY, placeTheta, flags);
+        reason = PickRejectReason.None;
+        return true;
+    }
+
+    public static ushort[] ToWords(PickJob job)
+    {
+        if (job is null) throw new ArgumentNullException(nameof(job));
+
+        var words = new ushort[WordCount];
+        WriteInt32(words, 0, job.PickX01Um);
+        WriteInt32(words, 2, job.PickY01Um);
+        WriteInt32(words, 4, job.PickTheta00001Deg);
+        words[6] = (ushort)(job.ProductId & 0xFFFF);
+        WriteInt32(words, 7, job.SourceTrackKey);
+        WriteInt32(words, 9, job.EncoderCountAtCapture);
+        // Low byte carries flags; high byte carries the contract version.
+        words[FlagsWordIndex] = (ushort)(((int)job.Flags & 0x00FF) | (job.Version << 8));
+        words[12] = (ushort)(job.Seq & 0xFFFF);
+        words[13] = (ushort)(job.PlaceSlot & 0xFFFF);
+        WriteInt32(words, 14, job.PlaceX01Um);
+        WriteInt32(words, 16, job.PlaceY01Um);
+        WriteInt32(words, 18, job.PlaceTheta00001Deg);
+        uint captureLow = (uint)(job.CapturedUnixMs & 0xFFFFFFFFL);
+        words[CaptureWordIndex] = (ushort)(captureLow & 0xFFFF);
+        words[CaptureWordIndex + 1] = (ushort)(captureLow >> 16);
+        words[EpochWordIndex] = (ushort)(job.Epoch & 0xFFFF);
+        words[ChecksumIndex] = ComputeChecksum(words.AsSpan(0, ChecksumIndex));
+        return words;
+    }
+
+    public static bool TryParse(
+        ReadOnlySpan<ushort> words,
+        PickJobLimits limits,
+        out PickJob? job,
+        out PickRejectReason reason)
+    {
+        job = null;
+        if (words.Length < WordCount)
+        {
+            reason = PickRejectReason.ChecksumMismatch;
+            return false;
+        }
+        if (words[ChecksumIndex] != ComputeChecksum(words.Slice(0, ChecksumIndex)))
+        {
+            reason = PickRejectReason.ChecksumMismatch;
+            return false;
+        }
+        if (limits is null)
+        {
+            reason = PickRejectReason.PoseOutOfRange;
+            return false;
+        }
+
+        int encodedVersion = words[FlagsWordIndex] >> 8;
+        int version = encodedVersion == 0 ? VersionCurrent : encodedVersion;
+        if (version != VersionCurrent)
+        {
+            reason = PickRejectReason.VersionUnsupported;
+            return false;
+        }
+        int productId = words[6];
+        if (productId < 0)
+        {
+            reason = PickRejectReason.ProductIdInvalid;
+            return false;
+        }
+
+        int pickX = ReadInt32(words, 0);
+        int pickY = ReadInt32(words, 2);
+        int pickTheta = ReadInt32(words, 4);
+        int sourceTrackKey = ReadInt32(words, 7);
+        int encoderCount = ReadInt32(words, 9);
+        var flags = (PickJobFlags)(words[FlagsWordIndex] & 0x00FF);
+        int seq = words[12];
+        int placeSlot = words[13];
+        int placeX = ReadInt32(words, 14);
+        int placeY = ReadInt32(words, 16);
+        int placeTheta = ReadInt32(words, 18);
+        // Only the low 32 bits of CapturedUnixMs are on the wire; values above 2^32 ms are not representable.
+        long capturedUnixMs = (uint)((uint)words[CaptureWordIndex] | ((uint)words[CaptureWordIndex + 1] << 16));
+        int epoch = words[EpochWordIndex];
+
+        if (!InRange(pickX, MmToUnit, limits.MaxAbsPickXmm)
+            || !InRange(pickY, MmToUnit, limits.MaxAbsPickYmm)
+            || !InRange(pickTheta, DegToUnit, limits.MaxAbsThetaDeg))
+        {
+            reason = PickRejectReason.PoseOutOfRange;
+            return false;
+        }
+        if (!InRange(placeX, MmToUnit, limits.MaxAbsPlaceXmm)
+            || !InRange(placeY, MmToUnit, limits.MaxAbsPlaceYmm)
+            || !InRange(placeTheta, DegToUnit, limits.MaxAbsPlaceThetaDeg))
+        {
+            reason = PickRejectReason.PlaceOutOfRange;
+            return false;
+        }
+        if (placeSlot < 0 || placeSlot > MaxSlotIndex)
+        {
+            reason = PickRejectReason.SlotInvalid;
+            return false;
+        }
+
+        job = new PickJob((byte)version, seq, productId, sourceTrackKey, encoderCount, capturedUnixMs, epoch,
+            pickX, pickY, pickTheta, placeSlot, placeX, placeY, placeTheta, flags);
+        reason = PickRejectReason.None;
+        return true;
+    }
+
+    public static ushort ComputeChecksum(ReadOnlySpan<ushort> firstTwentyThreeWords)
+    {
+        int sum = 0;
+        int count = Math.Min(firstTwentyThreeWords.Length, ChecksumIndex);
+        for (int i = 0; i < count; i++)
+            sum = (sum + firstTwentyThreeWords[i]) & 0xFFFF;
+        return (ushort)sum;
+    }
+
+    static bool TryScale(double value, double scale, double maxAbs, out int scaled)
+    {
+        scaled = 0;
+        if (!double.IsFinite(value) || !double.IsFinite(maxAbs) || maxAbs < 0) return false;
+        double scaledD = Math.Round(value * scale, MidpointRounding.AwayFromZero);
+        if (!double.IsFinite(scaledD) || scaledD < int.MinValue || scaledD > int.MaxValue) return false;
+        int candidate = (int)scaledD;
+        if (Math.Abs(candidate / scale) > maxAbs) return false;
+        scaled = candidate;
+        return true;
+    }
+
+    static bool InRange(int scaled, double scale, double maxAbs)
+    {
+        if (!double.IsFinite(maxAbs) || maxAbs < 0) return false;
+        return Math.Abs(scaled / scale) <= maxAbs;
+    }
+
+    static void WriteInt32(ushort[] words, int index, int value)
+    {
+        words[index] = (ushort)(value & 0xFFFF);
+        words[index + 1] = (ushort)((value >> 16) & 0xFFFF);
+    }
+
+    static int ReadInt32(ReadOnlySpan<ushort> words, int index) =>
+        (int)((uint)words[index] | ((uint)words[index + 1] << 16));
+}
+
+public sealed class PickSequenceGate
+{
+    readonly int _initialSeq;
+    int _lastSeq;
+
+    public PickSequenceGate(int initialSeq = 0)
+    {
+        _initialSeq = initialSeq;
+        _lastSeq = initialSeq;
+    }
+
+    public int LastSeq => _lastSeq;
+
+    public bool TryAccept(int seq, out PickRejectReason reason)
+    {
+        if (seq <= _lastSeq)
+        {
+            reason = PickRejectReason.SequenceNotIncreasing;
+            return false;
+        }
+        _lastSeq = seq;
+        reason = PickRejectReason.None;
+        return true;
+    }
+
+    public void Reset() => _lastSeq = _initialSeq;
+}
+
+public static class PickFreshness
+{
+    public const int DefaultMaxAgeMs = 300;
+
+    public static bool IsFresh(long capturedUnixMs, long nowUnixMs, int maxAgeMs, out PickRejectReason reason)
+    {
+        if (maxAgeMs <= 0 || nowUnixMs < capturedUnixMs || nowUnixMs - capturedUnixMs > maxAgeMs)
+        {
+            reason = PickRejectReason.FrameStale;
+            return false;
+        }
+        reason = PickRejectReason.None;
+        return true;
+    }
+}
+
+public sealed record ConveyorSample(
+    int EncoderCount,
+    int Speed01MmS,
+    bool Qd62Ready,
+    bool Qd62Fault,
+    bool VirtualMode,
+    long SampledUnixMs);
+
+public static class ConveyorGate
+{
+    public const double MmPerCount = 0.11911875;
+    public const int DefaultMaxSampleAgeMs = 300;
+
+    public static bool IsValid(ConveyorSample sample, long nowUnixMs, int maxAgeMs, out PickRejectReason reason)
+    {
+        if (sample is null
+            || maxAgeMs <= 0
+            || nowUnixMs < sample.SampledUnixMs
+            || nowUnixMs - sample.SampledUnixMs > maxAgeMs
+            || sample.Qd62Fault)
+        {
+            reason = PickRejectReason.EncoderInvalid;
+            return false;
+        }
+        reason = PickRejectReason.None;
+        return true;
+    }
+
+    public static bool IsStationary(ConveyorSample a, ConveyorSample b)
+    {
+        if (a is null || b is null) return false;
+        return a.EncoderCount == b.EncoderCount
+            && a.Qd62Ready && b.Qd62Ready
+            && !a.Qd62Fault && !b.Qd62Fault;
+    }
+
+    public static double PositionMm(int encoderCount) => encoderCount * MmPerCount;
+}
