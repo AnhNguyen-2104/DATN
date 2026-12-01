@@ -46,13 +46,13 @@ Khối camera → PLC (32-bit little-endian, low word trước):
 | D4006 | ProductId | INT | |
 | D4007/4008 | SourceTrackKey | DINT | định danh vật, không tái dùng |
 | D4009/4010 | EncoderCountAtCapture | DINT | encoder băng tại capture |
-| D4011 | Flags | bit0 pose fresh, bit1 calibrated, bit2 encoder valid, bit3 tray slot valid | |
+| D4011 | Flags (low byte) + ProtocolVersion (high byte) | thấp: bit0 pose fresh, bit1 calibrated, bit2 encoder valid, bit3 tray slot valid; cao: version (PLC mask `& 0x00FF`) |
 | D4012 | Seq | INT | tăng mỗi pose mới |
 | D4013 | PlaceSlot | INT | slot WPF đã cấp |
 | D4014/4015 | PlaceX | 0.1 µm | pose đặt do WPF tính |
 | D4016/4017 | PlaceY | 0.1 µm | |
 | D4018/4019 | PlaceTheta | 0.00001° | |
-| D4020/4021 | CaptureMs | ms | timestamp capture (đồng hồ WPF) |
+| D4020/4021 | CaptureMs | ms | low 32 bit của capturedUnixMs (đủ tới 2106); clock domain WPF↔PLC chưa đo → stale 300 ms CHƯA XÁC MINH |
 | D4022 | Epoch | INT | boot/generation của WPF; phải khớp D4036 |
 | D4023 | Checksum | INT | tổng word D4000..D4022 (mod 65536) |
 
@@ -141,11 +141,11 @@ Không được coi là "sẵn sàng" khi chưa qua từng gate; mỗi gate cầ
 |---|---|---|---|
 | G1 Axis coverage | `AxisMax=4`, config J1..J4 đầy đủ (mode/scale/zero/limits); thiếu J3/J4 thì không chuyển động | **FAIL (mở)** — `ABS_Home.st:13` `AxisMax := 2`; J3/J4 chưa có config | diff source + readback + Rebuild 0/0/0 |
 | G2 CPU identity & 904 | Xác minh CPU `Q06UDEH`, chương trình đang chạy, nguyên nhân 904 (J1 `diQ=-99.270` < `Pr.13=0`) trước mọi run | **MỞ** — cần live readback, không được coi repo là CPU state | ảnh monitor/readback + ghi chú; không claim |
-| G3 Frame/freshness tests | Offline tests: torn checksum, short frame, flags, `ProductId`, `Seq`, slot, capture timestamp; age 299/300/301 ms; clock lùi; double-read A/B (mixed frames) | **PASS offline (CP1c)** — 14 test G3; log `Docs/evidence/SCARA_PICK_ON_FLY_20261201/01_offline_tests.log` | harness log |
+| G3 Frame/freshness tests | Offline tests: torn checksum, short frame, flags (+version high byte), `ProductId`, `Seq`, slot, capture timestamp; age 299/300/301 ms; clock lùi; double-read A/B (mixed frames) | **PASS offline (CP1d)** — 15 test G3; tổng 40 test; log `Docs/evidence/SCARA_PICK_ON_FLY_20261201/01_offline_tests.log` | harness log |
 | G4 Latency/catch envelope | `T_capture→start` ≤ budget; encoder age; target ngoài envelope; boundary; **tốc độ từng trục** (reference speed không phải giới hạn an toàn) | **PASS logic offline** — 7 envelope + 3 per-axis speed test; **tham số vật lý MỞ** (`mmPerCount`, belt speed, latency, speed limits chưa đo) | bảng số/script mô phỏng |
 | G5 ProductId/sequence handshake | `AckSeq`/`DoneSeq` đơn điệu, duplicate, out-of-order, epoch resync, frame stale epoch | **PASS offline** — 5 test G5 | test harness |
 | G6 Tray reset idle/restart | Zig-zag, duplicate key, full→reset, unconfigured, **epoch invalidates pending slots** | **PASS logic offline** — 5 test G6; WPF xác nhận tự cấp slot + RESERVED/OCCUPIED (msg_4897cf45c8a5) | test + luồng WPF |
 | G7 Vacuum không sensor | `Y30` không feedback → chỉ "vacuum commanded"; state 82 = PLACE_PLANNED, không phải đã gắp | **PASS offline** — 6 test G7 (không có `pick_success`, không có chữ "placed" trong event) | source + test |
-| G8 Check review | Mỗi checkpoint gửi Check; FAIL thì sửa và review lại | CP1b PASS giới hạn; CP1c (39 test + manual) chờ review | msg id Check |
+| G8 Check review | Mỗi checkpoint gửi Check; FAIL thì sửa và review lại | CP1b PASS giới hạn; CP1d (40 test + manual) chờ review | msg id Check |
 
 Ghi chú G7: mọi trạng thái "đã gắp" bị cấm cho tới khi có sensor vacuum; chu kỳ chỉ được coi là "đã đặt" theo pose, không phải "đã gắp thành công".

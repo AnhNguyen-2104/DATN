@@ -81,6 +81,11 @@ class G3FrameTests(unittest.TestCase):
             frame(flags=ALL_FLAGS & ~FLAG_ENCODER_VALID)
         self.assertEqual(ctx.exception.code, "E_FLAGS")
 
+    def test_version_in_high_byte(self) -> None:
+        words = frame(flags=ALL_FLAGS | (3 << 8)).to_words()
+        self.assertEqual(words[11] >> 8, 3)
+        self.assertEqual(Frame.from_words(words).flags & 0xFF, ALL_FLAGS)
+
     def test_bad_product(self) -> None:
         with self.assertRaises(FrameError) as ctx:
             frame(product=0)
