@@ -24,8 +24,8 @@ ABS_GX_APPLY_20261129 — hash và kết quả (2026-11-29)
 ## Rebuild All
 - `Rebuild All Completed.Error: 0, Warning: 0, CheckWarning: 0`
 - Ảnh: `05_rebuild_output.png`.
-- Thiết bị auto-assign sau Rebuild (theo Output): Word VAR 332 điểm D11995–D12327; Bit VAR 118 điểm M8074–M8191; Pointer 181 R2048–P2228; Timer 11 T2037–T2047.
-- `awCfg` vẫn gán cứng `D` `3000` theo label CSV (`PLC/Mitsubishi/ABS_Home_labels_4sta_20261123.csv`), không nằm trong dải auto D11995+.
+- Thiết bị auto-assign sau Rebuild (đọc từ Output, ảnh `05_rebuild_output.png` + crop `05_crop_autodevice.png`): Word 332 điểm `D11956–D12287`; Bit 118 điểm `M8074–M8191`; Pointer 181 điểm `P2048–P2228`; Timer 11 điểm `T2037–T2047`; Counter 0.
+- **Đính chính 2026-12-01:** bản đầu ghi `D11995–D12327` (span 333, mâu thuẫn 332 điểm) và `R2048–P2228`; đã sửa theo ảnh gốc. `awCfg` vẫn gán cứng `D3000` theo label CSV (`PLC/Mitsubishi/ABS_Home_labels_4sta_20261123.csv`), không nằm trong dải auto.
 
 ## Không thực hiện
 - Không Write to PLC, không Run/Stop CPU, không test chuyển động, không force IO.

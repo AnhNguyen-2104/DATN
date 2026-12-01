@@ -1,5 +1,7 @@
 # Quy trình kiểm thử ABS Home — Q06UDEH (2026-11-28)
 
+> **BẮT BUỘC (2026-12-01, QA Check):** phần thân dưới đây dùng số dòng/công thức của **as-built 476**. Nguồn hiện hành là `PLC/Mitsubishi/ABS_Home.st` 486 dòng (md5 `e24cb3c8`); chỉ dùng quy trình này khi đã đọc **errata ở cuối tài liệu** cùng `Docs/ABS_HOME_SOURCE_VS_TEST_20261129.md`.
+
 ## 0. Phạm vi và cảnh báo bắt buộc
 
 - Đích đã triển khai: Q06UDEH, `192.168.3.40`. Tài liệu này chỉ mô tả quan sát device/local label và phép thử commissioning có kiểm soát; không cho phép chuyển động, tạo alarm thật, sửa chương trình/tham số hay nạp lại PLC.

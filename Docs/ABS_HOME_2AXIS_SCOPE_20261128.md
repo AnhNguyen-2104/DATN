@@ -1,5 +1,7 @@
 # ABS_Home — Phạm vi chạy thử 2 trục (J1/J2) — 2026-11-28
 
+> **CẢNH BÁO (2026-12-01, QA Check):** đây là tài liệu **as-built/ý định 476 dòng**, KHÔNG phải build hiện hành. Nguồn hiện hành: `PLC/Mitsubishi/ABS_Home.st` (486 dòng, md5 `e24cb3c8`). Đọc kèm `Docs/ABS_HOME_SOURCE_VS_TEST_20261129.md` và errata cuối `Docs/ABS_HOME_TEST_PROCEDURE_20261128.md` trước khi dùng.
+
 ## 1. Quyết định phạm vi
 
 | Hạng mục | Giá trị |

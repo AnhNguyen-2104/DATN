@@ -1,0 +1,32 @@
+ABS_GX_APPLY_20261129 — hash và kết quả (2026-11-29)
+
+## Trước khi sửa
+- `PLC/Mitsubishi/DATN_LINE/Robot_SCARA/_hdb`
+  - SHA-256: aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3
+  - size: 2,455,552 bytes; mtime: 2026-11-29 08:53:57 +0700
+- `Project.gd2`: 0 byte, SHA-256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+- Không có `.gxw` trong `PLC/Mitsubishi/DATN_LINE`.
+- Backup: `Docs/backups/_backup_20261129_pre_gx_apply/Robot_SCARA/` (11/12 mục; `_dup` bị GX giữ lock, không copy được). `_hdb` backup khớp SHA-256 aa9cb470…
+
+## Sau khi Save
+- `_hdb`
+  - SHA-256: 784614e013f13b7eb434de70e53a884c7d52a4ff2686d655bbc43eb47500427c
+  - size: 2,458,624 bytes; mtime: 2026-11-29 10:10:09 +0700
+- `Project.gd2`: vẫn 0 byte (mtime 10:10:10).
+- Không có `.gxw` mới.
+
+## Nội dung POU
+- Body repo: `PLC/Mitsubishi/ABS_Home.st`, md5 e24cb3c87738ca8c5003c89796c20eaf, 486 dòng nội dung.
+- Readback editor trước Save: `02_postedit_buffer.st`, md5 e24cb3c87738ca8c5003c89796c20eaf — trùng tuyệt đối từng byte với repo.
+- Readback editor: 487 dòng theo bộ đếm (486 dòng + dòng cuối rỗng sau newline), LF=486 CR=486.
+- Buffer TRƯỚC khi sửa: `01_preedit_buffer.st` — bản WIP khác cả repo và as-built: J2 `awCfg[34/35]=-1` đã có, deadband đã chèn (thụt tab), interlock `AxisMax` CHƯA có, thiếu comment đầu file, `ErrorCode` idle đã 0.
+
+## Rebuild All
+- `Rebuild All Completed.Error: 0, Warning: 0, CheckWarning: 0`
+- Ảnh: `05_rebuild_output.png`.
+- Thiết bị auto-assign sau Rebuild (theo Output): Word VAR 332 điểm D11995–D12327; Bit VAR 118 điểm M8074–M8191; Pointer 181 R2048–P2228; Timer 11 T2037–T2047.
+- `awCfg` vẫn gán cứng `D` `3000` theo label CSV (`PLC/Mitsubishi/ABS_Home_labels_4sta_20261123.csv`), không nằm trong dải auto D11995+.
+
+## Không thực hiện
+- Không Write to PLC, không Run/Stop CPU, không test chuyển động, không force IO.
+- Không đổi logic nguồn; chỉ áp đúng body repo 486 dòng.

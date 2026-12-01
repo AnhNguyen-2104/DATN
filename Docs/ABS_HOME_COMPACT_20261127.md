@@ -1,5 +1,7 @@
 # ABS_Home compact — đọc ABS và preset Md.20 (2026-11-27)
 
+> **CẢNH BÁO (2026-12-01, QA Check):** tài liệu này ghi **as-built/ý định cũ (476 dòng)**; các mục J2 `ZeroPulse=0` và mô tả interlock dưới đây trái nguồn hiện hành. Nguồn hiện hành: `PLC/Mitsubishi/ABS_Home.st` (486 dòng, md5 `e24cb3c8`, J2 ZeroPulse=-1). Đọc kèm `Docs/ABS_HOME_SOURCE_VS_TEST_20261129.md` trước khi dùng.
+
 ## ĐƯỜNG DẪN CHUẨN
 
 - Workspace GX Works2 đang mở: `E:\Orca\DATN\PLC\Mitsubishi\DATN_LINE\Robot_SCARA`
