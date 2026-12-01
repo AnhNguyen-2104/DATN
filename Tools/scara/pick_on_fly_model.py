@@ -5,15 +5,16 @@ Every physical parameter is explicit: unset parameters make the model refuse
 (fail closed) instead of inventing values.
 
 Units mirror the PLC contract: 0.1 um for lengths, 0.00001 deg for angles.
+Word layout: D4000..D4023 (24 words), checksum at index 23.
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Iterable
+from typing import Callable, Iterable
 
-WORDS = 21
+WORDS = 24
 FLAG_FRESH = 0x0001
 FLAG_CALIBRATED = 0x0002
 FLAG_ENCODER_VALID = 0x0004
@@ -21,6 +22,7 @@ FLAG_SLOT_VALID = 0x0008
 
 L1_MM = 230.0
 L2_MM = 230.0
+STATE_PLACE_PLANNED = 82
 
 
 class FrameError(Exception):
@@ -67,6 +69,8 @@ class Frame:
     place_x: int
     place_y: int
     place_theta: int
+    capture_ms: int
+    epoch: int
 
     def __post_init__(self) -> None:
         self.validate()
@@ -81,8 +85,10 @@ class Frame:
         words.append(_u16(self.flags))
         words.append(_u16(self.seq))
         words.append(_u16(self.place_slot))
-        for value in (self.place_x, self.place_y, self.place_theta):
+        for value in (self.place_x, self.place_y, self.place_theta,
+                      self.capture_ms):
             words.extend(_split32(value))
+        words.append(_u16(self.epoch))
         assert len(words) == WORDS - 1
         words.append(sum(words) & 0xFFFF)
         return words
@@ -112,8 +118,9 @@ class Frame:
             place_x=_s32(buf[14], buf[15]),
             place_y=_s32(buf[16], buf[17]),
             place_theta=_s32(buf[18], buf[19]),
+            capture_ms=_s32(buf[20], buf[21]),
+            epoch=buf[22],
         )
-        frame.validate()
         return frame
 
     def validate(self) -> None:
@@ -126,17 +133,45 @@ class Frame:
             raise FrameError("E_SEQ", f"seq={self.seq}")
         if self.place_slot < 0:
             raise FrameError("E_SLOT", f"slot={self.place_slot}")
+        if self.capture_ms <= 0:
+            raise FrameError("E_CAPTURE_TS", f"capture_ms={self.capture_ms}")
+
+    def check_fresh(self, now_ms: int, max_age_ms: int) -> None:
+        if now_ms < self.capture_ms:
+            raise FrameError("E_CLOCK", f"now={now_ms} capture={self.capture_ms}")
+        age = now_ms - self.capture_ms
+        if age > max_age_ms:
+            raise FrameError("E_STALE", f"age={age}ms > {max_age_ms}ms")
+
+
+def read_snapshot(read: Callable[[], list[int]], now_ms: int,
+                  max_age_ms: int) -> Frame:
+    """Atomic double-read (G3): both reads must match byte-for-byte.
+
+    A producer updating the block between reads is rejected, so fields from
+    two different frames can never be mixed.
+    """
+    first = list(read())
+    second = list(read())
+    if first != second:
+        raise FrameError("E_UNSTABLE", "read1 != read2")
+    frame = Frame.from_words(second)
+    frame.check_fresh(now_ms, max_age_ms)
+    return frame
 
 
 @dataclass
 class SeqTracker:
-    """Monotonic sequence + duplicate suppression with restart resync (G5)."""
+    """Monotonic sequence + duplicate suppression + epoch resync (G5)."""
 
+    epoch: int = 1
     ack_seq: int = 0
     done_seq: int = 0
     _seen: set[int] = field(default_factory=set)
 
     def accept(self, frame: Frame) -> None:
+        if frame.epoch != self.epoch:
+            raise FrameError("E_EPOCH", f"frame={frame.epoch} want={self.epoch}")
         if frame.seq <= self.done_seq:
             raise FrameError("E_DUPLICATE", f"seq={frame.seq} done={self.done_seq}")
         if frame.seq in self._seen:
@@ -151,7 +186,8 @@ class SeqTracker:
             raise FrameError("E_MONOTONIC", f"seq={seq} done={self.done_seq}")
         self.done_seq = seq
 
-    def restart(self) -> None:
+    def restart(self, epoch: int | None = None) -> None:
+        self.epoch = self.epoch + 1 if epoch is None else epoch
         self.ack_seq = 0
         self.done_seq = 0
         self._seen.clear()
@@ -167,24 +203,39 @@ class ConveyorEnvelope:
     belt_speed_mm_s: float = 0.0
     reach_min_mm: float = -1_000_000.0
     reach_max_mm: float = 1_000_000.0
+    max_latency_s: float = 0.0
+    encoder_max_age_ms: int = 0
 
     def configured(self) -> bool:
         return (
             self.mm_per_count > 0
             and self.capture_to_start_s >= 0
             and self.belt_speed_mm_s >= 0
+            and self.direction in (-1, 1)
+            and self.max_latency_s > 0
+            and self.encoder_max_age_ms > 0
             and self.reach_min_mm < self.reach_max_mm
         )
 
     def predict_pick_x(self, pick_x_mm: float, counts_elapsed: int) -> float:
         if not self.configured():
             raise MotionRefused("E_UNCONFIGURED_ENVELOPE")
+        if self.belt_speed_mm_s < 0:
+            raise MotionRefused("E_SPEED")
         return pick_x_mm + self.direction * self.mm_per_count * counts_elapsed
 
     def travel_mm(self) -> float:
         return self.belt_speed_mm_s * self.capture_to_start_s
 
-    def check(self, pick_x_mm: float, counts_elapsed: int) -> float:
+    def check(self, pick_x_mm: float, counts_elapsed: int,
+              counts_age_ms: int = 0) -> float:
+        if not self.configured():
+            raise MotionRefused("E_UNCONFIGURED_ENVELOPE")
+        if self.capture_to_start_s > self.max_latency_s:
+            raise MotionRefused("E_LATENCY",
+                                f"{self.capture_to_start_s:.3f}s > {self.max_latency_s:.3f}s")
+        if counts_age_ms > self.encoder_max_age_ms:
+            raise MotionRefused("E_ENCODER_STALE", f"{counts_age_ms}ms")
         predicted = self.predict_pick_x(pick_x_mm, counts_elapsed)
         if not self.reach_min_mm <= predicted <= self.reach_max_mm:
             raise MotionRefused("E_OUT_OF_ENVELOPE", f"x={predicted:.3f}")
@@ -193,7 +244,7 @@ class ConveyorEnvelope:
 
 @dataclass
 class TrayAllocator:
-    """Zig-zag tray slots with reset/invalidate semantics (G6)."""
+    """Zig-zag tray slots with epoch-driven reset/invalidate (G6)."""
 
     rows: int = 0
     columns: int = 0
@@ -204,7 +255,7 @@ class TrayAllocator:
     angle_deg: float = 0.0
     _next: int = 0
     _by_key: dict[int, int] = field(default_factory=dict)
-    _used: set[int] = field(default_factory=set)
+    _epoch: int = 0
 
     def configured(self) -> bool:
         return (
@@ -217,7 +268,11 @@ class TrayAllocator:
     def reset(self) -> None:
         self._next = 0
         self._by_key.clear()
-        self._used.clear()
+
+    def on_epoch(self, epoch: int) -> None:
+        if epoch != self._epoch:
+            self._epoch = epoch
+            self.reset()
 
     def allocate(self, track_key: int) -> tuple[int, tuple[float, float]]:
         if not self.configured():
@@ -230,7 +285,6 @@ class TrayAllocator:
         index = self._next
         self._next += 1
         self._by_key[track_key] = index
-        self._used.add(index)
         return index, self.slot_pose(index)
 
     def slot_pose(self, index: int) -> tuple[float, float]:
@@ -242,11 +296,7 @@ class TrayAllocator:
 
 
 def ik_2r(x_mm: float, y_mm: float) -> tuple[float, float, float]:
-    """Elbow-up IK for assumption A1; unreachable targets refuse.
-
-    Returns (j1_deg, j2_deg, j3_deg) in the joint convention of A1, with
-    zero offsets/signs still uncalibrated by design.
-    """
+    """Elbow-up IK for assumption A1; unreachable targets refuse."""
     r = math.hypot(x_mm, y_mm)
     if r > L1_MM + L2_MM:
         raise MotionRefused("E_REACH_FAR", f"r={r:.3f}")
@@ -277,8 +327,13 @@ class CycleController:
     events: list[str] = field(default_factory=list)
     vacuum_commanded: bool = False
 
-    def step(self, frame: Frame, counts_elapsed: int) -> int:
-        """Run one planning step; returns the new state (0 idle, 80 placed, 99 fault)."""
+    def step(self, frame: Frame, counts_elapsed: int,
+             counts_age_ms: int = 0) -> int:
+        """Plan one cycle; returns 82 (place planned) or 99 (fault).
+
+        State 82 means "place planned and vacuum commanded"; it is NOT a
+        confirmed pick (no vacuum sensor exists).
+        """
         try:
             if not self.kin_calibrated:
                 raise MotionRefused("E_KIN_UNCALIBRATED")
@@ -287,7 +342,9 @@ class CycleController:
             if not self.runtime_approved:
                 raise MotionRefused("E_NOT_APPROVED")
             self.sequence.accept(frame)
-            predicted = self.envelope.check(frame.pick_x / 10_000.0, counts_elapsed)
+            self.tray.on_epoch(frame.epoch)
+            predicted = self.envelope.check(frame.pick_x / 10_000.0,
+                                            counts_elapsed, counts_age_ms)
             j1, j2, j3 = ik_2r(predicted, frame.pick_y / 10_000.0)
             ox, oy, oz = self.joint_offsets_deg
             for angle in (j1 + ox, j2 + oy, j3 + oz):
@@ -296,10 +353,34 @@ class CycleController:
             slot, pose = self.tray.allocate(frame.track_key)
             self.vacuum_commanded = True
             self.sequence.complete(frame.seq)
-            self.state = 80
-            self.events.append(f"placed seq={frame.seq} slot={slot} pose={pose}")
+            self.state = STATE_PLACE_PLANNED
+            self.events.append(
+                f"place_planned seq={frame.seq} slot={slot} pose={pose} "
+                f"vacuum=commanded(no_sensor)")
         except (FrameError, MotionRefused) as exc:
             self.state = 99
             self.events.append(f"fault {exc.code}")
             raise
         return self.state
+
+
+@dataclass(frozen=True)
+class AxisSpeedLimits:
+    """Per-axis speed limits (G4). Reference-axis speed is not a safety limit."""
+
+    j_deg_s: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    z_mm_s: float = 0.0
+
+
+def check_axis_speeds(deltas_deg: tuple[float, float, float], z_mm: float,
+                      cycle_s: float, limits: AxisSpeedLimits) -> None:
+    if cycle_s <= 0:
+        raise MotionRefused("E_CYCLE_TIME")
+    speeds = [abs(d) / cycle_s for d in deltas_deg]
+    speeds.append(abs(z_mm) / cycle_s)
+    caps = list(limits.j_deg_s) + [limits.z_mm_s]
+    for index, (speed, cap) in enumerate(zip(speeds, caps), start=1):
+        if cap <= 0:
+            raise MotionRefused("E_SPEED_LIMIT_UNSET", f"axis={index}")
+        if speed > cap:
+            raise MotionRefused("E_AXIS_SPEED", f"axis={index} {speed:.3f} > {cap:.3f}")

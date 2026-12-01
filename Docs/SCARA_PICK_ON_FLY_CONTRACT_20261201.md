@@ -52,18 +52,21 @@ Khối camera → PLC (32-bit little-endian, low word trước):
 | D4014/4015 | PlaceX | 0.1 µm | pose đặt do WPF tính |
 | D4016/4017 | PlaceY | 0.1 µm | |
 | D4018/4019 | PlaceTheta | 0.00001° | |
-| D4020 | Checksum | INT | tổng word D4000..D4019 (mod 65536) |
+| D4020/4021 | CaptureMs | ms | timestamp capture (đồng hồ WPF) |
+| D4022 | Epoch | INT | boot/generation của WPF; phải khớp D4036 |
+| D4023 | Checksum | INT | tổng word D4000..D4022 (mod 65536) |
 
 PLC → WPF/Master:
 
 | Word/Bit | Trường | Ý nghĩa |
 |---|---|---|
-| D4030 | ScaraState | 0 IDLE, 10 WAIT_POSE, 20 PLAN, 30 MOVE, 40 ARRIVE, 50 VACUUM, 60 LIFT, 70 TO_SLOT, 80 PLACE, 90 RECOVERY, 99 FAULT |
+| D4030 | ScaraState | 0 IDLE, 10 WAIT_POSE, 20 PLAN, 30 MOVE, 40 ARRIVE, 50 VACUUM, 60 LIFT, 70 TO_SLOT, **82 PLACE_PLANNED**, 90 RECOVERY, 99 FAULT. 82 KHÔNG phải "đã gắp". |
 | D4031 | ScaraError | mã lỗi (xem §6) |
 | D4032 | AckSeq | Seq đã nhận |
 | D4033 | DoneSeq | Seq đã hoàn tất |
 | D4034 | SlotDone | slot đã đặt |
-| D4035 | Flags | bit0 ready, bit1 busy, bit2 fault, bit3 **vacuum commanded** (không phải feedback — G7), bit4 runtime approved |
+| D4035 | Flags | bit0 ready, bit1 busy, bit2 fault, bit3 **vacuum commanded** (không phải feedback — G7), bit4 runtime approved, bit5 tray reset |
+| D4036 | ScaraEpoch | INT | epoch/boot counter của PLC; WPF so với D4022 để phát hiện restart |
 
 Handshake (đề xuất, **phải kiểm tra trùng device trong GX trước khi dùng**): `M500..M511` (pose-valid, ack, done, abort), không dùng `M120..M123` (đang xung đột GANTRY, `Docs/BOT_COORDINATION.md:68`), không dùng `M129..M131`.
 
@@ -78,19 +81,23 @@ Handshake (đề xuất, **phải kiểm tra trùng device trong GX trước khi
 
 ## 5. QD75D4 interpolation — kế hoạch (có điểm CHƯA XÁC MINH)
 
-Đã chứng minh trong repo (GANTRY, cùng đơn vị mm): `Da.2 = 1503H` (ABS3 + continuous), `1500H` (ABS3 + complete), `Pr.19=1`, `Pr.20=0` composite — `Docs/PLC_COORDINATE_EXECUTION_READINESS_20261025.md:131-143`, `Docs/backups/BACKUP_20261025_SAFE_LOAD/Session2_Mitsubishi_Q_Guide.md:94,130-133`.
+Manual chính hãng **SH(NA)-080058-V** (PDF 2024, đã đọc 2026-12-01):
+- §5.3 (tr. 5-58): `Da.2` — `ABS3 = 15H`, `INC3 = 16H`, **`ABS4 = 1AH`, `INC4 = 1BH`**; `ABS2 = 0AH`, `INC2 = 0BH`.
+- §9.1.6 (tr. 9-25): 4-axis linear interpolation **bắt buộc reference-axis speed**; đặt composite speed → lỗi `523` và không chạy. `Pr.20`: 0 = composite, 1 = reference axis speed (`Da.29`: 1 = composite, 2 = reference).
+- §9.1.6 (tr. 9-26): với reference-axis speed, tốc độ các trục còn lại do QD75 tính; nếu trục reference là trục **minor**, trục major có thể vượt `Pr.8 Speed limit value` — phải chặn riêng từng trục, không coi tốc độ reference là giới hạn an toàn (cũng nêu ở cảnh báo A-4).
+- `Pr.1` cho phép **đơn vị khác nhau giữa các trục** (tr. 5-18); bảng §9.1.6 (tr. 9-27/28) cho phép các trục cùng đơn vị hoặc tổ hợp `mm`+`inch`; khi đơn vị khác nhau, **đơn vị của trục reference** dùng cho speed. Tổ hợp **degree + mm trong cùng interpolation không được manual nêu rõ là hợp lệ** → phải kiểm bằng GX/manual chi tiết, **CHƯA XÁC MINH**.
+- `Cd.3 Positioning start No. = 1500` (bảng buffer memory, manual tr. ~5-... / phụ lục) — xác nhận cách repo ghi `9003` vào `1500`; mục `Cd.9` trong `ABS_RS422_TEST_STATION1_20261121.md:593` là **sai**, cần đính chính tài liệu đó.
 
-Kế hoạch cho SCARA (chưa thực thi):
-- 4-axis linear interpolation ABS4, **reference-axis speed** (`Pr.20 = 1`), không composite (theo handoff).
-- Mã `Da.2` cho ABS4: **CHƯA XÁC MINH**; repo chỉ có `0x15` (3-axis ABS3). Để hằng số cấu hình `cDa2_Abs4` với giá trị **chưa chốt**, không tự đặt.
-- Trộn degree (J1–J3) + mm (J4) trong cùng interpolation: **CHƯA XÁC MINH** (không có manual SH-080058-V trong repo; bản PDF của Mitsubishi cần đăng nhập FA). Không khẳng định QD75 cho phép.
-- Phương án dự phòng nếu 4-axis trộn đơn vị bị từ chối: 3-axis (J1–J3) interpolation + J4 chạy riêng đồng bộ bằng PLC (chấp nhận sai lệch thời gian, phải test).
+Kế hoạch cho SCARA (chưa thực thi, chưa ghi module):
+- 4-axis linear interpolation dùng `Da.2 = 1AH` (ABS4) hoặc `1BH` (INC4), `Pr.20 = 1` (reference-axis speed), `Da.29 = 0` (dùng Pr.20).
+- Trộn degree (J1–J3) + mm (J4): **CHƯA XÁC MINH**; không tự chốt. Không chọn fallback 3-axis + J4 riêng cho tới khi mô phỏng và Check review (quyết định Master 2026-12-01).
+- Reference axis: với SCARA, "major axis" không có nghĩa khi đơn vị khác nhau; phải mô phỏng và chặn tốc độ từng trục (G4 mở rộng).
 - Không nhầm: QD75 nội suy tuyến tính theo **không gian khớp** → tool đi cung, không thẳng Cartesian. Muốn thẳng: IK-hoá nhiều điểm nhỏ (chưa làm; cần quyết định sai số cho phép).
 
 
 ## 6. State machine & fail-closed
 
-`0 IDLE → 10 WAIT_POSE → 20 PLAN → 30 MOVE → 40 ARRIVE → 50 VACUUM → 60 LIFT → 70 TO_SLOT → 80 PLACE → 0`
+`0 IDLE → 10 WAIT_POSE → 20 PLAN → 30 MOVE → 40 ARRIVE → 50 VACUUM → 60 LIFT → 70 TO_SLOT → 82 PLACE_PLANNED → 0` (82 = đã lập kế hoạch đặt + vacuum commanded; **không** phải đã gắp).
 Fault: `90 RECOVERY → 99 FAULT` (chỉ reset bằng `M131`-style edge + điều kiện an toàn).
 
 Từ chối/abort (fail-closed) khi:
@@ -134,11 +141,11 @@ Không được coi là "sẵn sàng" khi chưa qua từng gate; mỗi gate cầ
 |---|---|---|---|
 | G1 Axis coverage | `AxisMax=4`, config J1..J4 đầy đủ (mode/scale/zero/limits); thiếu J3/J4 thì không chuyển động | **FAIL (mở)** — `ABS_Home.st:13` `AxisMax := 2`; J3/J4 chưa có config | diff source + readback + Rebuild 0/0/0 |
 | G2 CPU identity & 904 | Xác minh CPU `Q06UDEH`, chương trình đang chạy, nguyên nhân 904 (J1 `diQ=-99.270` < `Pr.13=0`) trước mọi run | **MỞ** — cần live readback, không được coi repo là CPU state | ảnh monitor/readback + ghi chú; không claim |
-| G3 Frame/freshness tests | Offline tests: frame torn (checksum sai), `Seq` trùng, pose quá hạn, flag invalid, `ProductId` sai → **từ chối** | **PASS offline** — 8 test G3 trong `Tools/scara/test_pick_on_fly_model.py`; log `Docs/evidence/SCARA_PICK_ON_FLY_20261201/01_offline_tests.log` | harness log + kết quả từng case |
-| G4 Latency/catch envelope | Tính `T_capture→start`; tập X khả thi theo tốc độ băng; target ngoài envelope → từ chối | **PASS logic offline** (3 test G4); **tham số vật lý MỞ** — `mmPerCount`, tốc độ băng, latency chưa đo | bảng số/script mô phỏng |
-| G5 ProductId/sequence handshake | `AckSeq`/`DoneSeq` đơn điệu, chống xử lý trùng, resync sau restart | **PASS offline** — 3 test G5 + 1 test G3 duplicate | test harness |
-| G6 Tray reset idle/restart | Tray allocator reset/invalidate khi PLC restart hoặc idle; không tái dùng slot cũ | **PASS logic offline** — 4 test G6 (zig-zag, duplicate key, full→reset, unconfigured) | test + mô tả luồng WPF |
-| G7 Vacuum không sensor | `Y30` không có feedback → chỉ báo "vacuum commanded", **không** có bit "pick success" | **PASS offline** — test khẳng định không có `pick_success`; source §3/§6 đã sửa | source + test: không set success |
-| G8 Check review | Mỗi checkpoint gửi Check; FAIL thì sửa và review lại | CP1 verdict HOLD (`msg_bdbee70745f2`); CP1b (harness) chưa gửi | msg id Check |
+| G3 Frame/freshness tests | Offline tests: torn checksum, short frame, flags, `ProductId`, `Seq`, slot, capture timestamp; age 299/300/301 ms; clock lùi; double-read A/B (mixed frames) | **PASS offline (CP1c)** — 14 test G3; log `Docs/evidence/SCARA_PICK_ON_FLY_20261201/01_offline_tests.log` | harness log |
+| G4 Latency/catch envelope | `T_capture→start` ≤ budget; encoder age; target ngoài envelope; boundary; **tốc độ từng trục** (reference speed không phải giới hạn an toàn) | **PASS logic offline** — 7 envelope + 3 per-axis speed test; **tham số vật lý MỞ** (`mmPerCount`, belt speed, latency, speed limits chưa đo) | bảng số/script mô phỏng |
+| G5 ProductId/sequence handshake | `AckSeq`/`DoneSeq` đơn điệu, duplicate, out-of-order, epoch resync, frame stale epoch | **PASS offline** — 5 test G5 | test harness |
+| G6 Tray reset idle/restart | Zig-zag, duplicate key, full→reset, unconfigured, **epoch invalidates pending slots** | **PASS logic offline** — 5 test G6; WPF xác nhận tự cấp slot + RESERVED/OCCUPIED (msg_4897cf45c8a5) | test + luồng WPF |
+| G7 Vacuum không sensor | `Y30` không feedback → chỉ "vacuum commanded"; state 82 = PLACE_PLANNED, không phải đã gắp | **PASS offline** — 6 test G7 (không có `pick_success`, không có chữ "placed" trong event) | source + test |
+| G8 Check review | Mỗi checkpoint gửi Check; FAIL thì sửa và review lại | CP1b PASS giới hạn; CP1c (39 test + manual) chờ review | msg id Check |
 
 Ghi chú G7: mọi trạng thái "đã gắp" bị cấm cho tới khi có sensor vacuum; chu kỳ chỉ được coi là "đã đặt" theo pose, không phải "đã gắp thành công".
