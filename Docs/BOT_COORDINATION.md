@@ -18,6 +18,12 @@ Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → 
 - Điều khiển băng tải, camera, servo, van keo.
 - Lịch sử Git (chỉ master commit/push).
 
+## 2.1. Computer Use Gate
+- Bot phải gửi yêu cầu cho `Master-DATN` trước khi gọi computer use: cửa sổ/ứng dụng, mục tiêu, thao tác, có Save/Download hay không, rollback.
+- Nếu chủ đang dùng máy: bot **dừng và chờ xác nhận**; không takeover.
+- Nếu chủ không dùng máy: Master cấp computer-use theo phạm vi cụ thể; bot báo bắt đầu/kết thúc và không tự mở rộng phạm vi.
+- Quyền computer use không tự cấp quyền Download/Write PLC, Run/Stop, force, enable servo hoặc thay đổi an toàn.
+
 ## 3. Thủ tục cấp live slot
 1. Bot gửi `question` cho `bot:Master-DATN`: project, CPU/IP, mục đích, thời lượng dự kiến, các bước test, cách rollback.
 2. Master chỉ cấp khi không có slot khác đang chạy; ghi vào bảng §4 (giờ bắt đầu, người giữ).
