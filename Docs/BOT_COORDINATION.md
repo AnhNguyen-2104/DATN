@@ -34,6 +34,12 @@ Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → 
 - `Check FAIL/HOLD`: Check gửi finding cụ thể `file:dòng`/POU/device về đúng bot sở hữu; bot sở hữu sửa, chạy lại build/test, tạo evidence/checkpoint mới và yêu cầu Check review lại.
 - Không được tự sửa chéo slice; không bỏ qua FAIL/HOLD. Xung đột địa chỉ PLC hoặc quyết định an toàn phải chuyển Master/chủ.
 
+## 2.4. Ownership theo trạm
+- `Scara_Robot` sở hữu **toàn bộ trạm SCARA**: mọi chương trình PLC, logic, device contract, camera/tray và chương trình phát sinh của trạm SCARA.
+- `Gantry_Robot` sở hữu **toàn bộ trạm GANTRY**: mọi chương trình PLC, logic, QD62D, queue/tracking và chương trình phát sinh của trạm GANTRY.
+- `WFP` sở hữu **toàn bộ App/WPF**.
+- Không chia ownership theo từng device. Device trùng giữa hai PLC độc lập chỉ là finding tích hợp do Master ghi nhận; không giao chéo và không tự coi là blocker của bot trạm kia.
+
 ## 3. Thủ tục cấp live slot
 1. Bot gửi `question` cho `bot:Master-DATN`: project, CPU/IP, mục đích, thời lượng dự kiến, các bước test, cách rollback.
 2. Master chỉ cấp khi không có slot khác đang chạy; ghi vào bảng §4 (giờ bắt đầu, người giữ).
