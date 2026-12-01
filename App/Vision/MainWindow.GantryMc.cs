@@ -258,10 +258,23 @@ public partial class MainWindow
                 SetMcMessage("Publish refused: " + slotError, error: true);
                 return;
             }
-            limits = new GantryProcessLimits(
-                config.SpeedApproach01MmMin ?? 0,
-                config.ZDown01Um ?? 0,
-                config.ZSafe01Um ?? 0);
+            if (slots.Any(s => !s.HasOwnValues))
+            {
+                if (!config.TryBuildLimits(out GantryProcessLimits? fallbackLimits, out string fallbackError))
+                {
+                    SetMcMessage("Publish refused: slots without own values need global process values: " +
+                        fallbackError, error: true);
+                    return;
+                }
+                limits = fallbackLimits!;
+            }
+            else
+            {
+                limits = new GantryProcessLimits(
+                    config.SpeedApproach01MmMin ?? 0,
+                    config.ZDown01Um ?? 0,
+                    config.ZSafe01Um ?? 0);
+            }
         }
         else if (!config.TryBuildLimits(out GantryProcessLimits? parsedLimits, out string limitError))
         {

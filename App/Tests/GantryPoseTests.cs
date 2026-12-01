@@ -54,6 +54,7 @@ public static class GantryPoseTests
         Run("Commissioning default blocks calibration and limits", CommissioningUncalibrated);
         Run("Commissioning JSON round-trips calibration and limits", CommissioningRoundTrip);
         Run("Commissioning JSON unreadable or unverified stays blocked", CommissioningBadFileBlocked);
+        Run("Commissioning per-slot values reject Speed=0 and Z_Down<Z_Safe", CommissioningSlotsValidation);
         Run("ResetError pulses M105 only when M104 is latched", ResetErrorPulses);
         Run("PublishWithSlotProcess writes D340..D387 for all 8 slots", SlotProcessTableWritten);
         Run("PublishWithSlotProcess KeepDefault inherits global and sets every flag", SlotProcessKeepDefaultInheritsGlobal);
@@ -382,7 +383,7 @@ public static class GantryPoseTests
         var bus = new ScriptedBus { DoneAfterStart = true };
         var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
         var table = DefaultSlotTable();
-        table[7] = new GantrySlotProcess(999, 11, 22);
+        table[7] = new GantrySlotProcess(999, 22, 11);
 
         var result = sink.PublishWithSlotProcess(new GantryPose(1, 2, 3),
             new GantryProcessLimits(3000000, 40000, 0), table, TimeSpan.FromSeconds(2));
@@ -392,8 +393,8 @@ public static class GantryPoseTests
         var zDown = bus.WordWrites.Single(w => w.Head == GantryContract.SlotZDownBase);
         var zSafe = bus.WordWrites.Single(w => w.Head == GantryContract.SlotZSafeBase);
         Assert(speed.Words[14] == 999 && speed.Words[15] == 0, "slot 7 speed was not at D354/D355");
-        Assert(zDown.Words[14] == 11 && zDown.Words[15] == 0, "slot 7 Z_Down was not at D370/D371");
-        Assert(zSafe.Words[14] == 22 && zSafe.Words[15] == 0, "slot 7 Z_Safe was not at D386/D387");
+        Assert(zDown.Words[14] == 22 && zDown.Words[15] == 0, "slot 7 Z_Down was not at D370/D371");
+        Assert(zSafe.Words[14] == 11 && zSafe.Words[15] == 0, "slot 7 Z_Safe was not at D386/D387");
     }
 
     static void SlotProcessGlobalWordsZeroed()
@@ -415,7 +416,7 @@ public static class GantryPoseTests
         var bus = new ScriptedBus { DoneAfterStart = true };
         var sink = new Mc3eGantryPoseSink(bus, TimeSpan.FromMilliseconds(5));
         var table = DefaultSlotTable();
-        table[0] = new GantrySlotProcess(1000, 100, 200);
+        table[0] = new GantrySlotProcess(1000, 200, 100);
 
         var result = sink.PublishWithSlotProcess(new GantryPose(1, 2, 3),
             new GantryProcessLimits(3000000, 40000, 0), table, TimeSpan.FromSeconds(2));
@@ -465,6 +466,14 @@ public static class GantryPoseTests
         var negative = DefaultSlotTable();
         negative[0] = new GantrySlotProcess(-1, 0, 0);
         AssertThrows(() => sink.PublishWithSlotProcess(pose, limits, negative));
+
+        var partialSpeed = DefaultSlotTable();
+        partialSpeed[0] = new GantrySlotProcess(0, 100, 0);
+        AssertThrows(() => sink.PublishWithSlotProcess(pose, limits, partialSpeed));
+
+        var shallow = DefaultSlotTable();
+        shallow[0] = new GantrySlotProcess(1000, 100, 200);
+        AssertThrows(() => sink.PublishWithSlotProcess(pose, limits, shallow));
 
         var gantrySample = DefaultSlotTable();
         gantrySample[0] = new GantrySlotProcess(1200000, 30000, 5000);
@@ -730,6 +739,32 @@ public static class GantryPoseTests
         };
         Assert(!unverified.IsCalibrated, "CHƯA HIỆU CHUẨN status was treated as calibrated");
         Assert(!unverified.TryBuildCalibration(out _, out _), "unverified config built a calibration");
+    }
+
+    static void CommissioningSlotsValidation()
+    {
+        var partialSpeed = new GantryCommissioningConfig
+        {
+            Slots = new List<GantrySlotProcess> { new(0, 100, 0) },
+        };
+        Assert(!partialSpeed.TryBuildSlots(out _, out string partialError), "Speed=0 partial slot accepted");
+        Assert(partialError.Contains("Speed_Approach"), "error should name Speed_Approach: " + partialError);
+
+        var shallow = new GantryCommissioningConfig
+        {
+            Slots = new List<GantrySlotProcess> { new(1000, 100, 200) },
+        };
+        Assert(!shallow.TryBuildSlots(out _, out string shallowError), "Z_Down<Z_Safe slot accepted");
+        Assert(shallowError.Contains("shallower"), "error should explain Z order: " + shallowError);
+
+        var valid = new GantryCommissioningConfig
+        {
+            Slots = new List<GantrySlotProcess> { new(1000, 200, 100), GantrySlotProcess.KeepDefault },
+        };
+        Assert(valid.TryBuildSlots(out var built, out _) && built.Length == 8,
+            "valid partial table should pad to 8");
+        Assert(built[0].ZDown01Um == 200 && built[0].ZSafe01Um == 100 && !built[1].HasOwnValues,
+            "valid values or padding changed");
     }
 
     static void Assert(bool condition, string message)
