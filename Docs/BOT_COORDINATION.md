@@ -24,9 +24,9 @@ Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → 
 - Quyền computer use không tự cấp quyền Download/Write PLC, Run/Stop, force, enable servo hoặc thay đổi an toàn.
 
 ## 2.2. Chế độ sử dụng máy của chủ
+- Chủ giao một việc cụ thể = mặc định Master có thể cấp computer use cho bot để làm đúng việc đó, không cần hỏi lại.
 - Chủ nhắn **“tôi dùng máy”**: mọi bot dừng computer use ngay; không click, gõ phím, takeover hoặc tiếp tục phiên đang chạy.
-- Chủ nhắn **“tôi đang không dùng máy”**: tiếp tục xác nhận rõ chế độ mặc định; Master có thể cấp computer use cho bot theo phạm vi công việc đã giao. Quyền này vẫn giữ các gate PLC/GX hiện hành.
-- Nếu bot phát hiện chủ di chuột, bấm phím, đưa cửa sổ lên trước hoặc có input cạnh tranh: bot dừng ngay, thu hồi quyền, ghi/chụp trạng thái hiện tại, không tự tiếp tục. Chỉ tiếp tục sau khi chủ nhắn lại **“tôi đang không dùng máy”**.
+- Nếu bot phát hiện chủ di chuột, bấm phím, đưa cửa sổ lên trước hoặc có input cạnh tranh: bot dừng ngay, thu hồi quyền, ghi/chụp trạng thái hiện tại, không tự tiếp tục. Chỉ tiếp tục sau khi chủ cho phép lại.
 
 ## 3. Thủ tục cấp live slot
 1. Bot gửi `question` cho `bot:Master-DATN`: project, CPU/IP, mục đích, thời lượng dự kiến, các bước test, cách rollback.
