@@ -28,6 +28,12 @@ Hai bot không bao giờ ghi cùng một file/thư mục. Cần sửa chéo → 
 - Chủ nhắn **“tôi dùng máy”**: mọi bot dừng computer use ngay; không click, gõ phím, takeover hoặc tiếp tục phiên đang chạy.
 - Nếu bot phát hiện chủ di chuột, bấm phím, đưa cửa sổ lên trước hoặc có input cạnh tranh: bot dừng ngay, thu hồi quyền, ghi/chụp trạng thái hiện tại, không tự tiếp tục. Chỉ tiếp tục sau khi chủ cho phép lại.
 
+## 2.3. QA loop sau mỗi bot
+- Bot thực thi báo xong phải gửi Master report + evidence và yêu cầu `bot:Check` review độc lập.
+- `Check PASS`: Master mới chốt mốc, merge hoặc cho phép Download.
+- `Check FAIL/HOLD`: Check gửi finding cụ thể `file:dòng`/POU/device về đúng bot sở hữu; bot sở hữu sửa, chạy lại build/test, tạo evidence/checkpoint mới và yêu cầu Check review lại.
+- Không được tự sửa chéo slice; không bỏ qua FAIL/HOLD. Xung đột địa chỉ PLC hoặc quyết định an toàn phải chuyển Master/chủ.
+
 ## 3. Thủ tục cấp live slot
 1. Bot gửi `question` cho `bot:Master-DATN`: project, CPU/IP, mục đích, thời lượng dự kiến, các bước test, cách rollback.
 2. Master chỉ cấp khi không có slot khác đang chạy; ghi vào bảng §4 (giờ bắt đầu, người giữ).
