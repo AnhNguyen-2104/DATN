@@ -38,3 +38,13 @@ Không mở GX, không restore, không Save/Rebuild, không nạp PLC trong tài
 - Counter 0.
 
 Bản ghi đầu `D11995–D12327` (span 333) và `R2048–P2228` là **sai**; đã sửa trong `03_hashes.txt:27` và `07_report.md:27`.
+
+## 5. Thử trích POU offline từ `_hdb` (2026-12-01) — không thành công
+
+Mục đích: đóng HOLD mà không mở GX. `_hdb` là OLE/CFB (magic `D0CF11E0`, sector 512, 56 entry). Đã đọc trực tiếp bằng parser CFB tự viết (không dùng GX, không ghi file nguồn):
+
+- Các stream tên số `1..49`; không stream nào chứa **mã ST nguồn** dạng văn bản (`END_IF`/`CASE`/`FOR` đều 0 hit).
+- `49` (27.632 B, UTF-16) = bảng label/device (`bM113`, `FALSE`, comment `MR-J4 ABS isolated bench`).
+- `36`/`38` = khối chương trình dạng nhị phân/biên dịch (`GLOBALS`, `POU_01`, 0/2 hit từ khóa ST); `40` = `LinkData` thiết bị.
+- Kết luận: **không trích được body ST** để `cmp` với `ABS_Home.st` bằng công cụ hiện có. Việc này KHÔNG chứng minh được body 486; HOLD giữ nguyên.
+- Cách duy nhất còn lại để đóng HOLD: mở GX (cần chủ duyệt) → đọc POU → `cmp` với repo, kèm Rebuild output cùng mốc. Lưu ý: mở/đóng GX làm GX ghi lại `_hdb` (đã quan sát 2026-11-29), nên phải chụp hash trước/sau và giữ bản sao `5d9ea9c2`.
