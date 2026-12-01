@@ -52,6 +52,29 @@ public sealed class MovingPickCoordinator
     /// </summary>
     public bool Armed { get; set; }
 
+    /// <summary>
+    /// Last SCARA epoch observed from the PLC. Jobs stay rejected until an
+    /// observation matches the local tray epoch; there is no reader wired yet.
+    /// </summary>
+    public int? LastObservedScaraEpoch { get; private set; }
+
+    public PickRejectReason ObserveScaraEpoch(int scaraEpoch, out string reason)
+    {
+        if (scaraEpoch < 0 || scaraEpoch > PickContract.MaxEpoch)
+        {
+            reason = "scara epoch is out of range";
+            return PickRejectReason.EpochUnverified;
+        }
+        LastObservedScaraEpoch = scaraEpoch;
+        if (scaraEpoch != Tray.ResetEpoch)
+        {
+            reason = $"scara epoch {scaraEpoch} differs from local epoch {Tray.ResetEpoch}";
+            return PickRejectReason.EpochMismatch;
+        }
+        reason = string.Empty;
+        return PickRejectReason.None;
+    }
+
     public MovingPickResult TryPrepareJob(
         in MovingPickRequest request,
         long nowUnixMs,
@@ -88,6 +111,7 @@ public sealed class MovingPickCoordinator
                 "camera-to-conveyor correlation is not verified");
         }
 
+
         if (!PickFreshness.IsFresh(request.CapturedUnixMs, nowUnixMs, Config.MaxPoseAgeMs, out _))
         {
             return Reject(PickRejectReason.FrameStale,
@@ -98,6 +122,16 @@ public sealed class MovingPickCoordinator
         {
             return Reject(PickRejectReason.EncoderInvalid,
                 "conveyor encoder sample is invalid or stale");
+        }
+        if (LastObservedScaraEpoch is null)
+        {
+            return Reject(PickRejectReason.EpochUnverified,
+                "scara epoch has not been observed; tray state is unverified");
+        }
+        if (LastObservedScaraEpoch != Tray.ResetEpoch)
+        {
+            return Reject(PickRejectReason.EpochMismatch,
+                "scara epoch differs from local tray epoch; reset or re-observe");
         }
 
         if (!Sequence.TryAccept(request.Sequence, out _))
@@ -152,7 +186,22 @@ public sealed class MovingPickCoordinator
 
     public bool ReleaseReservation(int slotIndex) => Tray.Release(slotIndex);
 
-    public bool TryResetTray(bool conveyorIdle, bool pickIdle, out string reason) =>
+    public bool TryResetTray(bool conveyorIdle, bool pickIdle, int scaraEpoch, out string reason)
+    {
+        if (scaraEpoch < 0 || scaraEpoch > PickContract.MaxEpoch)
+        {
+            reason = "scara epoch is out of range";
+            return false;
+        }
+        if (!Tray.TryResetTo(conveyorIdle, pickIdle, scaraEpoch, out reason))
+        {
+            return false;
+        }
+        LastObservedScaraEpoch = scaraEpoch;
+        return true;
+    }
+
+    internal bool TryResetTrayLocal(bool conveyorIdle, bool pickIdle, out string reason) =>
         Tray.TryReset(conveyorIdle, pickIdle, out reason);
 
     static MovingPickResult Reject(PickRejectReason reason, string message) =>

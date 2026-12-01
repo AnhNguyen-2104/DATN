@@ -219,4 +219,19 @@ public sealed class ZigZagTrayAllocator
         reason = string.Empty;
         return true;
     }
+
+    internal bool TryResetTo(bool conveyorIdle, bool pickIdle, int epoch, out string reason)
+    {
+        if (epoch < 0)
+        {
+            reason = "epoch out of range";
+            return false;
+        }
+        if (!TryReset(conveyorIdle, pickIdle, out reason))
+        {
+            return false;
+        }
+        ResetEpoch = epoch;
+        return true;
+    }
 }

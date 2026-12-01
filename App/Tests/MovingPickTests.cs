@@ -48,6 +48,9 @@ public static class MovingPickTests
         Run("MovingPick config JSON round-trips and bad files fall back", JsonRoundTripAndFallback);
         Run("MovingPick disarmed default and runtime authorization stay false", DisarmedDefaults);
         Run("MovingPick epoch equals Tray.ResetEpoch before and after reset", EpochTracksResetEpoch);
+        Run("MovingPick rejects before a SCARA epoch is observed", EpochUnverifiedRejects);
+        Run("MovingPick rejects a mismatched SCARA epoch", EpochMismatchRejects);
+        Run("MovingPick rejects out-of-range SCARA epochs", EpochOutOfRangeRejected);
 
         return (passed, failed);
     }
@@ -91,6 +94,9 @@ public static class MovingPickTests
 
     static ConveyorSample Conveyor(long sampledUnixMs = NowMs, bool fault = false) =>
         new(100, 0, true, fault, false, sampledUnixMs);
+
+    static void ObserveLocal(MovingPickCoordinator coordinator) =>
+        coordinator.ObserveScaraEpoch(coordinator.Tray.ResetEpoch, out _);
 
     static DateTime Utc(int year, int month, int day) =>
         new DateTime(year, month, day, 0, 0, 0, DateTimeKind.Utc);
@@ -153,6 +159,7 @@ public static class MovingPickTests
     static void DuplicateSequenceRejects()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        ObserveLocal(coordinator);
         var first = coordinator.Prepare(Request(sequence: 5), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(first.Accepted, "first job should be accepted: " + first.Reason);
         var second = coordinator.Prepare(Request(sequence: 5), NowMs, Conveyor(), runtimeAuthorized: true);
@@ -163,6 +170,7 @@ public static class MovingPickTests
     static void TrayFullRejects()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig(trayRows: 1, trayColumns: 1)) { Armed = true };
+        ObserveLocal(coordinator);
         var first = coordinator.Prepare(Request(sequence: 1), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(first.Accepted, "first job should be accepted: " + first.Reason);
         var second = coordinator.Prepare(Request(sequence: 2), NowMs, Conveyor(), runtimeAuthorized: true);
@@ -172,6 +180,7 @@ public static class MovingPickTests
     static void HappyPathReserves()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        ObserveLocal(coordinator);
         var result = coordinator.Prepare(Request(), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(result.Accepted, "expected acceptance: " + result.Reason);
         Assert(result.Reason == PickRejectReason.None, "accepted reason was " + result.Reason);
@@ -192,6 +201,7 @@ public static class MovingPickTests
     static void OutOfRangeReleasesSlot()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        ObserveLocal(coordinator);
         var result = coordinator.Prepare(Request(pickXmm: 5000), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(!result.Accepted, "out-of-range pick should be rejected");
         Assert(result.Reason == PickRejectReason.PoseOutOfRange, "reason was " + result.Reason);
@@ -203,15 +213,17 @@ public static class MovingPickTests
     static void ResetRefusesInFlight()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        ObserveLocal(coordinator);
         var result = coordinator.Prepare(Request(), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(result.Accepted, "expected acceptance: " + result.Reason);
 
-        Assert(!coordinator.TryResetTray(true, true, out string reason), "reset should be refused in flight");
+        Assert(!coordinator.TryResetTray(true, true, 0, out string reason), "reset should be refused in flight");
         Assert(reason == "job in flight", "reason was " + reason);
 
         Assert(coordinator.ConfirmPlaced(0), "ConfirmPlaced failed");
-        Assert(coordinator.TryResetTray(true, true, out string okReason), "reset should succeed: " + okReason);
+        Assert(coordinator.TryResetTray(true, true, 1, out string okReason), "reset should succeed: " + okReason);
         Assert(okReason.Length == 0, "success reason was " + okReason);
+        Assert(coordinator.Tray.ResetEpoch == 1, "epoch should be the SCARA value, was " + coordinator.Tray.ResetEpoch);
         Assert(coordinator.Tray.StateAt(0) == TraySlotState.Free,
             "slot should be Free after reset, was " + coordinator.Tray.StateAt(0));
     }
@@ -262,6 +274,7 @@ public static class MovingPickTests
     static void EpochTracksResetEpoch()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        ObserveLocal(coordinator);
 
         int before = coordinator.Tray.ResetEpoch;
         var first = coordinator.Prepare(Request(sequence: 1), NowMs, Conveyor(), runtimeAuthorized: true);
@@ -269,7 +282,7 @@ public static class MovingPickTests
         Assert(first.Job!.Epoch == before, $"job epoch {first.Job.Epoch} != tray epoch {before}");
 
         Assert(coordinator.ConfirmPlaced(0), "ConfirmPlaced failed");
-        Assert(coordinator.TryResetTray(true, true, out string reason), "reset failed: " + reason);
+        Assert(coordinator.TryResetTray(true, true, before + 1, out string reason), "reset failed: " + reason);
         int after = coordinator.Tray.ResetEpoch;
         Assert(after == before + 1, $"reset epoch {after} != {before + 1}");
 
@@ -277,6 +290,34 @@ public static class MovingPickTests
         Assert(second.Accepted && second.Job is not null, "second job rejected: " + second.Reason);
         Assert(second.Job!.Epoch == after, $"job epoch {second.Job.Epoch} != tray epoch {after}");
         Assert(second.Job.Epoch == coordinator.Tray.ResetEpoch, "job epoch must track Tray.ResetEpoch");
+    }
+
+    static void EpochUnverifiedRejects()
+    {
+        var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        var result = coordinator.Prepare(Request(), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(result.Reason == PickRejectReason.EpochUnverified,
+            "expected EpochUnverified, got " + result.Reason);
+    }
+
+    static void EpochMismatchRejects()
+    {
+        var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        Assert(coordinator.ObserveScaraEpoch(1, out _) == PickRejectReason.EpochMismatch,
+            "mismatched observation should report EpochMismatch");
+        var result = coordinator.Prepare(Request(), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(result.Reason == PickRejectReason.EpochMismatch,
+            "expected EpochMismatch, got " + result.Reason);
+    }
+
+    static void EpochOutOfRangeRejected()
+    {
+        var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        Assert(coordinator.ObserveScaraEpoch(-1, out _) == PickRejectReason.EpochUnverified,
+            "negative epoch accepted");
+        Assert(coordinator.ObserveScaraEpoch(PickContract.MaxEpoch + 1, out _) == PickRejectReason.EpochUnverified,
+            "oversize epoch accepted");
+        Assert(coordinator.LastObservedScaraEpoch is null, "invalid observation must not be stored");
     }
 
     static void Assert(bool condition, string message)

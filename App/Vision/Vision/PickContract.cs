@@ -20,6 +20,10 @@ public enum PickRejectReason
     RuntimeNotAuthorized,
     NotArmed,
     CorrelationMissing,
+    FlagsInvalid,
+    FrameLengthInvalid,
+    EpochUnverified,
+    EpochMismatch,
 }
 
 [Flags]
@@ -69,6 +73,9 @@ public static class PickContract
     public const int MaxSlotIndex = 65535;
     public const int MaxEpoch = 65535;
 
+    public const PickJobFlags RequiredFlags = PickJobFlags.Fresh | PickJobFlags.Calibrated
+        | PickJobFlags.EncoderValid | PickJobFlags.SlotValid;
+
     const double MmToUnit = 10000.0;
     const double DegToUnit = 100000.0;
     const int FlagsWordIndex = 11;
@@ -107,9 +114,19 @@ public static class PickContract
             reason = PickRejectReason.VersionUnsupported;
             return false;
         }
-        if (productId < 0)
+        if (seq <= 0)
+        {
+            reason = PickRejectReason.SequenceNotIncreasing;
+            return false;
+        }
+        if (productId <= 0)
         {
             reason = PickRejectReason.ProductIdInvalid;
+            return false;
+        }
+        if ((flags & RequiredFlags) != RequiredFlags)
+        {
+            reason = PickRejectReason.FlagsInvalid;
             return false;
         }
         if (limits is null)
@@ -176,9 +193,9 @@ public static class PickContract
         out PickRejectReason reason)
     {
         job = null;
-        if (words.Length < WordCount)
+        if (words.Length != WordCount)
         {
-            reason = PickRejectReason.ChecksumMismatch;
+            reason = PickRejectReason.FrameLengthInvalid;
             return false;
         }
         if (words[ChecksumIndex] != ComputeChecksum(words.Slice(0, ChecksumIndex)))
@@ -200,7 +217,7 @@ public static class PickContract
             return false;
         }
         int productId = words[6];
-        if (productId < 0)
+        if (productId <= 0)
         {
             reason = PickRejectReason.ProductIdInvalid;
             return false;
@@ -220,6 +237,11 @@ public static class PickContract
         // Only the low 32 bits of CapturedUnixMs are on the wire; values above 2^32 ms are not representable.
         long capturedUnixMs = (uint)((uint)words[CaptureWordIndex] | ((uint)words[CaptureWordIndex + 1] << 16));
         int epoch = words[EpochWordIndex];
+        if (seq <= 0 || (flags & RequiredFlags) != RequiredFlags)
+        {
+            reason = seq <= 0 ? PickRejectReason.SequenceNotIncreasing : PickRejectReason.FlagsInvalid;
+            return false;
+        }
 
         if (!InRange(pickX, MmToUnit, limits.MaxAbsPickXmm)
             || !InRange(pickY, MmToUnit, limits.MaxAbsPickYmm)
@@ -326,6 +348,25 @@ public static class PickFreshness
         reason = PickRejectReason.None;
         return true;
     }
+
+    // Wrap-aware age for a parsed job whose capture time is only the low 32-bit word.
+    // The unsigned difference is exact for spans below 2^31 ms; longer spans are rejected.
+    public static bool IsFreshWire(uint capturedLow32Ms, long nowUnixMs, int maxAgeMs, out PickRejectReason reason)
+    {
+        if (maxAgeMs <= 0)
+        {
+            reason = PickRejectReason.FrameStale;
+            return false;
+        }
+        uint age = unchecked((uint)nowUnixMs - capturedLow32Ms);
+        if (age > (uint)maxAgeMs)
+        {
+            reason = PickRejectReason.FrameStale;
+            return false;
+        }
+        reason = PickRejectReason.None;
+        return true;
+    }
 }
 
 public sealed record ConveyorSample(
@@ -347,7 +388,9 @@ public static class ConveyorGate
             || maxAgeMs <= 0
             || nowUnixMs < sample.SampledUnixMs
             || nowUnixMs - sample.SampledUnixMs > maxAgeMs
-            || sample.Qd62Fault)
+            || sample.Qd62Fault
+            || !sample.Qd62Ready
+            || sample.VirtualMode)
         {
             reason = PickRejectReason.EncoderInvalid;
             return false;

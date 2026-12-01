@@ -90,16 +90,24 @@ No vacuum sensor exists: WPF must never report "picked". Vacuum `Y30` is a comma
 3. `Config.IsCalibrated` — verified calibration record.
 4. `Config.CorrelationVerified` — pose↔conveyor correlation proven (default false).
 5. Pose age (`PickFreshness`, max 300 ms default) → `FrameStale`.
-6. Conveyor sample age/fault (`ConveyorGate`) → `EncoderInvalid`.
-7. Sequence strictly increasing (`PickSequenceGate`) → `SequenceNotIncreasing`.
-8. `Tray.TryReserve` → `TrayFull`.
-9. `PickContract.TryCreate` (range/checksum/version) → reason; on failure the reservation is released.
+6. Conveyor sample (`ConveyorGate`): age, `Qd62Fault`, `!Qd62Ready`, and `VirtualMode` → `EncoderInvalid`.
+7. SCARA epoch observed and equal to the local tray epoch → `EpochUnverified` / `EpochMismatch`.
+8. Sequence strictly increasing (`PickSequenceGate`) → `SequenceNotIncreasing`.
+9. `Tray.TryReserve` → `TrayFull`.
+10. `PickContract.TryCreate` (version/epoch/seq>0/productId>0/required flags/range/checksum)
+    → reason; on failure the reservation is released.
+
+`PickContract.TryParse` requires exactly 24 words (`FrameLengthInvalid` otherwise), a valid
+checksum, version, `ProductId>0`, `Seq>0` and all four required flags. The wire carries only the
+low 32 bits of the capture clock; `PickFreshness.IsFreshWire` implements a wrap-aware age check
+for a parsed job, and WPF still gates freshness on the full 64-bit value before packing.
 
 Success returns packed words only; it performs no write and does not mark the slot occupied.
 `ConfirmPlaced` is the only path `Reserved → Occupied` (a future real DoneSeq/vacuum ack).
 
-Tray reset (`TryResetTray`) requires operator-confirmed conveyor idle + pick idle and **zero
-reservations**; otherwise it refuses. A reservation is not a pick.
+Tray reset (`TryResetTray(conveyorIdle, pickIdle, scaraEpoch)`) requires operator-asserted idle,
+**zero reservations**, and an explicit SCARA epoch that is applied to the local epoch; without a
+readable `D4036` epoch there is no UI path to reset (the button refuses). A reservation is not a pick.
 
 ## 5. Files
 
@@ -111,9 +119,9 @@ reservations**; otherwise it refuses. A reservation is not a pick.
 | `App/Vision/Vision/MovingPickCoordinator.cs` | ordered gates, reservation lifecycle |
 | `App/Vision/MovingPickWindow.xaml(.cs)` | offline config, validation, preview, gated tray reset |
 | `App/Vision/MainWindow.MovingPick.cs` | opens the window from the SCARA tab button |
-| `App/Tests/PickContractTests.cs` | 20 offline checks |
+| `App/Tests/PickContractTests.cs` | 25 offline checks |
 | `App/Tests/TrayZigZagTests.cs` | 15 offline checks |
-| `App/Tests/MovingPickTests.cs` | 15 offline checks |
+| `App/Tests/MovingPickTests.cs` | 18 offline checks |
 
 ## 6. Verification (offline)
 
@@ -123,9 +131,9 @@ dotnet build App/Tests/Tests.csproj -c Release               → 0 errors
 dotnet run --project App/Tests/Tests.csproj -c Release
 MC3E_TESTS_PASSED=7      MC3E_TESTS_FAILED=0
 GANTRY_POSE_TESTS_PASSED=36 GANTRY_POSE_TESTS_FAILED=0
-PICK_CONTRACT_TESTS_PASSED=20 PICK_CONTRACT_TESTS_FAILED=0
+PICK_CONTRACT_TESTS_PASSED=25 PICK_CONTRACT_TESTS_FAILED=0
 TRAY_ZIGZAG_TESTS_PASSED=15 TRAY_ZIGZAG_TESTS_FAILED=0
-MOVING_PICK_TESTS_PASSED=15 MOVING_PICK_TESTS_FAILED=0
+MOVING_PICK_TESTS_PASSED=18 MOVING_PICK_TESTS_FAILED=0
 TOTAL_TEST_FAILURES=0
 ```
 
@@ -135,6 +143,9 @@ Pre-existing warning `CS0219` at `App/Tests/Program.cs:35` is unrelated to this 
 
 - **PLC/SCARA/Gantry device map** (D4000..D4023, M500..M511, D4030..D4036, D140-142) is not
   cross-referenced with GX; no live read/write was performed.
+- **SCARA epoch**: `D4036` is not readable yet, so the coordinator rejects every job with
+  `EpochUnverified` until `ObserveScaraEpoch` reports a value equal to the local tray epoch;
+  tray reset cannot be performed from the UI without that value.
 - **Pose↔conveyor correlation** does not exist; no timestamp/sequence snapshot in Gantry.
 - **Clock domain** between WPF and PLC is unmeasured; the 300 ms stale limit is unproven.
 - **Gantry zero/retention**: QD62D counter origin and restart behaviour unverified.

@@ -139,10 +139,11 @@ public partial class MovingPickWindow : Window
                 Speed01MmS: 800,
                 Qd62Ready: true,
                 Qd62Fault: false,
-                VirtualMode: true,
+                VirtualMode: false,
                 SampledUnixMs: now);
 
             var previewCoordinator = new MovingPickCoordinator(_validatedConfig) { Armed = true };
+            previewCoordinator.ObserveScaraEpoch(previewCoordinator.Tray.ResetEpoch, out _);
             MovingPickResult result = previewCoordinator.Prepare(request, now, sample, runtimeAuthorized: true);
             string gate = result.Accepted ? "GATE: accepted" : "GATE: " + result.Reason;
             _validatedConfig.Tray.TrySlotAt(0, out TraySlot slot);
@@ -151,7 +152,7 @@ public partial class MovingPickWindow : Window
                     PickContract.VersionCurrent, 1, 1, 7, 1000, now, 0,
                     request.PickXmm, request.PickYmm, request.PickThetaDeg,
                     0, slot.PlaceXmm, slot.PlaceYmm, slot.PlaceThetaDeg,
-                    PickJobFlags.Fresh, PickJobLimits.Default,
+                    PickContract.RequiredFlags, PickJobLimits.Default,
                     out PickJob? layoutJob, out _)
                 && layoutJob is not null)
             {
@@ -179,23 +180,8 @@ public partial class MovingPickWindow : Window
                 return;
             }
 
-            MessageBoxResult answer = MessageBox.Show(
-                this,
-                "Reset tray counters and increment the epoch?\n\nThis uses only the operator's asserted idle state; no sensor or PLC state is read.",
-                "TRAY RESET (GATED)",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-            if (answer != MessageBoxResult.Yes)
-            {
-                SetAction("TRAY RESET cancelled by operator.");
-                return;
-            }
-
-            bool ok = _coordinator.TryResetTray(conveyorIdle, pickIdle, out string reason);
-            RefreshTrayStatus();
-            SetAction(ok
-                ? "TRAY RESET OK: epoch " + _coordinator.Tray.ResetEpoch.ToString(CultureInfo.InvariantCulture) + "."
-                : "TRAY RESET REFUSED: " + reason);
+            SetAction("TRAY RESET REFUSED: SCARA epoch (D4036) and hardware idle are not readable yet; " +
+                "reset requires a verified epoch, not only operator checkboxes. Device map is unconfirmed.");
         }
         catch (Exception ex)
         {
