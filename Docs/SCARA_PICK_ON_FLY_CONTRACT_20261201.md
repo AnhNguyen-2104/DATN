@@ -49,9 +49,10 @@ Khối camera → PLC (32-bit little-endian, low word trước):
 | D4011 | Flags | bit0 pose fresh, bit1 calibrated, bit2 encoder valid, bit3 tray slot valid | |
 | D4012 | Seq | INT | tăng mỗi pose mới |
 | D4013 | PlaceSlot | INT | slot WPF đã cấp |
-| D4014/4015 | PlaceX/PlaceY | 0.1 µm | pose đặt do WPF tính |
-| D4016/4017 | PlaceTheta | 0.00001° | |
-| D4018 | Checksum | INT | tổng word D4000..D4017 |
+| D4014/4015 | PlaceX | 0.1 µm | pose đặt do WPF tính |
+| D4016/4017 | PlaceY | 0.1 µm | |
+| D4018/4019 | PlaceTheta | 0.00001° | |
+| D4020 | Checksum | INT | tổng word D4000..D4019 (mod 65536) |
 
 PLC → WPF/Master:
 
@@ -131,13 +132,13 @@ Không được coi là "sẵn sàng" khi chưa qua từng gate; mỗi gate cầ
 
 | Gate | Điều kiện | Trạng thái hiện tại | Evidence cần có |
 |---|---|---|---|
-| G1 Axis coverage | `AxisMax=4`, config J1..J4 đầy đủ (mode/scale/zero/limits); thiếu J3/J4 thì không chuyển động | FAIL — `ABS_Home.st:13` `AxisMax := 2`; J3/J4 chưa có config | diff source + readback + Rebuild 0/0/0 |
-| G2 CPU identity & 904 | Xác minh CPU `Q06UDEH`, chương trình đang chạy, nguyên nhân 904 (J1 `diQ=-99.270` < `Pr.13=0`) trước mọi run | CHƯA XÁC MINH | ảnh monitor/readback + ghi chú; không claim |
-| G3 Frame/freshness tests | Offline tests: frame torn (checksum sai), `Seq` trùng, pose quá hạn, flag invalid, `ProductId` sai → **từ chối** | CHƯA LÀM | test harness log + kết quả từng case |
-| G4 Latency/catch envelope | Tính `T_capture→start`; tập X khả thi theo tốc độ băng; target ngoài envelope → từ chối | CHƯA LÀM | bảng số/script mô phỏng |
-| G5 ProductId/sequence handshake | `AckSeq`/`DoneSeq` đơn điệu, chống xử lý trùng, resync sau restart | CHƯA LÀM | test harness |
-| G6 Tray reset idle/restart | Tray allocator reset/invalidate khi PLC restart hoặc idle; không tái dùng slot cũ | CHƯA LÀM | test + mô tả luồng WPF |
-| G7 Vacuum không sensor | `Y30` không có feedback → chỉ báo "vacuum commanded", **không** có bit "pick success" | Thiết kế phải sửa theo gate này | source + test: không set success |
-| G8 Check review | Mỗi checkpoint gửi Check; FAIL thì sửa và review lại | CP1 chưa gửi | msg id Check |
+| G1 Axis coverage | `AxisMax=4`, config J1..J4 đầy đủ (mode/scale/zero/limits); thiếu J3/J4 thì không chuyển động | **FAIL (mở)** — `ABS_Home.st:13` `AxisMax := 2`; J3/J4 chưa có config | diff source + readback + Rebuild 0/0/0 |
+| G2 CPU identity & 904 | Xác minh CPU `Q06UDEH`, chương trình đang chạy, nguyên nhân 904 (J1 `diQ=-99.270` < `Pr.13=0`) trước mọi run | **MỞ** — cần live readback, không được coi repo là CPU state | ảnh monitor/readback + ghi chú; không claim |
+| G3 Frame/freshness tests | Offline tests: frame torn (checksum sai), `Seq` trùng, pose quá hạn, flag invalid, `ProductId` sai → **từ chối** | **PASS offline** — 8 test G3 trong `Tools/scara/test_pick_on_fly_model.py`; log `Docs/evidence/SCARA_PICK_ON_FLY_20261201/01_offline_tests.log` | harness log + kết quả từng case |
+| G4 Latency/catch envelope | Tính `T_capture→start`; tập X khả thi theo tốc độ băng; target ngoài envelope → từ chối | **PASS logic offline** (3 test G4); **tham số vật lý MỞ** — `mmPerCount`, tốc độ băng, latency chưa đo | bảng số/script mô phỏng |
+| G5 ProductId/sequence handshake | `AckSeq`/`DoneSeq` đơn điệu, chống xử lý trùng, resync sau restart | **PASS offline** — 3 test G5 + 1 test G3 duplicate | test harness |
+| G6 Tray reset idle/restart | Tray allocator reset/invalidate khi PLC restart hoặc idle; không tái dùng slot cũ | **PASS logic offline** — 4 test G6 (zig-zag, duplicate key, full→reset, unconfigured) | test + mô tả luồng WPF |
+| G7 Vacuum không sensor | `Y30` không có feedback → chỉ báo "vacuum commanded", **không** có bit "pick success" | **PASS offline** — test khẳng định không có `pick_success`; source §3/§6 đã sửa | source + test: không set success |
+| G8 Check review | Mỗi checkpoint gửi Check; FAIL thì sửa và review lại | CP1 verdict HOLD (`msg_bdbee70745f2`); CP1b (harness) chưa gửi | msg id Check |
 
 Ghi chú G7: mọi trạng thái "đã gắp" bị cấm cho tới khi có sensor vacuum; chu kỳ chỉ được coi là "đã đặt" theo pose, không phải "đã gắp thành công".
