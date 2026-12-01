@@ -235,14 +235,20 @@ public sealed class Mc3eGantryPoseSink : IGantryPoseSink
         {
             var slot = slotProcess[i]
                 ?? throw new ArgumentException($"Slot process entry {i} is null.", nameof(slotProcess));
-            if (slot.SpeedApproach01MmMin < 0 || slot.SpeedApproach01MmMin > GantryProcessLimits.MaxSpeedApproach01MmMin)
+            if (!slot.HasOwnValues)
+                continue; // all-zero slot inherits the validated global values
+            if (slot.SpeedApproach01MmMin < 1 || slot.SpeedApproach01MmMin > GantryProcessLimits.MaxSpeedApproach01MmMin)
                 throw new ArgumentException(
-                    $"Slot {i} Speed_Approach must be 0..{GantryProcessLimits.MaxSpeedApproach01MmMin}; got {slot.SpeedApproach01MmMin}.",
+                    $"Slot {i} Speed_Approach must be 1..{GantryProcessLimits.MaxSpeedApproach01MmMin}; got {slot.SpeedApproach01MmMin}.",
                     nameof(slotProcess));
-            if (slot.ZDown01Um < 0)
-                throw new ArgumentException($"Slot {i} Z_Down must be non-negative; got {slot.ZDown01Um}.", nameof(slotProcess));
-            if (slot.ZSafe01Um < 0)
-                throw new ArgumentException($"Slot {i} Z_Safe must be non-negative; got {slot.ZSafe01Um}.", nameof(slotProcess));
+            if (slot.ZDown01Um < 0 || slot.ZSafe01Um < 0)
+                throw new ArgumentException(
+                    $"Slot {i} Z_Down / Z_Safe must be non-negative; got {slot.ZDown01Um}/{slot.ZSafe01Um}.",
+                    nameof(slotProcess));
+            if (slot.ZDown01Um < slot.ZSafe01Um)
+                throw new ArgumentException(
+                    $"Slot {i} Z_Down must not be shallower than Z_Safe; got {slot.ZDown01Um} < {slot.ZSafe01Um}.",
+                    nameof(slotProcess));
         }
     }
 
