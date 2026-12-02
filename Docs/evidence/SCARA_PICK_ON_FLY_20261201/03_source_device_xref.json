@@ -1,0 +1,4189 @@
+{
+ "D100": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   74,
+   102
+  ],
+  "Track_Queue.st": [
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75
+  ]
+ },
+ "D102": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   75,
+   103,
+   112,
+   121
+  ],
+  "Track_Queue.st": [
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75
+  ]
+ },
+ "D104": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   76,
+   104,
+   113
+  ],
+  "Track_Queue.st": [
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75
+  ]
+ },
+ "D106": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   77,
+   101,
+   119
+  ],
+  "Track_Queue.st": [
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98
+  ]
+ },
+ "D108": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   78,
+   110
+  ],
+  "Track_Queue.st": [
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98
+  ]
+ },
+ "D110": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   79
+  ],
+  "Track_Queue.st": [
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98
+  ]
+ },
+ "D112": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   80,
+   122
+  ]
+ },
+ "D116": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   28,
+   84,
+   111,
+   120
+  ],
+  "Tracking_4V_QD62.st": [
+   289
+  ]
+ },
+ "D118": {
+  "Tracking_4V_QD62.st": [
+   290
+  ]
+ },
+ "D120": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   27
+  ],
+  "Tracking_4V_QD62.st": [
+   287
+  ]
+ },
+ "D121": {
+  "Tracking_4V_QD62.st": [
+   288
+  ]
+ },
+ "D122": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   35
+  ],
+  "Tracking_4V_QD62.st": [
+   63,
+   69
+  ]
+ },
+ "D123": {
+  "Tracking_4V_QD62.st": [
+   66
+  ]
+ },
+ "D124": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   36
+  ],
+  "Tracking_4V_QD62.st": [
+   64,
+   70
+  ]
+ },
+ "D125": {
+  "Tracking_4V_QD62.st": [
+   67
+  ]
+ },
+ "D126": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   37
+  ],
+  "Tracking_4V_QD62.st": [
+   65,
+   71
+  ]
+ },
+ "D127": {
+  "Tracking_4V_QD62.st": [
+   68
+  ]
+ },
+ "D140": {
+  "Track_Encoder.st": [
+   22,
+   74
+  ],
+  "Track_Queue.st": [
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75
+  ],
+  "Tracking_4V_QD62.st": [
+   8
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   21
+  ]
+ },
+ "D142": {
+  "Track_Encoder.st": [
+   55,
+   75
+  ],
+  "Tracking_4V_QD62.st": [
+   9
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   36
+  ]
+ },
+ "D146": {
+  "Track_Geometry.st": [
+   8,
+   15
+  ],
+  "Track_Geometry_labels.csv": [
+   12
+  ]
+ },
+ "D147": {
+  "Track_Geometry_labels.csv": [
+   12
+  ]
+ },
+ "D150": {
+  "Track_Geometry.st": [
+   37
+  ],
+  "Tracking_4V_QD62.st": [
+   107
+  ]
+ },
+ "D152": {
+  "Track_Geometry.st": [
+   43
+  ],
+  "Tracking_4V_QD62.st": [
+   109
+  ]
+ },
+ "D154": {
+  "Track_Geometry.st": [
+   49
+  ],
+  "Tracking_4V_QD62.st": [
+   111
+  ]
+ },
+ "D156": {
+  "Track_Geometry.st": [
+   55
+  ],
+  "Tracking_4V_QD62.st": [
+   113
+  ]
+ },
+ "D158": {
+  "Track_Geometry.st": [
+   38
+  ],
+  "Tracking_4V_QD62.st": [
+   108
+  ]
+ },
+ "D160": {
+  "Track_Geometry.st": [
+   44
+  ],
+  "Tracking_4V_QD62.st": [
+   110
+  ]
+ },
+ "D162": {
+  "Track_Geometry.st": [
+   50
+  ],
+  "Tracking_4V_QD62.st": [
+   112
+  ]
+ },
+ "D164": {
+  "Track_Geometry.st": [
+   56
+  ],
+  "Tracking_4V_QD62.st": [
+   114
+  ]
+ },
+ "D170": {
+  "Tracking_4V_QD62.st": [
+   17
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   22
+  ]
+ },
+ "D172": {
+  "Tracking_4V_QD62.st": [
+   18
+  ]
+ },
+ "D174": {
+  "Tracking_4V_QD62.st": [
+   19
+  ]
+ },
+ "D176": {
+  "Tracking_4V_QD62.st": [
+   20
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   22
+  ]
+ },
+ "D178": {
+  "Tracking_4V_QD62.st": [
+   21
+  ]
+ },
+ "D180": {
+  "Tracking_4V_QD62.st": [
+   22
+  ]
+ },
+ "D182": {
+  "Tracking_4V_QD62.st": [
+   23
+  ]
+ },
+ "D184": {
+  "Tracking_4V_QD62.st": [
+   24
+  ]
+ },
+ "D200": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   26
+  ],
+  "Tracking_4V_QD62.st": [
+   285
+  ]
+ },
+ "D201": {
+  "Tracking_4V_QD62.st": [
+   286
+  ]
+ },
+ "D202": {
+  "Track_Queue.st": [
+   23,
+   202
+  ]
+ },
+ "D210": {
+  "Track_Queue.st": [
+   68,
+   118
+  ]
+ },
+ "D212": {
+  "Track_Queue.st": [
+   68,
+   118
+  ]
+ },
+ "D214": {
+  "Track_Queue.st": [
+   68,
+   118
+  ]
+ },
+ "D215": {
+  "Track_Queue.st": [
+   24,
+   68,
+   118,
+   147,
+   173
+  ]
+ },
+ "D216": {
+  "Track_Queue.st": [
+   68,
+   118
+  ]
+ },
+ "D218": {
+  "Track_Queue.st": [
+   69,
+   119
+  ]
+ },
+ "D220": {
+  "Track_Queue.st": [
+   69,
+   119
+  ]
+ },
+ "D222": {
+  "Track_Queue.st": [
+   69,
+   119
+  ]
+ },
+ "D223": {
+  "Track_Queue.st": [
+   25,
+   69,
+   119,
+   148,
+   174
+  ]
+ },
+ "D224": {
+  "Track_Queue.st": [
+   69,
+   119
+  ]
+ },
+ "D226": {
+  "Track_Queue.st": [
+   70,
+   120
+  ]
+ },
+ "D228": {
+  "Track_Queue.st": [
+   70,
+   120
+  ]
+ },
+ "D230": {
+  "Track_Queue.st": [
+   70,
+   120
+  ]
+ },
+ "D231": {
+  "Track_Queue.st": [
+   26,
+   70,
+   120,
+   149,
+   175
+  ]
+ },
+ "D232": {
+  "Track_Queue.st": [
+   70,
+   120
+  ]
+ },
+ "D234": {
+  "Track_Queue.st": [
+   71,
+   121
+  ]
+ },
+ "D236": {
+  "Track_Queue.st": [
+   71,
+   121
+  ]
+ },
+ "D238": {
+  "Track_Queue.st": [
+   71,
+   121
+  ]
+ },
+ "D239": {
+  "Track_Queue.st": [
+   27,
+   71,
+   121,
+   150,
+   176
+  ]
+ },
+ "D240": {
+  "Track_Queue.st": [
+   71,
+   121
+  ]
+ },
+ "D242": {
+  "Track_Queue.st": [
+   72,
+   122
+  ]
+ },
+ "D244": {
+  "Track_Queue.st": [
+   72,
+   122
+  ]
+ },
+ "D246": {
+  "Track_Queue.st": [
+   72,
+   122
+  ]
+ },
+ "D247": {
+  "Track_Queue.st": [
+   28,
+   72,
+   122,
+   151,
+   177
+  ]
+ },
+ "D248": {
+  "Track_Queue.st": [
+   72,
+   122
+  ]
+ },
+ "D250": {
+  "Track_Queue.st": [
+   73,
+   123
+  ]
+ },
+ "D252": {
+  "Track_Queue.st": [
+   73,
+   123
+  ]
+ },
+ "D254": {
+  "Track_Queue.st": [
+   73,
+   123
+  ]
+ },
+ "D255": {
+  "Track_Queue.st": [
+   29,
+   73,
+   123,
+   152,
+   178
+  ]
+ },
+ "D256": {
+  "Track_Queue.st": [
+   73,
+   123
+  ]
+ },
+ "D258": {
+  "Track_Queue.st": [
+   74,
+   124
+  ]
+ },
+ "D260": {
+  "Track_Queue.st": [
+   74,
+   124
+  ]
+ },
+ "D262": {
+  "Track_Queue.st": [
+   74,
+   124
+  ]
+ },
+ "D263": {
+  "Track_Queue.st": [
+   30,
+   74,
+   124,
+   153,
+   179
+  ]
+ },
+ "D264": {
+  "Track_Queue.st": [
+   74,
+   124
+  ]
+ },
+ "D266": {
+  "Track_Queue.st": [
+   75,
+   125
+  ]
+ },
+ "D268": {
+  "Track_Queue.st": [
+   75,
+   125
+  ]
+ },
+ "D270": {
+  "Track_Queue.st": [
+   75,
+   125
+  ]
+ },
+ "D271": {
+  "Track_Queue.st": [
+   31,
+   75,
+   125,
+   154,
+   180
+  ]
+ },
+ "D272": {
+  "Track_Queue.st": [
+   75,
+   125
+  ]
+ },
+ "D274": {
+  "Track_Queue.st": [
+   19,
+   56,
+   117,
+   128,
+   146,
+   156,
+   157,
+   157,
+   159,
+   172,
+   182,
+   183,
+   183,
+   185
+  ]
+ },
+ "D275": {
+  "Track_Queue.st": [
+   20,
+   57,
+   67,
+   79,
+   90,
+   101,
+   102,
+   102,
+   104
+  ]
+ },
+ "D276": {
+  "Track_Queue.st": [
+   21,
+   58,
+   66,
+   106,
+   106,
+   116,
+   145,
+   161,
+   161,
+   187,
+   187,
+   202,
+   203,
+   204
+  ]
+ },
+ "D277": {
+  "Track_Queue.st": [
+   22,
+   110,
+   110
+  ]
+ },
+ "D280": {
+  "Track_Geometry.st": [
+   12
+  ],
+  "Track_Queue.st": [
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125
+  ]
+ },
+ "D282": {
+  "Track_Geometry.st": [
+   13
+  ],
+  "Track_Queue.st": [
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125
+  ]
+ },
+ "D284": {
+  "Track_Geometry.st": [
+   14
+  ],
+  "Track_Queue.st": [
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125
+  ]
+ },
+ "D285": {
+  "Track_Queue.st": [
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125
+  ],
+  "Tracking_4V_QD62.st": [
+   115
+  ]
+ },
+ "D287": {
+  "Track_Geometry.st": [
+   18
+  ],
+  "Track_Queue.st": [
+   59,
+   116,
+   138,
+   163,
+   166,
+   188
+  ],
+  "Tracking_4V_QD62.st": [
+   98
+  ]
+ },
+ "D288": {
+  "Track_Queue.st": [
+   32,
+   61,
+   139,
+   189
+  ]
+ },
+ "D290": {
+  "Track_Queue.st": [
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136
+  ],
+  "Tracking_4V_QD62.st": [
+   103
+  ]
+ },
+ "D292": {
+  "Track_Queue.st": [
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136
+  ],
+  "Tracking_4V_QD62.st": [
+   104
+  ]
+ },
+ "D294": {
+  "Track_Queue.st": [
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136
+  ],
+  "Tracking_4V_QD62.st": [
+   105
+  ]
+ },
+ "D340": {
+  "Track_Queue.st": [
+   34,
+   91,
+   129
+  ]
+ },
+ "D342": {
+  "Track_Queue.st": [
+   34,
+   92,
+   130
+  ]
+ },
+ "D344": {
+  "Track_Queue.st": [
+   34,
+   93,
+   131
+  ]
+ },
+ "D346": {
+  "Track_Queue.st": [
+   34,
+   94,
+   132
+  ]
+ },
+ "D348": {
+  "Track_Queue.st": [
+   35,
+   95,
+   133
+  ]
+ },
+ "D350": {
+  "Track_Queue.st": [
+   35,
+   96,
+   134
+  ]
+ },
+ "D352": {
+  "Track_Queue.st": [
+   35,
+   97,
+   135
+  ]
+ },
+ "D354": {
+  "Track_Queue.st": [
+   35,
+   98,
+   136
+  ]
+ },
+ "D356": {
+  "Track_Queue.st": [
+   36,
+   91,
+   129
+  ]
+ },
+ "D358": {
+  "Track_Queue.st": [
+   36,
+   92,
+   130
+  ]
+ },
+ "D360": {
+  "Track_Queue.st": [
+   36,
+   93,
+   131
+  ]
+ },
+ "D362": {
+  "Track_Queue.st": [
+   36,
+   94,
+   132
+  ]
+ },
+ "D364": {
+  "Track_Queue.st": [
+   37,
+   95,
+   133
+  ]
+ },
+ "D366": {
+  "Track_Queue.st": [
+   37,
+   96,
+   134
+  ]
+ },
+ "D368": {
+  "Track_Queue.st": [
+   37,
+   97,
+   135
+  ]
+ },
+ "D370": {
+  "Track_Queue.st": [
+   37,
+   98,
+   136
+  ]
+ },
+ "D372": {
+  "Track_Queue.st": [
+   38,
+   91,
+   129
+  ]
+ },
+ "D374": {
+  "Track_Queue.st": [
+   38,
+   92,
+   130
+  ]
+ },
+ "D376": {
+  "Track_Queue.st": [
+   38,
+   93,
+   131
+  ]
+ },
+ "D378": {
+  "Track_Queue.st": [
+   38,
+   94,
+   132
+  ]
+ },
+ "D380": {
+  "Track_Queue.st": [
+   39,
+   95,
+   133
+  ]
+ },
+ "D382": {
+  "Track_Queue.st": [
+   39,
+   96,
+   134
+  ]
+ },
+ "D384": {
+  "Track_Queue.st": [
+   39,
+   97,
+   135
+  ]
+ },
+ "D386": {
+  "Track_Queue.st": [
+   39,
+   98,
+   136
+  ]
+ },
+ "M1000": {
+  "ABS_Home.st": [
+   106
+  ],
+  "ABS_QD75_Restore.st": [
+   435,
+   836
+  ],
+  "DATN_LINE\\Track_Queue_labels.csv": [
+   4
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   105
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   109
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   104
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   63,
+   170,
+   205
+  ],
+  "Track_Queue.st": [
+   50,
+   65,
+   199
+  ],
+  "Track_Queue_labels.csv": [
+   4
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   23
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   425,
+   826
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   401,
+   804
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   478,
+   849,
+   860,
+   1786
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   399,
+   787,
+   796,
+   1550
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   399,
+   787,
+   796,
+   1550
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   104
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   105
+  ]
+ },
+ "M1001": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   191
+  ],
+  "Tracking_4V_QD62.st": [
+   295
+  ]
+ },
+ "M102": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   189
+  ],
+  "Tracking_4V_QD62.st": [
+   293
+  ]
+ },
+ "M103": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   190
+  ],
+  "Tracking_4V_QD62.st": [
+   294
+  ]
+ },
+ "M104": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   192
+  ],
+  "Tracking_4V_QD62.st": [
+   296
+  ]
+ },
+ "M105": {
+  "ABS_Home.st": [
+   106
+  ],
+  "ABS_QD75_Restore.st": [
+   435,
+   836
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   105
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   109
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   104
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   42,
+   64,
+   179,
+   189,
+   194,
+   195,
+   196,
+   198,
+   200
+  ],
+  "Track_Encoder.st": [
+   69
+  ],
+  "Track_Queue.st": [
+   54
+  ],
+  "Tracking_4V_QD62.st": [
+   46,
+   101,
+   131,
+   224,
+   238,
+   278,
+   293,
+   298,
+   299,
+   300,
+   301,
+   302
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   425,
+   826
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   401,
+   804
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   478,
+   849,
+   860,
+   1769,
+   1786
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   399,
+   787,
+   796,
+   1535,
+   1550
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   399,
+   787,
+   796,
+   1535,
+   1550
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   104
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   105
+  ]
+ },
+ "M110": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   198
+  ],
+  "Tracking_4V_QD62.st": [
+   301
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   4
+  ]
+ },
+ "M111": {
+  "ABS_Home.st": [
+   309
+  ],
+  "ABS_QD75_Restore.st": [
+   71,
+   125,
+   371,
+   660,
+   682,
+   696,
+   828,
+   929
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   1
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   302
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   302
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   302
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   305
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   309
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   302
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   61,
+   115,
+   361,
+   650,
+   672,
+   686,
+   818,
+   919
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   58,
+   114,
+   337,
+   677,
+   692,
+   699,
+   796,
+   817
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   103,
+   182,
+   414,
+   722,
+   737,
+   744,
+   841,
+   1294,
+   1853,
+   1859,
+   1881,
+   1952,
+   1967
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1733
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1733
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   302
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   305
+  ]
+ },
+ "M112": {
+  "ABS_Home.st": [
+   310
+  ],
+  "ABS_QD75_Restore.st": [
+   72,
+   126,
+   372,
+   661,
+   685,
+   697,
+   829,
+   930
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   5
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   303
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   303
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   303
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   306
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   310
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   303
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   62,
+   116,
+   362,
+   651,
+   675,
+   687,
+   819,
+   920
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   59,
+   115,
+   338,
+   678,
+   693,
+   700,
+   797,
+   818
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   104,
+   183,
+   415,
+   723,
+   738,
+   745,
+   842,
+   1295,
+   1854,
+   1860,
+   1882,
+   1953,
+   1968
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1734
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1734
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   303
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   306
+  ]
+ },
+ "M113": {
+  "ABS_Home.st": [
+   311
+  ],
+  "ABS_QD75_Restore.st": [
+   73,
+   127,
+   373,
+   662,
+   688,
+   698,
+   830,
+   931
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   9
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   304
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   304
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   304
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   307
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   311
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   304
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   63,
+   117,
+   363,
+   652,
+   678,
+   688,
+   820,
+   921
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   60,
+   116,
+   339,
+   679,
+   694,
+   701,
+   798,
+   819
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   105,
+   184,
+   416,
+   724,
+   739,
+   746,
+   843,
+   1296,
+   1855,
+   1861,
+   1883,
+   1954,
+   1969
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1735
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1735
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   304
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   307
+  ]
+ },
+ "M114": {
+  "ABS_Home.st": [
+   312
+  ],
+  "ABS_QD75_Restore.st": [
+   74,
+   128,
+   374,
+   663,
+   691,
+   699,
+   831,
+   932
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   13
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   305
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   305
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   305
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   308
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   312
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   305
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   64,
+   118,
+   364,
+   653,
+   681,
+   689,
+   821,
+   922
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   61,
+   117,
+   340,
+   680,
+   695,
+   702,
+   799,
+   820
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   106,
+   185,
+   417,
+   725,
+   740,
+   747,
+   844,
+   1297,
+   1856,
+   1862,
+   1884,
+   1955,
+   1970
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1736
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1736
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   305
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   308
+  ]
+ },
+ "M120": {
+  "ABS_Home.st": [
+   78
+  ],
+  "ABS_QD75_Restore.st": [
+   75,
+   328,
+   368,
+   383,
+   448,
+   549,
+   650,
+   825,
+   847,
+   927
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   77
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   77
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   77
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   77
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   81
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   77
+  ],
+  "Track_Encoder.st": [
+   83
+  ],
+  "Tracking_4V_QD62.st": [
+   99,
+   131
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   65,
+   318,
+   358,
+   373,
+   438,
+   539,
+   640,
+   815,
+   837,
+   917
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   62,
+   285,
+   334,
+   349,
+   414,
+   558,
+   661,
+   793,
+   815
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   107,
+   353,
+   411,
+   426,
+   491,
+   603,
+   706,
+   838,
+   868,
+   949,
+   1292,
+   1783
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   340,
+   1548
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   340,
+   1548
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   77
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   77
+  ]
+ },
+ "M121": {
+  "ABS_Home.st": [
+   79,
+   83
+  ],
+  "ABS_QD75_Restore.st": [
+   76,
+   327,
+   369,
+   375,
+   384,
+   449,
+   550,
+   651,
+   826,
+   848,
+   926
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   78,
+   82
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   78,
+   82
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   78,
+   82
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   78,
+   82
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   82,
+   86
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   78,
+   82
+  ],
+  "Track_Encoder.st": [
+   84
+  ],
+  "Tracking_4V_QD62.st": [
+   99,
+   131,
+   296,
+   302
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   66,
+   317,
+   359,
+   365,
+   374,
+   439,
+   540,
+   641,
+   816,
+   838,
+   916
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   63,
+   284,
+   335,
+   341,
+   350,
+   415,
+   559,
+   662,
+   794,
+   814
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   108,
+   352,
+   412,
+   418,
+   427,
+   492,
+   604,
+   707,
+   839,
+   869,
+   950,
+   1291,
+   1783
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   341,
+   348,
+   1548
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   341,
+   348,
+   1548
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   78,
+   82
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   78,
+   82
+  ]
+ },
+ "M122": {
+  "ABS_Home.st": [
+   39,
+   77,
+   106
+  ],
+  "ABS_QD75_Restore.st": [
+   77,
+   116,
+   132,
+   207,
+   370,
+   382,
+   447,
+   548,
+   649,
+   827,
+   846,
+   928
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   38,
+   76,
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   38,
+   76,
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   38,
+   76,
+   104
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   38,
+   76,
+   105
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   38,
+   80,
+   109
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   38,
+   76,
+   104
+  ],
+  "Track_Geometry.st": [
+   23,
+   26,
+   29,
+   59
+  ],
+  "Tracking_4V_QD62.st": [
+   99,
+   131
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   67,
+   106,
+   122,
+   197,
+   360,
+   372,
+   437,
+   538,
+   639,
+   817,
+   836,
+   918
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   64,
+   105,
+   121,
+   164,
+   336,
+   348,
+   413,
+   557,
+   660,
+   795,
+   816
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   109,
+   173,
+   189,
+   232,
+   413,
+   425,
+   490,
+   602,
+   705,
+   840,
+   857,
+   867,
+   948,
+   1293,
+   1783
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   116,
+   132,
+   171,
+   339,
+   795,
+   1548
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   116,
+   132,
+   171,
+   339,
+   795,
+   1548
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   38,
+   76,
+   104
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   38,
+   76,
+   105
+  ]
+ },
+ "M123": {
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   148,
+   149
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   91,
+   95
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   91,
+   95
+  ]
+ },
+ "M125": {
+  "ABS_QD75_Restore.st": [
+   94,
+   110
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   84,
+   100
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   83,
+   99
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   151,
+   167
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   96,
+   112
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   96,
+   112
+  ]
+ },
+ "M126": {
+  "ABS_QD75_Restore.st": [
+   98,
+   111
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   88,
+   101
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   87,
+   100
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   155,
+   168
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   100,
+   113
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   100,
+   113
+  ]
+ },
+ "M127": {
+  "ABS_QD75_Restore.st": [
+   102,
+   112
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   92,
+   102
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   91,
+   101
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   159,
+   169
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   104,
+   114
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   104,
+   114
+  ]
+ },
+ "M128": {
+  "ABS_QD75_Restore.st": [
+   106,
+   113
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   96,
+   103
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   95,
+   102
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   163,
+   170
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   108,
+   115
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   108,
+   115
+  ]
+ },
+ "M129": {
+  "ABS_QD75_Restore.st": [
+   87,
+   90
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   77,
+   80
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   76,
+   79
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   142,
+   145
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   88,
+   92
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   88,
+   92
+  ]
+ },
+ "M130": {
+  "ABS_QD75_Restore.st": [
+   88,
+   91
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   78,
+   81
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   77,
+   80
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   143,
+   146
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   89,
+   93
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   89,
+   93
+  ]
+ },
+ "M131": {
+  "ABS_Home.st": [
+   37,
+   38
+  ],
+  "ABS_QD75_Restore.st": [
+   89,
+   92
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   36,
+   37
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   36,
+   37
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   36,
+   37
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   36,
+   37
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   36,
+   37
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   36,
+   37
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   79,
+   82
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   78,
+   81
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   144,
+   147
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   90,
+   94
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   90,
+   94
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   36,
+   37
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   36,
+   37
+  ]
+ },
+ "M140": {
+  "Track_Encoder.st": [
+   18
+  ],
+  "Track_Encoder_labels.csv": [
+   13
+  ]
+ },
+ "M141": {
+  "Track_Queue.st": [
+   205
+  ]
+ },
+ "M142": {
+  "Track_Queue.st": [
+   206
+  ]
+ },
+ "M143": {
+  "Track_Queue.st": [
+   207
+  ]
+ },
+ "M144": {
+  "Track_Queue.st": [
+   208
+  ]
+ },
+ "M145": {
+  "Track_Geometry.st": [
+   59
+  ],
+  "Track_Queue.st": [
+   166
+  ],
+  "Tracking_4V_QD62.st": [
+   98
+  ]
+ },
+ "M146": {
+  "Track_Queue.st": [
+   209
+  ]
+ },
+ "M147": {
+  "Track_Queue.st": [
+   210
+  ]
+ },
+ "M148": {
+  "Track_Queue.st": [
+   144
+  ],
+  "Tracking_4V_QD62.st": [
+   40,
+   55,
+   90,
+   270
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   44
+  ]
+ },
+ "M160": {
+  "DATN_LINE\\Track_Queue_labels.csv": [
+   7
+  ],
+  "Track_Queue.st": [
+   41,
+   80
+  ],
+  "Track_Queue_labels.csv": [
+   7
+  ]
+ },
+ "M161": {
+  "Track_Queue.st": [
+   42,
+   81
+  ]
+ },
+ "M162": {
+  "Track_Queue.st": [
+   43,
+   82
+  ]
+ },
+ "M163": {
+  "Track_Queue.st": [
+   44,
+   83
+  ]
+ },
+ "M164": {
+  "Track_Queue.st": [
+   45,
+   84
+  ]
+ },
+ "M165": {
+  "Track_Queue.st": [
+   46,
+   85
+  ]
+ },
+ "M166": {
+  "Track_Queue.st": [
+   47,
+   86
+  ]
+ },
+ "M167": {
+  "Track_Queue.st": [
+   48,
+   87
+  ]
+ },
+ "M20": {
+  "ABS_Home.st": [
+   72,
+   106,
+   114,
+   207,
+   211,
+   229,
+   246,
+   261,
+   298
+  ],
+  "ABS_QD75_Restore.st": [
+   435,
+   836
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   71,
+   105,
+   113,
+   203,
+   207,
+   225,
+   242,
+   257,
+   294
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   75,
+   109,
+   117,
+   207,
+   211,
+   229,
+   246,
+   261,
+   298
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   425,
+   826
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   322,
+   401,
+   418,
+   665,
+   804
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   399,
+   478,
+   710,
+   849,
+   860,
+   952,
+   1766,
+   1786
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   331,
+   399,
+   411,
+   657,
+   787,
+   796,
+   803,
+   1532,
+   1550
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   331,
+   399,
+   411,
+   657,
+   787,
+   796,
+   803,
+   1532,
+   1550
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   71,
+   105,
+   113,
+   203,
+   207,
+   225,
+   242,
+   257,
+   294
+  ]
+ },
+ "M21": {
+  "ABS_Home.st": [
+   72,
+   106,
+   114,
+   207,
+   211,
+   229,
+   246,
+   261,
+   298
+  ],
+  "ABS_QD75_Restore.st": [
+   435,
+   836
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   71,
+   105,
+   113,
+   203,
+   207,
+   225,
+   242,
+   257,
+   294
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   75,
+   109,
+   117,
+   207,
+   211,
+   229,
+   246,
+   261,
+   298
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   425,
+   826
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   322,
+   401,
+   418,
+   665,
+   804
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   399,
+   478,
+   710,
+   849,
+   860,
+   952,
+   1766,
+   1786
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   331,
+   399,
+   411,
+   657,
+   787,
+   796,
+   803,
+   1532,
+   1550
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   331,
+   399,
+   411,
+   657,
+   787,
+   796,
+   803,
+   1532,
+   1550
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   71,
+   104,
+   112,
+   202,
+   206,
+   223,
+   239,
+   254,
+   291
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   71,
+   105,
+   113,
+   203,
+   207,
+   225,
+   242,
+   257,
+   294
+  ]
+ },
+ "TC0": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   180
+  ],
+  "Tracking_4V_QD62.st": [
+   279
+  ]
+ },
+ "TC1": {
+  "Track_Encoder.st": [
+   29,
+   31
+  ]
+ },
+ "TC2": {
+  "Tracking_4V_QD62.st": [
+   73,
+   75
+  ]
+ },
+ "TC3": {
+  "Track_Encoder.st": [
+   63,
+   65
+  ]
+ },
+ "TC4": {
+  "Track_Queue.st": [
+   167,
+   169
+  ]
+ },
+ "X0": {
+  "ABS_Home.st": [
+   103
+  ],
+  "ABS_QD75_Restore.st": [
+   431
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   106
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   102
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   30,
+   64
+  ],
+  "Tracking_4V_QD62.st": [
+   44
+  ],
+  "Tracking_4V_QD62_labels.csv": [
+   6
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   421
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   397
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   474,
+   857,
+   1785
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   795,
+   1550
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   795,
+   1550
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   102
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   102
+  ]
+ },
+ "X10": {
+  "ABS_Home.st": [
+   244
+  ],
+  "ABS_QD75_Restore.st": [
+   433,
+   703
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   240
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   244
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   237
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   135
+  ],
+  "Tracking_4V_QD62.st": [
+   231
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   423,
+   693
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   399,
+   705
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   476,
+   750
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   237
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   240
+  ]
+ },
+ "X11": {
+  "ABS_Home.st": [
+   244
+  ],
+  "ABS_QD75_Restore.st": [
+   433,
+   707
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   240
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   244
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   237
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   423,
+   697
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   399,
+   705
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   476,
+   750
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   237
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   240
+  ]
+ },
+ "X12": {
+  "ABS_Home.st": [
+   244
+  ],
+  "ABS_QD75_Restore.st": [
+   433,
+   711
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   240
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   244
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   237
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   423,
+   701
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   399,
+   706
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   476,
+   751
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   237
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   240
+  ]
+ },
+ "X13": {
+  "ABS_Home.st": [
+   244
+  ],
+  "ABS_QD75_Restore.st": [
+   433,
+   715
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   237
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   240
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   244
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   237
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   423,
+   705
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   399,
+   706
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   476,
+   751
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   691
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   237
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   240
+  ]
+ },
+ "X14": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   154
+  ],
+  "Tracking_4V_QD62.st": [
+   253
+  ]
+ },
+ "X4": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   144,
+   150
+  ],
+  "Tracking_4V_QD62.st": [
+   245,
+   250
+  ]
+ },
+ "X8": {
+  "ABS_Home.st": [
+   104,
+   211,
+   229,
+   246,
+   261
+  ],
+  "ABS_QD75_Restore.st": [
+   431
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   3
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   107,
+   211,
+   229,
+   246,
+   261
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   47,
+   64,
+   192
+  ],
+  "Tracking_4V_QD62.st": [
+   56,
+   101,
+   131,
+   224,
+   238,
+   296,
+   302
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   421
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   397
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   474,
+   858,
+   1785,
+   1913
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ]
+ },
+ "X89": {
+  "ABS_Home.st": [
+   343,
+   462
+  ],
+  "ABS_QD75_Restore.st": [
+   116,
+   1001,
+   1199
+  ],
+  "ABS_Read_Only.st": [
+   116,
+   319
+  ],
+  "ABS_Read_Test_Auto.st": [
+   58,
+   176
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   334,
+   453
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   334,
+   453
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   333,
+   452
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   336,
+   455
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   341,
+   460
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   333,
+   452
+  ],
+  "_backup_20261123_pre_sethome\\ABS_Home.st": [
+   66,
+   166
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   106,
+   991,
+   1189
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   105,
+   897,
+   1095
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   173,
+   1370,
+   1685
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   116,
+   1212,
+   1475
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   116,
+   1212,
+   1475
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   333,
+   452
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   336,
+   455
+  ]
+ },
+ "X8A": {
+  "ABS_Home.st": [
+   341,
+   385
+  ],
+  "ABS_QD75_Restore.st": [
+   116,
+   999,
+   1080
+  ],
+  "ABS_Read_Only.st": [
+   114,
+   185
+  ],
+  "ABS_Read_Test_Auto.st": [
+   56,
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   332,
+   376
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   332,
+   376
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   331,
+   375
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   334,
+   378
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   339,
+   383
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   331,
+   375
+  ],
+  "_backup_20261123_pre_sethome\\ABS_Home.st": [
+   64,
+   99
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   106,
+   989,
+   1070
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   105,
+   895,
+   976
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   173,
+   1368,
+   1547
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   116,
+   1210,
+   1341
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   116,
+   1210,
+   1341
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   331,
+   375
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   334,
+   378
+  ]
+ },
+ "X8B": {
+  "ABS_Home.st": [
+   341,
+   385
+  ],
+  "ABS_QD75_Restore.st": [
+   116,
+   999,
+   1080
+  ],
+  "ABS_Read_Only.st": [
+   114,
+   185
+  ],
+  "ABS_Read_Test_Auto.st": [
+   56,
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   332,
+   376
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   332,
+   376
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   331,
+   375
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   334,
+   378
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   339,
+   383
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   331,
+   375
+  ],
+  "_backup_20261123_pre_sethome\\ABS_Home.st": [
+   64,
+   99
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   106,
+   989,
+   1070
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   105,
+   895,
+   976
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   173,
+   1368,
+   1547
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   116,
+   1210,
+   1341
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   116,
+   1210,
+   1341
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   331,
+   375
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   334,
+   378
+  ]
+ },
+ "X9": {
+  "ABS_Home.st": [
+   104,
+   211,
+   229,
+   246,
+   261
+  ],
+  "ABS_QD75_Restore.st": [
+   431
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   7
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   107,
+   211,
+   229,
+   246,
+   261
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   47,
+   64,
+   192
+  ],
+  "Tracking_4V_QD62.st": [
+   56,
+   101,
+   131,
+   224,
+   238,
+   296,
+   302
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   421
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   397
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   474,
+   858,
+   1785,
+   1913
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ]
+ },
+ "XA": {
+  "ABS_Home.st": [
+   104,
+   211,
+   229,
+   246,
+   261
+  ],
+  "ABS_QD75_Restore.st": [
+   431
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   11
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   107,
+   211,
+   229,
+   246,
+   261
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   47,
+   64,
+   192
+  ],
+  "Tracking_4V_QD62.st": [
+   56,
+   101,
+   131,
+   224,
+   238,
+   296,
+   302
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   421
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   397
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   474,
+   858,
+   1785,
+   1913
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ]
+ },
+ "XA0": {
+  "Track_Encoder.st": [
+   24,
+   26,
+   27
+  ],
+  "Track_Encoder_labels.csv": [
+   5
+  ]
+ },
+ "XAF": {
+  "Track_Encoder.st": [
+   27
+  ]
+ },
+ "XB": {
+  "ABS_Home.st": [
+   104,
+   211,
+   229,
+   246,
+   261
+  ],
+  "ABS_QD75_Restore.st": [
+   431
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   15
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   107,
+   211,
+   229,
+   246,
+   261
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   421
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   397
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   474,
+   858,
+   1785,
+   1913
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   744,
+   795,
+   1550,
+   1675
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   102,
+   206,
+   223,
+   239,
+   254
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   103,
+   207,
+   225,
+   242,
+   257
+  ]
+ },
+ "XC": {
+  "ABS_Home.st": [
+   105,
+   212,
+   230,
+   245
+  ],
+  "ABS_QD75_Restore.st": [
+   432,
+   704
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   2
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   104,
+   208,
+   226,
+   241
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   108,
+   212,
+   230,
+   245
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   64,
+   154
+  ],
+  "Tracking_4V_QD62.st": [
+   100,
+   253
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   422,
+   694
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   398,
+   707
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   475,
+   752,
+   859,
+   1786,
+   1873,
+   1893,
+   1912
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1655,
+   1674
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1655,
+   1674
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   104,
+   208,
+   226,
+   241
+  ]
+ },
+ "XD": {
+  "ABS_Home.st": [
+   105,
+   212,
+   230,
+   245
+  ],
+  "ABS_QD75_Restore.st": [
+   432,
+   708
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   6
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   104,
+   208,
+   226,
+   241
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   108,
+   212,
+   230,
+   245
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   64,
+   154
+  ],
+  "Tracking_4V_QD62.st": [
+   100,
+   253
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   422,
+   698
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   398,
+   707
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   475,
+   752,
+   859,
+   1786,
+   1873,
+   1891,
+   1912
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1653,
+   1674
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1653,
+   1674
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   104,
+   208,
+   226,
+   241
+  ]
+ },
+ "XE": {
+  "ABS_Home.st": [
+   105,
+   212,
+   230,
+   245
+  ],
+  "ABS_QD75_Restore.st": [
+   432,
+   712
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   10
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   104,
+   208,
+   226,
+   241
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   108,
+   212,
+   230,
+   245
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   64,
+   154
+  ],
+  "Tracking_4V_QD62.st": [
+   100,
+   253
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   422,
+   702
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   398,
+   708
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   475,
+   753,
+   859,
+   1786,
+   1872,
+   1889,
+   1911
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1651,
+   1674
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1651,
+   1674
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   104,
+   208,
+   226,
+   241
+  ]
+ },
+ "XF": {
+  "ABS_Home.st": [
+   105,
+   212,
+   230,
+   245
+  ],
+  "ABS_QD75_Restore.st": [
+   432,
+   716
+  ],
+  "ABS_QD75_Restore_MAIN.txt": [
+   14
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   104,
+   208,
+   226,
+   241
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   108,
+   212,
+   230,
+   245
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   422,
+   706
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   398,
+   708
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   475,
+   753,
+   859,
+   1786,
+   1872,
+   1887,
+   1911
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1649,
+   1674
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   692,
+   796,
+   1550,
+   1635,
+   1649,
+   1674
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   103,
+   206,
+   223,
+   238
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   104,
+   208,
+   226,
+   241
+  ]
+ },
+ "Y0": {
+  "ABS_Home.st": [
+   103
+  ],
+  "ABS_QD75_Restore.st": [
+   431
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_901_diagnostic.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.GX_diagnostic_review.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.from_GX.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.original.st": [
+   102
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\ABS_Home.review_only.st": [
+   106
+  ],
+  "Offline_SCARA_J1J2_review_20261128\\GX_native_before.st": [
+   102
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   421
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   397
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   474,
+   857,
+   1785
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   397,
+   795,
+   1550
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   397,
+   795,
+   1550
+  ],
+  "_backup_20261128_pre_axismax_interlock\\ABS_Home.st": [
+   102
+  ],
+  "_backup_20261128_pre_current_origin\\ABS_Home.st": [
+   102
+  ]
+ },
+ "Y10": {
+  "ABS_QD75_Restore_MAIN.txt": [
+   4
+  ]
+ },
+ "Y11": {
+  "ABS_QD75_Restore_MAIN.txt": [
+   8
+  ]
+ },
+ "Y12": {
+  "ABS_QD75_Restore_MAIN.txt": [
+   12
+  ]
+ },
+ "Y13": {
+  "ABS_QD75_Restore_MAIN.txt": [
+   16
+  ]
+ },
+ "Y20": {
+  "ABS_QD75_Restore.st": [
+   434,
+   835
+  ],
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   200
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   424,
+   825
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   400,
+   803
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   477,
+   848
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   787
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   787
+  ]
+ },
+ "Y21": {
+  "ABS_QD75_Restore.st": [
+   434,
+   835
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   424,
+   825
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   400,
+   803
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   477,
+   848
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   787
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   787
+  ]
+ },
+ "Y22": {
+  "ABS_QD75_Restore.st": [
+   434,
+   835
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   424,
+   825
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   400,
+   803
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   477,
+   848
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   787
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   787
+  ]
+ },
+ "Y23": {
+  "ABS_QD75_Restore.st": [
+   434,
+   835
+  ],
+  "_backup_20261123_pre_sethome\\ABS_QD75_Restore.st": [
+   424,
+   825
+  ],
+  "_backup_20261125_pre_merge\\ABS_Home.st": [
+   400,
+   803
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   477,
+   848
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   398,
+   787
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   398,
+   787
+  ]
+ },
+ "Y25": {
+  "Tracking_4V_QD62.st": [
+   302
+  ]
+ },
+ "Y4": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   194
+  ],
+  "Tracking_4V_QD62.st": [
+   298
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   127,
+   1950,
+   1963
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1737
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1737
+  ]
+ },
+ "Y5": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   195
+  ],
+  "Tracking_4V_QD62.st": [
+   299
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   128,
+   1948,
+   1964
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1738
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1738
+  ]
+ },
+ "Y6": {
+  "Sources_20261019\\Source\\PLC_Q_Session2_Logic.st": [
+   196
+  ],
+  "Tracking_4V_QD62.st": [
+   300
+  ],
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   129,
+   1946,
+   1965
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1739
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1739
+  ]
+ },
+ "Y7": {
+  "_backup_20261125_pre_simplify\\ABS_Home.st": [
+   130,
+   1944,
+   1966
+  ],
+  "_backup_20261127_pre_compact\\ABS_Home.st": [
+   1740
+  ],
+  "_backup_20261127_pre_logic_align\\ABS_Home.st": [
+   1740
+  ]
+ },
+ "YA4": {
+  "Track_Encoder.st": [
+   25
+  ]
+ }
+}
