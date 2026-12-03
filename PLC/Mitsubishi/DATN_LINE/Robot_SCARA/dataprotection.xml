@@ -1320,7 +1320,7 @@
       <bReadPermission>true</bReadPermission>
       <bWritePermission>true</bWritePermission>
     </L_ProjectdataProtection>
-    <L_ProjectdataProtection diffgr:id="L_ProjectdataProtection113" msdata:rowOrder="110" diffgr:hasChanges="inserted">
+    <L_ProjectdataProtection diffgr:id="L_ProjectdataProtection125" msdata:rowOrder="110" diffgr:hasChanges="inserted">
       <iID>95</iID>
       <iSecuritylevelID>1</iSecuritylevelID>
       <iProjectdataID>48</iProjectdataID>
@@ -1332,7 +1332,7 @@
       <bReadPermission>true</bReadPermission>
       <bWritePermission>true</bWritePermission>
     </L_ProjectdataProtection>
-    <L_ProjectdataProtection diffgr:id="L_ProjectdataProtection114" msdata:rowOrder="111" diffgr:hasChanges="inserted">
+    <L_ProjectdataProtection diffgr:id="L_ProjectdataProtection126" msdata:rowOrder="111" diffgr:hasChanges="inserted">
       <iID>96</iID>
       <iSecuritylevelID>2</iSecuritylevelID>
       <iProjectdataID>48</iProjectdataID>
@@ -1344,7 +1344,7 @@
       <bReadPermission>true</bReadPermission>
       <bWritePermission>true</bWritePermission>
     </L_ProjectdataProtection>
-    <D_DBVersion diffgr:id="D_DBVersion2" msdata:rowOrder="0" diffgr:hasChanges="inserted">
+    <D_DBVersion diffgr:id="D_DBVersion8" msdata:rowOrder="0" diffgr:hasChanges="inserted">
       <iSupportVersion>1</iSupportVersion>
       <iCreateVersion>1</iCreateVersion>
     </D_DBVersion>
