@@ -1,6 +1,6 @@
 # WPF moving-pick (camera → SCARA) — offline contract & implementation
 
-Date: 2026-12-01 (updated 2026-12-02)
+Date: 2026-12-01 (updated 2026-12-03, merged origin/main into bot/wpf)
 Branch: `bot/wpf` (worktree `E:\Orca\worktrees\wpf`)
 Status: OFFLINE. No PLC/ADS/MC write, no camera, no live device. Moving-pick is hard-disarmed.
 
@@ -157,3 +157,22 @@ Pre-existing warning `CS0219` at `App/Tests/Program.cs:35` is unrelated to this 
 
 Moving-pick remains disarmed regardless of passing model tests until Master grants a live slot and
 Check accepts the integration and interlock/CPU identity.
+
+## 8. Running the UI after integration (2026-12-03)
+
+`START_DATN.cmd` still launches the frozen `Release\PlateVision50_V2.dll`; this work does not
+modify `Release/`. After the merge, build from the updated tree and run the new binary:
+
+```
+dotnet build App/Vision/PlateVision50.csproj -c Release
+App\Vision\bin\Release\net8.0-windows\PlateVision50_V2.exe
+```
+
+Open tab `SCARA / CAMERA 2` → button `MOVING PICK SETUP (OFFLINE)`. The window reads/writes
+`%AppData%\PlateVision50\moving-pick.json`, validates tray/tunables, previews the 24-word frame
+in memory, and refuses tray reset without a verified SCARA epoch. It performs no MC/ADS/PLC
+write and no camera access.
+
+Verified visually 2026-12-03 on the built `bin\Release` binary after merging `origin/main`
+(merge `9f037ce`): the window opens; banners read NOT GRANTED / NOT VERIFIED; tray shows
+4x8 = 32 free; epoch 0; PREVIEW reports `GATE: CalibrationMissing`; TRAY RESET refuses.
