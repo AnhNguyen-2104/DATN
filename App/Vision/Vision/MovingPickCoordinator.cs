@@ -198,11 +198,19 @@ public sealed class MovingPickCoordinator
             return false;
         }
         LastObservedScaraEpoch = scaraEpoch;
+        Sequence.Reset();
         return true;
     }
 
-    internal bool TryResetTrayLocal(bool conveyorIdle, bool pickIdle, out string reason) =>
-        Tray.TryReset(conveyorIdle, pickIdle, out reason);
+    internal bool TryResetTrayLocal(bool conveyorIdle, bool pickIdle, out string reason)
+    {
+        if (!Tray.TryReset(conveyorIdle, pickIdle, out reason))
+        {
+            return false;
+        }
+        Sequence.Reset();
+        return true;
+    }
 
     static MovingPickResult Reject(PickRejectReason reason, string message) =>
         new(false, reason, null, default, null, message);

@@ -51,6 +51,7 @@ public static class MovingPickTests
         Run("MovingPick rejects before a SCARA epoch is observed", EpochUnverifiedRejects);
         Run("MovingPick rejects a mismatched SCARA epoch", EpochMismatchRejects);
         Run("MovingPick rejects out-of-range SCARA epochs", EpochOutOfRangeRejected);
+        Run("MovingPick default epoch is 1 and observation/reset semantics stay coherent", DefaultEpochAndResetSemantics);
 
         return (passed, failed);
     }
@@ -217,13 +218,13 @@ public static class MovingPickTests
         var result = coordinator.Prepare(Request(), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(result.Accepted, "expected acceptance: " + result.Reason);
 
-        Assert(!coordinator.TryResetTray(true, true, 0, out string reason), "reset should be refused in flight");
+        Assert(!coordinator.TryResetTray(true, true, 2, out string reason), "reset should be refused in flight");
         Assert(reason == "job in flight", "reason was " + reason);
 
         Assert(coordinator.ConfirmPlaced(0), "ConfirmPlaced failed");
-        Assert(coordinator.TryResetTray(true, true, 1, out string okReason), "reset should succeed: " + okReason);
+        Assert(coordinator.TryResetTray(true, true, 2, out string okReason), "reset should succeed: " + okReason);
         Assert(okReason.Length == 0, "success reason was " + okReason);
-        Assert(coordinator.Tray.ResetEpoch == 1, "epoch should be the SCARA value, was " + coordinator.Tray.ResetEpoch);
+        Assert(coordinator.Tray.ResetEpoch == 2, "epoch should be the SCARA value, was " + coordinator.Tray.ResetEpoch);
         Assert(coordinator.Tray.StateAt(0) == TraySlotState.Free,
             "slot should be Free after reset, was " + coordinator.Tray.StateAt(0));
     }
@@ -303,7 +304,7 @@ public static class MovingPickTests
     static void EpochMismatchRejects()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
-        Assert(coordinator.ObserveScaraEpoch(1, out _) == PickRejectReason.EpochMismatch,
+        Assert(coordinator.ObserveScaraEpoch(2, out _) == PickRejectReason.EpochMismatch,
             "mismatched observation should report EpochMismatch");
         var result = coordinator.Prepare(Request(), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(result.Reason == PickRejectReason.EpochMismatch,
@@ -318,6 +319,49 @@ public static class MovingPickTests
         Assert(coordinator.ObserveScaraEpoch(PickContract.MaxEpoch + 1, out _) == PickRejectReason.EpochUnverified,
             "oversize epoch accepted");
         Assert(coordinator.LastObservedScaraEpoch is null, "invalid observation must not be stored");
+    }
+
+    static void DefaultEpochAndResetSemantics()
+    {
+        var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        Assert(coordinator.Tray.ResetEpoch == 1, "default tray epoch must be 1, was " + coordinator.Tray.ResetEpoch);
+        Assert(coordinator.LastObservedScaraEpoch is null, "default LastObservedScaraEpoch must be null");
+
+        Assert(coordinator.ObserveScaraEpoch(1, out var okReason) == PickRejectReason.None && okReason.Length == 0,
+            "observing epoch 1 should match default tray epoch 1: " + okReason);
+        Assert(coordinator.LastObservedScaraEpoch == 1, "observed epoch 1 must be stored");
+
+        var first = coordinator.Prepare(Request(sequence: 5), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(first.Accepted, "first job should be accepted: " + first.Reason);
+        Assert(first.Job!.Epoch == 1, "first job epoch must be 1, was " + first.Job.Epoch);
+        Assert(coordinator.ConfirmPlaced(first.Slot.Index), "ConfirmPlaced failed");
+
+        Assert(coordinator.ObserveScaraEpoch(2, out _) == PickRejectReason.EpochMismatch,
+            "mismatched epoch 2 must report EpochMismatch");
+        var blocked = coordinator.Prepare(Request(sequence: 6), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(!blocked.Accepted && blocked.Reason == PickRejectReason.EpochMismatch,
+            "mismatched observation must keep blocking Prepare: " + blocked.Reason);
+
+        Assert(!coordinator.TryResetTray(false, true, 2, out _), "failed reset must not succeed");
+        Assert(coordinator.Sequence.LastSeq == 5, "failed reset must preserve sequence gate");
+
+        Assert(coordinator.TryResetTray(true, true, 2, out var resetReason), "reset to epoch 2 failed: " + resetReason);
+        Assert(coordinator.Tray.ResetEpoch == 2, "reset must apply authoritative epoch 2");
+        Assert(coordinator.LastObservedScaraEpoch == 2, "reset must update LastObservedScaraEpoch to 2");
+        Assert(coordinator.Sequence.LastSeq == 0, "successful reset must clear local sequence gate");
+
+        var afterReset = coordinator.Prepare(Request(sequence: 1), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(afterReset.Accepted && afterReset.Job!.Epoch == 2,
+            "job after reset should accept seq 1 with epoch 2: " + afterReset.Reason);
+
+        Assert(coordinator.ConfirmPlaced(afterReset.Slot.Index), "ConfirmPlaced after reset failed");
+        Assert(coordinator.TryResetTrayLocal(true, true, out var localReason), "local reset failed: " + localReason);
+        Assert(coordinator.Tray.ResetEpoch == 3, "local reset must bump local epoch to 3");
+        Assert(coordinator.Sequence.LastSeq == 0, "local reset must clear local sequence gate");
+        Assert(coordinator.LastObservedScaraEpoch == 2, "local reset must not fake PLC epoch authority");
+        var localBlocked = coordinator.Prepare(Request(sequence: 1), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(!localBlocked.Accepted && localBlocked.Reason == PickRejectReason.EpochMismatch,
+            "local reset must leave observation mismatched so Prepare stays blocked: " + localBlocked.Reason);
     }
 
     static void Assert(bool condition, string message)

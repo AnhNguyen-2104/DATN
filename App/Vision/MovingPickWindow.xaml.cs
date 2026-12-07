@@ -149,7 +149,7 @@ public partial class MovingPickWindow : Window
             _validatedConfig.Tray.TrySlotAt(0, out TraySlot slot);
             string layout = "layout unavailable";
             if (PickContract.TryCreate(
-                    PickContract.VersionCurrent, 1, 1, 7, 1000, now, 0,
+                    PickContract.VersionCurrent, 1, 1, 7, 1000, now, previewCoordinator.Tray.ResetEpoch,
                     request.PickXmm, request.PickYmm, request.PickThetaDeg,
                     0, slot.PlaceXmm, slot.PlaceYmm, slot.PlaceThetaDeg,
                     PickContract.RequiredFlags, PickJobLimits.Default,

@@ -29,6 +29,9 @@ public static class TrayZigZagTests
         Run("TrayLayout rejects non-positive pitch", TryCreateRejectsBadPitch);
         Run("TrayLayout rejects NaN origin", TryCreateRejectsNaNOrigin);
         Run("TrayLayout rejects angle 45.01", TryCreateRejectsAngleTooLarge);
+        Run("TrayLayout rejects any nonzero angle fail-closed", NonzeroAngleRejected);
+        Run("TrayLayout accepts zero angle only and leaves XY unrotated", ZeroAngleLeavesCoordinatesUnrotated);
+        Run("Tray epoch starts at PLC authority epoch 1", EpochStartsAtOne);
         Run("TrayLayout rejects capacity above 1024", TryCreateRejectsCapacityOverflow);
         Run("TrayLayout accepts 3x4", TryCreateAccepts3x4);
         Run("TrayLayout serpentine order for 2x3", SerpentineOrder2x3);
@@ -67,9 +70,24 @@ public static class TrayZigZagTests
 
     private static void TryCreateRejectsAngleTooLarge()
     {
-        Check(TrayLayout.TryCreate(3, 4, 0, 0, 10, 10, 45, out _, out _), "angle 45 must be accepted");
+        Check(!TrayLayout.TryCreate(3, 4, 0, 0, 10, 10, 45, out _, out _), "angle 45 must be rejected");
         Check(!TrayLayout.TryCreate(3, 4, 0, 0, 10, 10, 45.01, out _, out _), "angle 45.01 must be rejected");
         Check(!TrayLayout.TryCreate(3, 4, 0, 0, 10, 10, -45.01, out _, out _), "angle -45.01 must be rejected");
+    }
+
+    private static void NonzeroAngleRejected()
+    {
+        Check(!TrayLayout.TryCreate(3, 4, 0, 0, 10, 10, -0.00001, out _, out _), "negative nonzero angle must be rejected");
+        Check(!TrayLayout.TryCreate(3, 4, 0, 0, 10, 10, 0.00001, out _, out _), "positive nonzero angle must be rejected");
+    }
+
+    private static void ZeroAngleLeavesCoordinatesUnrotated()
+    {
+        var layout = MakeLayout(2, 3, 10, 20, 25.5, 30.5, 0);
+        Check(layout.TrySlotAt(4, out var slot), "slot 4 must exist");
+        CheckEqual(35.5, slot.PlaceXmm, "unrotated PlaceXmm");
+        CheckEqual(50.5, slot.PlaceYmm, "unrotated PlaceYmm");
+        CheckEqual(0.0, slot.PlaceThetaDeg, "zero PlaceThetaDeg");
     }
 
     private static void TryCreateRejectsCapacityOverflow()
@@ -84,7 +102,7 @@ public static class TrayZigZagTests
 
     private static void TryCreateAccepts3x4()
     {
-        var layout = MakeLayout(3, 4, 100, 200, 25.5, 30.5, 12.5);
+        var layout = MakeLayout(3, 4, 100, 200, 25.5, 30.5, 0);
         Check(layout.Rows == 3, "rows must round-trip");
         Check(layout.Columns == 4, "columns must round-trip");
         Check(layout.Capacity == 12, "capacity must be 12");
@@ -92,7 +110,7 @@ public static class TrayZigZagTests
         CheckEqual(200.0, layout.OriginYmm, "OriginYmm");
         CheckEqual(25.5, layout.PitchXmm, "PitchXmm");
         CheckEqual(30.5, layout.PitchYmm, "PitchYmm");
-        CheckEqual(12.5, layout.AngleDeg, "AngleDeg");
+        CheckEqual(0.0, layout.AngleDeg, "AngleDeg");
     }
 
     private static void SerpentineOrder2x3()
@@ -118,7 +136,7 @@ public static class TrayZigZagTests
 
     private static void PlaceCoordinates()
     {
-        var layout = MakeLayout(2, 3, 10, 20, 25.5, 30.5, 12.5);
+        var layout = MakeLayout(2, 3, 10, 20, 25.5, 30.5, 0);
         double[] expectedX = { 10, 35.5, 61, 61, 35.5, 10 };
         int[] expectedRow = { 0, 0, 0, 1, 1, 1 };
         int[] expectedCol = { 0, 1, 2, 2, 1, 0 };
@@ -128,7 +146,7 @@ public static class TrayZigZagTests
             Check(layout.TrySlotAt(index, out var slot), $"slot {index} must exist");
             CheckEqual(expectedX[index], slot.PlaceXmm, $"slot {index} PlaceXmm");
             CheckEqual(20.0 + expectedRow[index] * 30.5, slot.PlaceYmm, $"slot {index} PlaceYmm");
-            CheckEqual(12.5, slot.PlaceThetaDeg, $"slot {index} PlaceThetaDeg");
+            CheckEqual(0.0, slot.PlaceThetaDeg, $"slot {index} PlaceThetaDeg");
             CheckEqual(expectedCol[index], slot.Column, $"slot {index} Column");
         }
     }
@@ -204,7 +222,7 @@ public static class TrayZigZagTests
         Check(!allocator.TryReset(true, true, out var inflightReason), "reset with a reserved job in flight must fail");
         CheckEqual("job in flight", inflightReason, "job-in-flight rejection reason");
 
-        Check(allocator.ResetEpoch == 0, "blocked reset must not bump the epoch");
+        Check(allocator.ResetEpoch == 1, "blocked reset must not bump the epoch");
         Check(allocator.StateAt(0) == TraySlotState.Occupied, "blocked reset must keep Occupied state");
         Check(allocator.StateAt(1) == TraySlotState.Reserved, "blocked reset must keep Reserved state");
     }
@@ -219,7 +237,7 @@ public static class TrayZigZagTests
 
         Check(allocator.TryReset(true, true, out var reason), "reset while both idle must succeed");
         CheckEqual(string.Empty, reason, "successful reset must have no reason");
-        Check(allocator.ResetEpoch == 1, "reset must bump the epoch");
+        Check(allocator.ResetEpoch == 2, "reset must bump the epoch");
         Check(allocator.ReservedCount == 0, "reset must clear ReservedCount");
         Check(allocator.OccupiedCount == 0, "reset must clear OccupiedCount");
         for (int index = 0; index < allocator.Capacity; index++)
@@ -228,7 +246,13 @@ public static class TrayZigZagTests
         }
 
         Check(allocator.TryReset(true, true, out _), "second reset must succeed");
-        Check(allocator.ResetEpoch == 2, "each reset must bump the epoch");
+        Check(allocator.ResetEpoch == 3, "each reset must bump the epoch");
+    }
+
+    private static void EpochStartsAtOne()
+    {
+        var allocator = new ZigZagTrayAllocator(MakeLayout(1, 1, 0, 0, 10, 10, 0));
+        CheckEqual(1, allocator.ResetEpoch, "initial ResetEpoch");
     }
 
     private static TrayLayout MakeLayout(

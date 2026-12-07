@@ -72,6 +72,7 @@ public static class PickContract
     public const int ChecksumIndex = 23;
     public const int MaxSlotIndex = 65535;
     public const int MaxEpoch = 65535;
+    const int MaxWireUnsigned = 65535;
 
     public const PickJobFlags RequiredFlags = PickJobFlags.Fresh | PickJobFlags.Calibrated
         | PickJobFlags.EncoderValid | PickJobFlags.SlotValid;
@@ -114,14 +115,19 @@ public static class PickContract
             reason = PickRejectReason.VersionUnsupported;
             return false;
         }
-        if (seq <= 0)
+        if (seq <= 0 || seq > MaxWireUnsigned)
         {
             reason = PickRejectReason.SequenceNotIncreasing;
             return false;
         }
-        if (productId <= 0)
+        if (productId <= 0 || productId > MaxWireUnsigned)
         {
             reason = PickRejectReason.ProductIdInvalid;
+            return false;
+        }
+        if (capturedUnixMs <= 0 || unchecked((uint)capturedUnixMs) == 0)
+        {
+            reason = PickRejectReason.FrameStale;
             return false;
         }
         if ((flags & RequiredFlags) != RequiredFlags)
@@ -237,6 +243,11 @@ public static class PickContract
         // Only the low 32 bits of CapturedUnixMs are on the wire; values above 2^32 ms are not representable.
         long capturedUnixMs = (uint)((uint)words[CaptureWordIndex] | ((uint)words[CaptureWordIndex + 1] << 16));
         int epoch = words[EpochWordIndex];
+        if (capturedUnixMs == 0)
+        {
+            reason = PickRejectReason.FrameStale;
+            return false;
+        }
         if (seq <= 0 || (flags & RequiredFlags) != RequiredFlags)
         {
             reason = seq <= 0 ? PickRejectReason.SequenceNotIncreasing : PickRejectReason.FlagsInvalid;
@@ -340,7 +351,8 @@ public static class PickFreshness
 
     public static bool IsFresh(long capturedUnixMs, long nowUnixMs, int maxAgeMs, out PickRejectReason reason)
     {
-        if (maxAgeMs <= 0 || nowUnixMs < capturedUnixMs || nowUnixMs - capturedUnixMs > maxAgeMs)
+        if (capturedUnixMs <= 0 || unchecked((uint)capturedUnixMs) == 0
+            || maxAgeMs <= 0 || nowUnixMs < capturedUnixMs || nowUnixMs - capturedUnixMs > maxAgeMs)
         {
             reason = PickRejectReason.FrameStale;
             return false;
@@ -353,7 +365,7 @@ public static class PickFreshness
     // The unsigned difference is exact for spans below 2^31 ms; longer spans are rejected.
     public static bool IsFreshWire(uint capturedLow32Ms, long nowUnixMs, int maxAgeMs, out PickRejectReason reason)
     {
-        if (maxAgeMs <= 0)
+        if (capturedLow32Ms == 0 || maxAgeMs <= 0)
         {
             reason = PickRejectReason.FrameStale;
             return false;

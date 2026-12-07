@@ -28,7 +28,7 @@ public sealed record TrayLayout(
 {
     public const int MaxDimension = 64;
     public const int MaxCapacity = 1024;
-    public const double MaxAbsAngleDeg = 45.0;
+    public const double MaxAbsAngleDeg = 0.0;
 
     public int Capacity => Rows * Columns;
 
@@ -81,9 +81,9 @@ public sealed record TrayLayout(
             error = $"pitchY must be finite and positive; got {pitchYmm}.";
             return false;
         }
-        if (!double.IsFinite(angleDeg) || Math.Abs(angleDeg) > MaxAbsAngleDeg)
+        if (!double.IsFinite(angleDeg) || angleDeg != 0.0)
         {
-            error = $"angle must be finite and within ±{MaxAbsAngleDeg} degrees; got {angleDeg}.";
+            error = $"angle must be exactly 0 degrees; got {angleDeg}.";
             return false;
         }
 
@@ -135,7 +135,7 @@ public sealed class ZigZagTrayAllocator
 
     public int Capacity => Layout.Capacity;
 
-    public int ResetEpoch { get; private set; }
+    public int ResetEpoch { get; private set; } = 1;
 
     public int ReservedCount { get; private set; }
 
