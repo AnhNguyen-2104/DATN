@@ -156,6 +156,9 @@ def fsm_config(**overrides) -> WpfConfigBlock:
 
 def make_fsm(**overrides) -> Station02Fsm:
     return Station02Fsm(cfg=fsm_config(**overrides),
+                        encoder=EncoderBridge(enc_now=1234, enc_seq=1,
+                                              enc_epoch=1, enc_flags=0x0001,
+                                              enc_age_ms=0),
                         runtime_approved=True, safety_ready=True,
                         arm_motion=True, math_approved=True)
 
@@ -901,6 +904,17 @@ class G8StatusBlockTests(unittest.TestCase):
 
 
 class Station02FsmTests(unittest.TestCase):
+    def test_missing_encoder_bridge_rejected_fail_closed(self) -> None:
+        fsm = Station02Fsm(cfg=fsm_config(), encoder=None,
+                           runtime_approved=True, safety_ready=True,
+                           arm_motion=True, math_approved=True)
+        self.assertEqual(fsm.start(), STATE_WAIT_POSE)
+        self.assertEqual(fsm.receive_frame(frame(), 0, 0, liveness_ticks=0),
+                         STATE_PLAN)
+        self.assertEqual(fsm.plan(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1003)
+        self.assertNotEqual(fsm.state, STATE_MOVE)
+
     def test_full_sequence(self) -> None:
         fsm = make_fsm()
         run_to_move(fsm)
@@ -1292,6 +1306,7 @@ class Station02FsmTests(unittest.TestCase):
         import pick_on_fly_model as m
         fsm = make_fsm()
         run_to_move(fsm)
+        fsm._prev_enc_now = None
         fsm.state = STATE_PLAN
         real = m.plc_ik_2r
         calls = {"n": 0}

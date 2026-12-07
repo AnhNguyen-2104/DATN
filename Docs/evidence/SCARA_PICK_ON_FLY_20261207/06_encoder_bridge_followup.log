@@ -1,0 +1,50 @@
+SCARA ENCODER BRIDGE FOLLOW-UP INDEPENDENT VERIFIER
+UTC 2026-12-07
+
+=== UNITTEST DISCOVERY ===
+Command: python -m unittest discover -s Tools/scara -p 'test*.py'
+...............................................................................................................................................
+----------------------------------------------------------------------
+Ran 143 tests in 0.039s
+
+OK
+unittest exit=0
+
+=== PY_COMPILE ===
+Command: python -m py_compile Tools/scara/pick_on_fly_model.py Tools/scara/test_pick_on_fly_model.py
+py_compile exit=0
+
+=== STATIC SCOPE ===
+Changed paths:
+ M Tools/scara/pick_on_fly_model.py
+ M Tools/scara/test_pick_on_fly_model.py
+No WPF/Gantry/GX/TwinCAT/ABS/_hdb/live paths changed in the diff.
+Expected source/test paths present in diff only:
+Tools/scara/pick_on_fly_model.py
+Tools/scara/test_pick_on_fly_model.py
+forbidden scope: PASS
+
+=== SHA256 HASH CHECKS ===
+e965adb917b36cbc305cddfd50728497d7ce9f7ede457ff5dc30dbc19a1ed7bf  Tools/scara/pick_on_fly_model.py
+84b47aa54c6c53d0da7a1ac302b8e2023ca294a41b72a20a0bdf068eee06bf23  Tools/scara/test_pick_on_fly_model.py
+
+Protected tracked paths were unchanged (git hash-object equals HEAD object):
+PLC/Mitsubishi/ABS_Home.st
+  worktree sha256: ab0296b972e1f15dd077732ebc647ed0e91bbdfd34de8fffb692781ec55266ea
+  git hash-object: b668dd477d561a87e0a0faf2a0c8adf403fc3153
+  HEAD object:    b668dd477d561a87e0a0faf2a0c8adf403fc3153
+PLC/Mitsubishi/DATN_LINE/Robot_SCARA/_hdb
+  worktree sha256: aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3
+  git hash-object: ded8e0442ab2741a3547debd5a8b4ac8238e8a12
+  HEAD object:    ded8e0442ab2741a3547debd5a8b4ac8238e8a12
+protected content: PASS
+
+=== VERIFIED BEHAVIOR ===
+The 143-test discovery includes the missing EncoderBridge regression. The valid EncoderBridge test fixture preserves existing happy-path coverage; encoder=None is fail-closed with error 1003 and does not reach STATE_MOVE.
+
+=== REMAINING EXTERNAL HOLD ITEMS ===
+WPF wire bounds and TrayZigZag +/-45; WPF producers/adapters; GX xref; HOME/clock calibration; M120..M122 ownership; encoder/epoch rollover hardware evidence; live validation.
+
+=== VERDICT ===
+PASS: independent unittest discovery, py_compile, static scope, and protected-path hash checks.
+No source edits, commits, or pushes made by verifier.

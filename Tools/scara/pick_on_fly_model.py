@@ -1368,6 +1368,8 @@ class Station02Fsm:
 
             if self._counts_elapsed < 0:
                 raise MotionRefused("E_ENCODER", f"delta={self._counts_elapsed}")
+            if self.encoder is None:
+                raise MotionRefused("E_ENCODER", "bridge missing")
             if self.encoder is not None:
                 enc = self.encoder
                 enc.check(cfg.enc_bridge_epoch, cfg.enc_max_age_ms)
