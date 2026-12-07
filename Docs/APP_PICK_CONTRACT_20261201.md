@@ -119,7 +119,7 @@ readable `D4036` epoch there is no UI path to reset (the button refuses). A rese
 | `App/Vision/Vision/MovingPickCoordinator.cs` | ordered gates, reservation lifecycle |
 | `App/Vision/MovingPickWindow.xaml(.cs)` | offline config, validation, preview, gated tray reset |
 | `App/Vision/MainWindow.MovingPick.cs` | opens the window from the SCARA tab button |
-| `App/Tests/PickContractTests.cs` | 32 offline checks (current source runner) |
+| `App/Tests/PickContractTests.cs` | 34 offline checks (current source runner) |
 | `App/Tests/TrayZigZagTests.cs` | 19 offline checks (current source runner) |
 | `App/Tests/MovingPickTests.cs` | 21 offline checks (current source runner) |
 
@@ -129,7 +129,7 @@ readable `D4036` epoch there is no UI path to reset (the button refuses). A rese
 dotnet build App/Vision/PlateVision50.csproj -c Release      → 0 errors
 dotnet build App/Tests/Tests.csproj -c Release               → 0 errors
 dotnet run --project App/Tests/Tests.csproj -c Release
-PICK_CONTRACT_TESTS_PASSED=32 PICK_CONTRACT_TESTS_FAILED=0
+PICK_CONTRACT_TESTS_PASSED=34 PICK_CONTRACT_TESTS_FAILED=0
 TRAY_ZIGZAG_TESTS_PASSED=19 TRAY_ZIGZAG_TESTS_FAILED=0
 MOVING_PICK_TESTS_PASSED=21 MOVING_PICK_TESTS_FAILED=0
 TOTAL_TEST_FAILURES=0

@@ -165,9 +165,31 @@ public static class PickContract
         return true;
     }
 
-    public static ushort[] ToWords(PickJob job)
+    public static ushort[] ToWords(PickJob job) => ToWords(job, PickJobLimits.Default);
+
+    public static ushort[] ToWords(PickJob job, PickJobLimits limits)
     {
         if (job is null) throw new ArgumentNullException(nameof(job));
+        if (limits is null) throw new ArgumentNullException(nameof(limits));
+        ValidateLimits(limits);
+        if (job.Version != VersionCurrent)
+            throw new ArgumentOutOfRangeException(nameof(job.Version), job.Version, "Version must be the current contract version.");
+        if ((job.Flags & RequiredFlags) != RequiredFlags)
+            throw new ArgumentOutOfRangeException(nameof(job.Flags), job.Flags, "Flags must include all required flags.");
+        if (job.PlaceSlot < 0 || job.PlaceSlot > MaxSlotIndex)
+            throw new ArgumentOutOfRangeException(nameof(job.PlaceSlot), job.PlaceSlot, "PlaceSlot must be within 0..65535.");
+        if (!InRange(job.PickX01Um, MmToUnit, limits.MaxAbsPickXmm))
+            throw new ArgumentOutOfRangeException(nameof(job.PickX01Um), job.PickX01Um, "Pick X is outside the configured limits.");
+        if (!InRange(job.PickY01Um, MmToUnit, limits.MaxAbsPickYmm))
+            throw new ArgumentOutOfRangeException(nameof(job.PickY01Um), job.PickY01Um, "Pick Y is outside the configured limits.");
+        if (!InRange(job.PickTheta00001Deg, DegToUnit, limits.MaxAbsThetaDeg))
+            throw new ArgumentOutOfRangeException(nameof(job.PickTheta00001Deg), job.PickTheta00001Deg, "Pick theta is outside the configured limits.");
+        if (!InRange(job.PlaceX01Um, MmToUnit, limits.MaxAbsPlaceXmm))
+            throw new ArgumentOutOfRangeException(nameof(job.PlaceX01Um), job.PlaceX01Um, "Place X is outside the configured limits.");
+        if (!InRange(job.PlaceY01Um, MmToUnit, limits.MaxAbsPlaceYmm))
+            throw new ArgumentOutOfRangeException(nameof(job.PlaceY01Um), job.PlaceY01Um, "Place Y is outside the configured limits.");
+        if (!InRange(job.PlaceTheta00001Deg, DegToUnit, limits.MaxAbsPlaceThetaDeg))
+            throw new ArgumentOutOfRangeException(nameof(job.PlaceTheta00001Deg), job.PlaceTheta00001Deg, "Place theta is outside the configured limits.");
         if (job.ProductId <= 0 || job.ProductId > MaxWireUnsigned)
             throw new ArgumentOutOfRangeException(nameof(job.ProductId), job.ProductId, "ProductId must be within 1..65535.");
         if (job.Seq <= 0 || job.Seq > MaxWireUnsigned)
@@ -197,6 +219,17 @@ public static class PickContract
         words[EpochWordIndex] = (ushort)(job.Epoch & 0xFFFF);
         words[ChecksumIndex] = ComputeChecksum(words.AsSpan(0, ChecksumIndex));
         return words;
+    }
+
+    static void ValidateLimits(PickJobLimits limits)
+    {
+        if (!double.IsFinite(limits.MaxAbsPickXmm) || limits.MaxAbsPickXmm < 0
+            || !double.IsFinite(limits.MaxAbsPickYmm) || limits.MaxAbsPickYmm < 0
+            || !double.IsFinite(limits.MaxAbsThetaDeg) || limits.MaxAbsThetaDeg < 0
+            || !double.IsFinite(limits.MaxAbsPlaceXmm) || limits.MaxAbsPlaceXmm < 0
+            || !double.IsFinite(limits.MaxAbsPlaceYmm) || limits.MaxAbsPlaceYmm < 0
+            || !double.IsFinite(limits.MaxAbsPlaceThetaDeg) || limits.MaxAbsPlaceThetaDeg < 0)
+            throw new ArgumentOutOfRangeException(nameof(limits), limits, "Pose limits must be finite and non-negative.");
     }
 
     public static bool TryParse(

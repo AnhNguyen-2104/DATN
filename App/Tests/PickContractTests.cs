@@ -34,6 +34,8 @@ public static class PickContractTests
         Run("PickContract rejects zero CaptureMs at creation and parsing", CaptureMsZeroRejected);
         Run("PickContract round-trips CaptureMs high bit", CaptureMsHighBitRoundTrip);
         Run("PickContract ToWords rejects malformed producer fields", ToWordsRejectsMalformedProducerFields);
+        Run("PickContract ToWords rejects invalid version/flags/slot/pose", ToWordsRejectsWireInvariants);
+        Run("PickContract ToWords honors custom pose limits", ToWordsHonorsCustomLimits);
         Run("PickContract packs negative pick X low word first", LowWordFirstNegative);
         Run("PickContract checksum changes when a data word changes", ChecksumChangesWithData);
         Run("PickContract checksum changes when Epoch or CaptureMs changes", ChecksumChangesWithEpochAndCapture);
@@ -134,6 +136,41 @@ public static class PickContractTests
             $"IsFreshWire(0x80000000) gave {wireHighReason}");
     }
 
+    static void ToWordsRejectsWireInvariants()
+    {
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Version = 0 }), "Version");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Flags = PickJobFlags.Fresh }), "Flags");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceSlot = -1 }), "PlaceSlot");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceSlot = 65536 }), "PlaceSlot");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickX01Um = 10_000_001 }), "PickX01Um");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickY01Um = -10_000_001 }), "PickY01Um");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickTheta00001Deg = 4_500_001 }), "PickTheta00001Deg");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceX01Um = 20_000_001 }), "PlaceX01Um");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceY01Um = -20_000_001 }), "PlaceY01Um");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceTheta00001Deg = 4_500_001 }), "PlaceTheta00001Deg");
+        Assert(PickContract.ToWords(NewJob()).Length == PickContract.WordCount, "valid job must still pack");
+    }
+
+    static void ToWordsHonorsCustomLimits()
+    {
+        var job = NewJob() with { PickX01Um = 15_000_000 };
+        var tight = PickJobLimits.Default with { MaxAbsPickXmm = 1_000 };
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(job, tight), "PickX01Um");
+        var loose = PickJobLimits.Default with { MaxAbsPickXmm = 1_500 };
+        var words = PickContract.ToWords(job, loose);
+        Assert(PickContract.TryParse(words, loose, out var parsed, out var reason)
+            && parsed!.PickX01Um == job.PickX01Um, $"custom limits round-trip failed: {reason}");
+        var coordinator = new MovingPickCoordinator(MovingPickConfig.DisarmedDefault);
+        var previewJob = NewJob() with { Epoch = coordinator.Tray.ResetEpoch };
+        var previewWords = PickContract.ToWords(previewJob);
+        Assert(PickContract.TryParse(previewWords, PickJobLimits.Default, out var previewParsed, out var previewReason)
+            && previewParsed!.Epoch == coordinator.Tray.ResetEpoch && coordinator.Tray.ResetEpoch == 1,
+            $"preview epoch round-trip failed: {previewReason}");
+        AssertThrowsArgumentNull(() => PickContract.ToWords(job, null!), "limits");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(job, PickJobLimits.Default with { MaxAbsPickXmm = double.NaN }), "limits");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(job, PickJobLimits.Default with { MaxAbsPickXmm = -1 }), "limits");
+    }
+
     static void ToWordsRejectsMalformedProducerFields()
     {
         AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { ProductId = 65537 }), "ProductId");
@@ -153,6 +190,19 @@ public static class PickContractTests
         seqWords[PickContract.ChecksumIndex] = PickContract.ComputeChecksum(seqWords.AsSpan(0, PickContract.ChecksumIndex));
         Assert(!PickContract.TryParse(seqWords, PickJobLimits.Default, out _, out var seqReason)
             && seqReason == PickRejectReason.SequenceNotIncreasing, $"mutated sequence wire parsed as {seqReason}");
+    }
+
+    static void AssertThrowsArgumentNull(Action action, string field)
+    {
+        try
+        {
+            action();
+            throw new InvalidOperationException($"{field} was accepted");
+        }
+        catch (ArgumentNullException ex)
+        {
+            Assert(ex.ParamName == field, $"{field} rejection named {ex.ParamName}");
+        }
     }
 
     static void AssertThrowsArgumentOutOfRange(Action action, string field)
