@@ -138,16 +138,16 @@ public static class PickContractTests
 
     static void ToWordsRejectsWireInvariants()
     {
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Version = 0 }), "Version");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Flags = PickJobFlags.Fresh }), "Flags");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceSlot = -1 }), "PlaceSlot");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceSlot = 65536 }), "PlaceSlot");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickX01Um = 10_000_001 }), "PickX01Um");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickY01Um = -10_000_001 }), "PickY01Um");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickTheta00001Deg = 4_500_001 }), "PickTheta00001Deg");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceX01Um = 20_000_001 }), "PlaceX01Um");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceY01Um = -20_000_001 }), "PlaceY01Um");
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceTheta00001Deg = 4_500_001 }), "PlaceTheta00001Deg");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Version = 0 }), "Version", (byte)0);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Flags = PickJobFlags.Fresh }), "Flags", PickJobFlags.Fresh);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceSlot = -1 }), "PlaceSlot", -1);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceSlot = 65536 }), "PlaceSlot", 65536);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickX01Um = 10_000_001 }), "PickX01Um", 10_000_001);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickY01Um = -10_000_001 }), "PickY01Um", -10_000_001);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PickTheta00001Deg = 4_500_001 }), "PickTheta00001Deg", 4_500_001);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceX01Um = 20_000_001 }), "PlaceX01Um", 20_000_001);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceY01Um = -20_000_001 }), "PlaceY01Um", -20_000_001);
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { PlaceTheta00001Deg = 4_500_001 }), "PlaceTheta00001Deg", 4_500_001);
         Assert(PickContract.ToWords(NewJob()).Length == PickContract.WordCount, "valid job must still pack");
     }
 
@@ -155,7 +155,7 @@ public static class PickContractTests
     {
         var job = NewJob() with { PickX01Um = 15_000_000 };
         var tight = PickJobLimits.Default with { MaxAbsPickXmm = 1_000 };
-        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(job, tight), "PickX01Um");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(job, tight), "PickX01Um", job.PickX01Um);
         var loose = PickJobLimits.Default with { MaxAbsPickXmm = 1_500 };
         var words = PickContract.ToWords(job, loose);
         Assert(PickContract.TryParse(words, loose, out var parsed, out var reason)
@@ -205,7 +205,7 @@ public static class PickContractTests
         }
     }
 
-    static void AssertThrowsArgumentOutOfRange(Action action, string field)
+    static void AssertThrowsArgumentOutOfRange(Action action, string field, object? expectedValue = null)
     {
         try
         {
@@ -215,6 +215,8 @@ public static class PickContractTests
         catch (ArgumentOutOfRangeException ex)
         {
             Assert(ex.ParamName == field, $"{field} rejection named {ex.ParamName}");
+            if (expectedValue is not null)
+                Assert(Equals(ex.ActualValue, expectedValue), $"{field} rejection value was {ex.ActualValue}");
         }
     }
 
