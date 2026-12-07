@@ -206,6 +206,11 @@ public sealed class ZigZagTrayAllocator
             reason = "pick not idle";
             return false;
         }
+        if (ResetEpoch >= PickContract.MaxEpoch)
+        {
+            reason = "reset epoch exhausted";
+            return false;
+        }
         if (ReservedCount != 0)
         {
             reason = "job in flight";
@@ -227,11 +232,26 @@ public sealed class ZigZagTrayAllocator
             reason = "epoch out of range";
             return false;
         }
-        if (!TryReset(conveyorIdle, pickIdle, out reason))
+        if (!conveyorIdle)
         {
+            reason = "conveyor not idle";
             return false;
         }
+        if (!pickIdle)
+        {
+            reason = "pick not idle";
+            return false;
+        }
+        if (ReservedCount != 0)
+        {
+            reason = "job in flight";
+            return false;
+        }
+        Array.Clear(_states, 0, _states.Length);
+        ReservedCount = 0;
+        OccupiedCount = 0;
         ResetEpoch = epoch;
+        reason = string.Empty;
         return true;
     }
 }

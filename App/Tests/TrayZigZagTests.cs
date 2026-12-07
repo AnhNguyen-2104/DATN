@@ -43,8 +43,7 @@ public static class TrayZigZagTests
         Run("Release on Occupied is refused", ReleaseOnOccupiedFails);
         Run("Reserve fails when the tray is full", ReserveFailsWhenFull);
         Run("Reset is blocked while conveyor or pick is not idle", ResetBlockedWhenNotIdle);
-        Run("Reset clears states and bumps epoch only when idle", ResetClearsWhenIdle);
-
+        Run("Reset at MaxEpoch fails closed without clearing state", ResetAtMaxEpochFailsClosed);
         return (passed, failed);
     }
 
@@ -274,6 +273,32 @@ public static class TrayZigZagTests
         CheckEqual(2, allocator.ResetEpoch, "valid reset epoch");
         CheckEqual(TraySlotState.Free, allocator.StateAt(0), "valid reset must clear slot");
     }
+
+    private static void ResetAtMaxEpochFailsClosed()
+    {
+        var ordinary = new ZigZagTrayAllocator(MakeLayout(1, 1, 0, 0, 10, 10, 0));
+        Check(ordinary.TryReserve(out _), "ordinary reservation must succeed");
+        Check(ordinary.ConfirmPlaced(0), "ordinary confirm must succeed");
+        Check(ordinary.TryReset(true, true, out var ordinaryReason), "ordinary idle reset must succeed: " + ordinaryReason);
+        Check(ordinary.ResetEpoch == 2 && ordinary.StateAt(0) == TraySlotState.Free, "ordinary reset must clear and bump");
+
+        var allocator = new ZigZagTrayAllocator(MakeLayout(1, 2, 0, 0, 10, 10, 0));
+        Check(allocator.TryReserve(out _), "reservation must succeed");
+        Check(allocator.ConfirmPlaced(0), "confirm must succeed");
+        Check(allocator.TryResetTo(true, true, PickContract.MaxEpoch, out _), "authoritative max epoch reset must succeed");
+        Check(allocator.TryReserve(out _), "reservation after max epoch reset must succeed");
+        int beforeEpoch = allocator.ResetEpoch;
+        var beforeState = allocator.StateAt(0);
+        Check(!allocator.TryReset(true, true, out var reason), "ordinary reset must fail at max epoch");
+        Check(reason == "reset epoch exhausted", "exhaustion reason was " + reason);
+        Check(allocator.ResetEpoch == beforeEpoch, "failed reset changed epoch");
+        Check(allocator.StateAt(0) == beforeState, "failed reset cleared state");
+        Check(allocator.ReservedCount == 1, "failed reset changed reservation count");
+        Check(allocator.Release(0), "release must succeed");
+        Check(allocator.TryResetTo(true, true, 1, out var wrapReason), "authoritative wrap reset failed: " + wrapReason);
+        Check(allocator.ResetEpoch == 1, "authoritative wrap target was not applied");
+    }
+
 
     private static TrayLayout MakeLayout(
         int rows,

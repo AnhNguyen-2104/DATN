@@ -119,9 +119,9 @@ readable `D4036` epoch there is no UI path to reset (the button refuses). A rese
 | `App/Vision/Vision/MovingPickCoordinator.cs` | ordered gates, reservation lifecycle |
 | `App/Vision/MovingPickWindow.xaml(.cs)` | offline config, validation, preview, gated tray reset |
 | `App/Vision/MainWindow.MovingPick.cs` | opens the window from the SCARA tab button |
-| `App/Tests/PickContractTests.cs` | 25 offline checks |
-| `App/Tests/TrayZigZagTests.cs` | 15 offline checks |
-| `App/Tests/MovingPickTests.cs` | 18 offline checks |
+| `App/Tests/PickContractTests.cs` | 32 offline checks (current source runner) |
+| `App/Tests/TrayZigZagTests.cs` | 19 offline checks (current source runner) |
+| `App/Tests/MovingPickTests.cs` | 21 offline checks (current source runner) |
 
 ## 6. Verification (offline)
 
@@ -129,11 +129,9 @@ readable `D4036` epoch there is no UI path to reset (the button refuses). A rese
 dotnet build App/Vision/PlateVision50.csproj -c Release      → 0 errors
 dotnet build App/Tests/Tests.csproj -c Release               → 0 errors
 dotnet run --project App/Tests/Tests.csproj -c Release
-MC3E_TESTS_PASSED=7      MC3E_TESTS_FAILED=0
-GANTRY_POSE_TESTS_PASSED=36 GANTRY_POSE_TESTS_FAILED=0
-PICK_CONTRACT_TESTS_PASSED=25 PICK_CONTRACT_TESTS_FAILED=0
-TRAY_ZIGZAG_TESTS_PASSED=15 TRAY_ZIGZAG_TESTS_FAILED=0
-MOVING_PICK_TESTS_PASSED=18 MOVING_PICK_TESTS_FAILED=0
+PICK_CONTRACT_TESTS_PASSED=32 PICK_CONTRACT_TESTS_FAILED=0
+TRAY_ZIGZAG_TESTS_PASSED=19 TRAY_ZIGZAG_TESTS_FAILED=0
+MOVING_PICK_TESTS_PASSED=21 MOVING_PICK_TESTS_FAILED=0
 TOTAL_TEST_FAILURES=0
 ```
 
@@ -158,8 +156,10 @@ Pre-existing warning `CS0219` at `App/Tests/Program.cs:35` is unrelated to this 
 Moving-pick remains disarmed regardless of passing model tests until Master grants a live slot and
 Check accepts the integration and interlock/CPU identity.
 
-## 8. Running the UI after integration (2026-12-03)
+## 8. Historical UI evidence (2026-12-03)
 
+The following visual evidence is historical only; it is not current acceptance evidence
+and does not claim live or integration acceptance. The binary was disarmed and offline.
 `START_DATN.cmd` still launches the frozen `Release\PlateVision50_V2.dll`; this work does not
 modify `Release/`. After the merge, build from the updated tree and run the new binary:
 
@@ -173,6 +173,6 @@ Open tab `SCARA / CAMERA 2` → button `MOVING PICK SETUP (OFFLINE)`. The window
 in memory, and refuses tray reset without a verified SCARA epoch. It performs no MC/ADS/PLC
 write and no camera access.
 
-Verified visually 2026-12-03 on the built `bin\Release` binary after merging `origin/main`
-(merge `9f037ce`): the window opens; banners read NOT GRANTED / NOT VERIFIED; tray shows
-4x8 = 32 free; epoch 0; PREVIEW reports `GATE: CalibrationMissing`; TRAY RESET refuses.
+Historical visual note: the window opened; banners read NOT GRANTED / NOT VERIFIED; tray showed
+4x8 = 32 free; the displayed epoch was 0 (stale historical evidence; current source starts at epoch 1);
+PREVIEW reported `GATE: CalibrationMissing`; TRAY RESET refused.

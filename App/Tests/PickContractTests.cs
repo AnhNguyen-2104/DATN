@@ -33,7 +33,7 @@ public static class PickContractTests
         Run("PickContract rejects Seq above u16 before packing", SeqAboveU16Rejected);
         Run("PickContract rejects zero CaptureMs at creation and parsing", CaptureMsZeroRejected);
         Run("PickContract round-trips CaptureMs high bit", CaptureMsHighBitRoundTrip);
-        Run("PickContract rejects wire zero from oversized producer fields", OversizedProducerWireZerosRejected);
+        Run("PickContract ToWords rejects malformed producer fields", ToWordsRejectsMalformedProducerFields);
         Run("PickContract packs negative pick X low word first", LowWordFirstNegative);
         Run("PickContract checksum changes when a data word changes", ChecksumChangesWithData);
         Run("PickContract checksum changes when Epoch or CaptureMs changes", ChecksumChangesWithEpochAndCapture);
@@ -134,22 +134,40 @@ public static class PickContractTests
             $"IsFreshWire(0x80000000) gave {wireHighReason}");
     }
 
-    static void OversizedProducerWireZerosRejected()
+    static void ToWordsRejectsMalformedProducerFields()
     {
-        var productOverflow = NewJob() with { ProductId = 65536 };
-        var productWords = PickContract.ToWords(productOverflow);
-        Assert(productWords[6] == 0, "oversized product must truncate to wire zero for this direct-mutation test");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { ProductId = 65537 }), "ProductId");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Seq = 65537 }), "Seq");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { Epoch = PickContract.MaxEpoch + 1 }), "Epoch");
+        AssertThrowsArgumentOutOfRange(() => PickContract.ToWords(NewJob() with { CapturedUnixMs = -1 }), "CapturedUnixMs");
+        var wideCapture = PickContract.ToWords(NewJob() with { CapturedUnixMs = 0x1_0000_0001L });
+        Assert(wideCapture[20] == 1 && wideCapture[21] == 0, "positive wide capture must pack its nonzero low 32 bits");
+        var productWords = PickContract.ToWords(NewJob());
+        productWords[6] = 0;
+        productWords[PickContract.ChecksumIndex] = PickContract.ComputeChecksum(productWords.AsSpan(0, PickContract.ChecksumIndex));
         Assert(!PickContract.TryParse(productWords, PickJobLimits.Default, out _, out var productReason)
-            && productReason == PickRejectReason.ProductIdInvalid,
-            $"oversized product wire zero parsed as {productReason}");
+            && productReason == PickRejectReason.ProductIdInvalid, $"mutated product wire parsed as {productReason}");
 
-        var seqOverflow = NewJob() with { Seq = 65536 };
-        var seqWords = PickContract.ToWords(seqOverflow);
-        Assert(seqWords[12] == 0, "oversized sequence must truncate to wire zero for this direct-mutation test");
+        var seqWords = PickContract.ToWords(NewJob());
+        seqWords[12] = 0;
+        seqWords[PickContract.ChecksumIndex] = PickContract.ComputeChecksum(seqWords.AsSpan(0, PickContract.ChecksumIndex));
         Assert(!PickContract.TryParse(seqWords, PickJobLimits.Default, out _, out var seqReason)
-            && seqReason == PickRejectReason.SequenceNotIncreasing,
-            $"oversized sequence wire zero parsed as {seqReason}");
+            && seqReason == PickRejectReason.SequenceNotIncreasing, $"mutated sequence wire parsed as {seqReason}");
     }
+
+    static void AssertThrowsArgumentOutOfRange(Action action, string field)
+    {
+        try
+        {
+            action();
+            throw new InvalidOperationException($"{field} was accepted");
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            Assert(ex.ParamName == field, $"{field} rejection named {ex.ParamName}");
+        }
+    }
+
 
     static void RoundTrip()
     {

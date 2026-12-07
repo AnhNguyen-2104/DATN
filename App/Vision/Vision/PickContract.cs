@@ -168,6 +168,14 @@ public static class PickContract
     public static ushort[] ToWords(PickJob job)
     {
         if (job is null) throw new ArgumentNullException(nameof(job));
+        if (job.ProductId <= 0 || job.ProductId > MaxWireUnsigned)
+            throw new ArgumentOutOfRangeException(nameof(job.ProductId), job.ProductId, "ProductId must be within 1..65535.");
+        if (job.Seq <= 0 || job.Seq > MaxWireUnsigned)
+            throw new ArgumentOutOfRangeException(nameof(job.Seq), job.Seq, "Seq must be within 1..65535.");
+        if (job.Epoch < 1 || job.Epoch > MaxEpoch)
+            throw new ArgumentOutOfRangeException(nameof(job.Epoch), job.Epoch, "Epoch must be within 1..32767.");
+        if (job.CapturedUnixMs <= 0 || unchecked((uint)job.CapturedUnixMs) == 0)
+            throw new ArgumentOutOfRangeException(nameof(job.CapturedUnixMs), job.CapturedUnixMs, "CapturedUnixMs must be positive with a nonzero low 32 bits.");
 
         var words = new ushort[WordCount];
         WriteInt32(words, 0, job.PickX01Um);
