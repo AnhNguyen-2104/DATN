@@ -32,6 +32,7 @@ public static class TrayZigZagTests
         Run("TrayLayout rejects any nonzero angle fail-closed", NonzeroAngleRejected);
         Run("TrayLayout accepts zero angle only and leaves XY unrotated", ZeroAngleLeavesCoordinatesUnrotated);
         Run("Tray epoch starts at PLC authority epoch 1", EpochStartsAtOne);
+        Run("Tray TryResetTo rejects epochs outside 1..32767 without changing state", TryResetToRejectsInvalidEpoch);
         Run("TrayLayout rejects capacity above 1024", TryCreateRejectsCapacityOverflow);
         Run("TrayLayout accepts 3x4", TryCreateAccepts3x4);
         Run("TrayLayout serpentine order for 2x3", SerpentineOrder2x3);
@@ -253,6 +254,25 @@ public static class TrayZigZagTests
     {
         var allocator = new ZigZagTrayAllocator(MakeLayout(1, 1, 0, 0, 10, 10, 0));
         CheckEqual(1, allocator.ResetEpoch, "initial ResetEpoch");
+    }
+
+    private static void TryResetToRejectsInvalidEpoch()
+    {
+        var allocator = new ZigZagTrayAllocator(MakeLayout(2, 3, 0, 0, 10, 10, 0));
+        Check(allocator.TryReserve(out _), "reservation must succeed");
+        Check(allocator.ConfirmPlaced(0), "confirm must succeed");
+
+        Check(!allocator.TryResetTo(true, true, 0, out var zeroReason), "epoch zero reset must be rejected");
+        CheckEqual("epoch out of range", zeroReason, "zero epoch rejection reason");
+        Check(!allocator.TryResetTo(true, true, PickContract.MaxEpoch + 1, out var highReason),
+            "epoch above 32767 reset must be rejected");
+        CheckEqual("epoch out of range", highReason, "high epoch rejection reason");
+        Check(allocator.ResetEpoch == 1, "invalid reset must not change epoch");
+        CheckEqual(TraySlotState.Occupied, allocator.StateAt(0), "invalid reset must keep slot state");
+
+        Check(allocator.TryResetTo(true, true, 2, out var okReason), "valid epoch reset must succeed: " + okReason);
+        CheckEqual(2, allocator.ResetEpoch, "valid reset epoch");
+        CheckEqual(TraySlotState.Free, allocator.StateAt(0), "valid reset must clear slot");
     }
 
     private static TrayLayout MakeLayout(

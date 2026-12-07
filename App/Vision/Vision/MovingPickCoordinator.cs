@@ -60,7 +60,7 @@ public sealed class MovingPickCoordinator
 
     public PickRejectReason ObserveScaraEpoch(int scaraEpoch, out string reason)
     {
-        if (scaraEpoch < 0 || scaraEpoch > PickContract.MaxEpoch)
+        if (scaraEpoch < 1 || scaraEpoch > PickContract.MaxEpoch)
         {
             reason = "scara epoch is out of range";
             return PickRejectReason.EpochUnverified;
@@ -134,12 +134,15 @@ public sealed class MovingPickCoordinator
                 "scara epoch differs from local tray epoch; reset or re-observe");
         }
 
+        if (request.ProductId <= 0 || request.ProductId > 65535)
+        {
+            return Reject(PickRejectReason.ProductIdInvalid, "product id is outside the u16 wire range");
+        }
         if (!Sequence.TryAccept(request.Sequence, out _))
         {
             return Reject(PickRejectReason.SequenceNotIncreasing,
                 "job sequence is not increasing");
         }
-
         if (!Tray.TryReserve(out TraySlot slot))
         {
             return Reject(PickRejectReason.TrayFull,
@@ -188,7 +191,7 @@ public sealed class MovingPickCoordinator
 
     public bool TryResetTray(bool conveyorIdle, bool pickIdle, int scaraEpoch, out string reason)
     {
-        if (scaraEpoch < 0 || scaraEpoch > PickContract.MaxEpoch)
+        if (scaraEpoch < 1 || scaraEpoch > PickContract.MaxEpoch)
         {
             reason = "scara epoch is out of range";
             return false;

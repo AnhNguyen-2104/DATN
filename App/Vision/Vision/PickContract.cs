@@ -71,8 +71,8 @@ public static class PickContract
     public const int WordCount = 24;
     public const int ChecksumIndex = 23;
     public const int MaxSlotIndex = 65535;
-    public const int MaxEpoch = 65535;
-    const int MaxWireUnsigned = 65535;
+    public const int MaxEpoch = 32767;
+    internal const int MaxWireUnsigned = 65535;
 
     public const PickJobFlags RequiredFlags = PickJobFlags.Fresh | PickJobFlags.Calibrated
         | PickJobFlags.EncoderValid | PickJobFlags.SlotValid;
@@ -109,8 +109,7 @@ public static class PickContract
             reason = PickRejectReason.VersionUnsupported;
             return false;
         }
-        // Epoch has no dedicated reject reason, so an out-of-range epoch is reported as VersionUnsupported.
-        if (epoch < 0 || epoch > MaxEpoch)
+        if (epoch < 1 || epoch > MaxEpoch)
         {
             reason = PickRejectReason.VersionUnsupported;
             return false;
@@ -243,6 +242,11 @@ public static class PickContract
         // Only the low 32 bits of CapturedUnixMs are on the wire; values above 2^32 ms are not representable.
         long capturedUnixMs = (uint)((uint)words[CaptureWordIndex] | ((uint)words[CaptureWordIndex + 1] << 16));
         int epoch = words[EpochWordIndex];
+        if (epoch < 1 || epoch > MaxEpoch)
+        {
+            reason = PickRejectReason.VersionUnsupported;
+            return false;
+        }
         if (capturedUnixMs == 0)
         {
             reason = PickRejectReason.FrameStale;
@@ -332,7 +336,7 @@ public sealed class PickSequenceGate
 
     public bool TryAccept(int seq, out PickRejectReason reason)
     {
-        if (seq <= _lastSeq)
+        if (seq <= 0 || seq > PickContract.MaxWireUnsigned || seq <= _lastSeq)
         {
             reason = PickRejectReason.SequenceNotIncreasing;
             return false;

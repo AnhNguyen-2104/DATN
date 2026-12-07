@@ -38,7 +38,8 @@ public static class PickContractTests
         Run("PickContract checksum changes when a data word changes", ChecksumChangesWithData);
         Run("PickContract checksum changes when Epoch or CaptureMs changes", ChecksumChangesWithEpochAndCapture);
         Run("PickContract replays CaptureMs below 2^32", CaptureMsRoundTrip);
-        Run("PickContract accepts epoch 65535 and rejects 65536", EpochBounds);
+        Run("PickContract accepts epoch 32767 and rejects 0 and 32768", EpochBounds);
+        Run("PickContract parser rejects epoch zero and above 32767", ParseEpochZeroAndOverflowRejected);
         Run("PickContract rejects a 21-word payload", ShortInputRejected);
         Run("PickContract rejects a 25-word payload", OversizeInputRejected);
         Run("PickContract rejects product id 0", ProductIdZeroRejected);
@@ -54,6 +55,7 @@ public static class PickContractTests
         Run("PickContract accepts negative pick within limit", NegativePickAccepted);
         Run("PickContract accepts slot 65535 and rejects 65536", SlotBounds);
         Run("PickSequenceGate enforces strict increase and Reset reuses", SequenceGate);
+        Run("PickSequenceGate rejects seq outside 1..65535 without advancing", SequenceGateUpperBound);
         Run("PickFreshness rejects stale/future/zero max age", Freshness);
         Run("ConveyorGate rejects not-ready and virtual samples", ConveyorValidity);
         Run("ConveyorGate IsStationary compares encoder counts", Stationary);
@@ -64,7 +66,7 @@ public static class PickContractTests
 
     static PickJob NewJob()
     {
-        bool ok = PickContract.TryCreate(PickContract.VersionCurrent, 1, 7, 0, 0, 1, 0,
+        bool ok = PickContract.TryCreate(PickContract.VersionCurrent, 1, 7, 0, 0, 1, 1,
             10, 20, 5, 3, 100, 200, 10, PickContract.RequiredFlags, PickJobLimits.Default,
             out var job, out var reason);
         Assert(ok && job is not null, $"NewJob create failed: {reason}");
@@ -170,7 +172,7 @@ public static class PickContractTests
 
     static void LowWordFirstNegative()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             -12.345, 0, 0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out var job, out var reason);
         Assert(created && job is not null, $"create failed: {reason}");
@@ -223,17 +225,42 @@ public static class PickContractTests
 
     static void EpochBounds()
     {
-        bool accepted = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 65535,
+        bool accepted = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 32767,
             0, 0, 0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out var job, out var acceptReason);
-        Assert(accepted && job is not null && job.Epoch == 65535,
-            $"epoch 65535 rejected: {acceptReason}");
+        Assert(accepted && job is not null && job.Epoch == 32767,
+            $"epoch 32767 rejected: {acceptReason}");
 
-        bool rejected = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 65536,
+        bool zeroRejected = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+            0, 0, 0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
+            out _, out var zeroReason);
+        Assert(!zeroRejected && zeroReason == PickRejectReason.VersionUnsupported,
+            $"epoch 0 gave {zeroReason}");
+
+        bool rejected = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 32768,
             0, 0, 0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var rejectReason);
         Assert(!rejected && rejectReason == PickRejectReason.VersionUnsupported,
-            $"epoch 65536 gave {rejectReason}");
+            $"epoch 32768 gave {rejectReason}");
+    }
+
+    static void ParseEpochZeroAndOverflowRejected()
+    {
+        var zeroWords = PickContract.ToWords(NewJob());
+        zeroWords[22] = 0;
+        zeroWords[PickContract.ChecksumIndex] =
+            PickContract.ComputeChecksum(zeroWords.AsSpan(0, PickContract.ChecksumIndex));
+        Assert(!PickContract.TryParse(zeroWords, PickJobLimits.Default, out _, out var zeroReason)
+            && zeroReason == PickRejectReason.VersionUnsupported,
+            $"epoch 0 parse gave {zeroReason}");
+
+        var overWords = PickContract.ToWords(NewJob());
+        overWords[22] = 32768;
+        overWords[PickContract.ChecksumIndex] =
+            PickContract.ComputeChecksum(overWords.AsSpan(0, PickContract.ChecksumIndex));
+        Assert(!PickContract.TryParse(overWords, PickJobLimits.Default, out _, out var overReason)
+            && overReason == PickRejectReason.VersionUnsupported,
+            $"epoch 32768 parse gave {overReason}");
     }
 
     static void ShortInputRejected()
@@ -256,7 +283,7 @@ public static class PickContractTests
 
     static void WrongVersionRejected()
     {
-        bool created = PickContract.TryCreate(2, 1, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(2, 1, 1, 0, 0, 1, 1,
             10, 20, 5, 3, 100, 200, 10, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var createReason);
         Assert(!created && createReason == PickRejectReason.VersionUnsupported,
@@ -285,7 +312,7 @@ public static class PickContractTests
 
     static void NegativeProductIdRejected()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, -1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, -1, 0, 0, 1, 1,
             10, 20, 5, 3, 100, 200, 10, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var reason);
         Assert(!created && reason == PickRejectReason.ProductIdInvalid,
@@ -294,7 +321,7 @@ public static class PickContractTests
 
     static void ProductIdZeroRejected()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 0, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 0, 0, 0, 1, 1,
             0, 0, 0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var reason);
         Assert(!created && reason == PickRejectReason.ProductIdInvalid,
@@ -303,7 +330,7 @@ public static class PickContractTests
 
     static void SeqZeroRejected()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 0, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 0, 1, 0, 0, 1, 1,
             0, 0, 0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var reason);
         Assert(!created && reason == PickRejectReason.SequenceNotIncreasing,
@@ -312,7 +339,7 @@ public static class PickContractTests
 
     static void MissingFlagsRejected()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             0, 0, 0, 0, 0, 0, 0, PickJobFlags.Fresh, PickJobLimits.Default,
             out _, out var reason);
         Assert(!created && reason == PickRejectReason.FlagsInvalid,
@@ -348,7 +375,7 @@ public static class PickContractTests
 
     static void PickXBeyondLimitRejected()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             1000.01, 0, 0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var reason);
         Assert(!created && reason == PickRejectReason.PoseOutOfRange,
@@ -357,7 +384,7 @@ public static class PickContractTests
 
     static void ThetaTooLargeRejected()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             0, 0, 45.01, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var reason);
         Assert(!created && reason == PickRejectReason.PoseOutOfRange,
@@ -366,7 +393,7 @@ public static class PickContractTests
 
     static void PlaceOutOfRangeRejected()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             0, 0, 0, 0, 2000.01, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var reason);
         Assert(!created && reason == PickRejectReason.PlaceOutOfRange,
@@ -375,7 +402,7 @@ public static class PickContractTests
 
     static void NegativePickAccepted()
     {
-        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool created = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             -999.99, -999.99, -45.0, 0, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out var job, out var reason);
         Assert(created && job is not null && reason == PickRejectReason.None,
@@ -385,13 +412,13 @@ public static class PickContractTests
 
     static void SlotBounds()
     {
-        bool accepted = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool accepted = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             0, 0, 0, 65535, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out var job, out var acceptReason);
         Assert(accepted && job is not null && job.PlaceSlot == 65535,
             $"slot 65535 rejected: {acceptReason}");
 
-        bool rejected = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 0,
+        bool rejected = PickContract.TryCreate(PickContract.VersionCurrent, 1, 1, 0, 0, 1, 1,
             0, 0, 0, 65536, 0, 0, 0, PickContract.RequiredFlags, PickJobLimits.Default,
             out _, out var rejectReason);
         Assert(!rejected && rejectReason == PickRejectReason.SlotInvalid,
@@ -415,6 +442,20 @@ public static class PickContractTests
         gate.Reset();
         Assert(gate.LastSeq == 0, $"Reset left LastSeq at {gate.LastSeq}");
         Assert(gate.TryAccept(1, out _), "Reset did not permit reuse of seq 1");
+    }
+
+    static void SequenceGateUpperBound()
+    {
+        var gate = new PickSequenceGate();
+        Assert(!gate.TryAccept(0, out var zero) && zero == PickRejectReason.SequenceNotIncreasing && gate.LastSeq == 0,
+            $"seq 0 gave {zero} with LastSeq {gate.LastSeq}");
+        Assert(gate.TryAccept(65535, out var accepted) && accepted == PickRejectReason.None,
+            $"seq 65535 rejected: {accepted}");
+        Assert(!gate.TryAccept(65536, out var overflow) && overflow == PickRejectReason.SequenceNotIncreasing,
+            $"seq 65536 accepted: {overflow}");
+        Assert(gate.LastSeq == 65535, $"overflow changed LastSeq to {gate.LastSeq}");
+        gate.Reset();
+        Assert(gate.TryAccept(1, out _), "Reset did not permit seq 1");
     }
 
     static void Freshness()

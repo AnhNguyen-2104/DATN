@@ -222,7 +222,7 @@ public sealed class ZigZagTrayAllocator
 
     internal bool TryResetTo(bool conveyorIdle, bool pickIdle, int epoch, out string reason)
     {
-        if (epoch < 0)
+        if (epoch < 1 || epoch > PickContract.MaxEpoch)
         {
             reason = "epoch out of range";
             return false;

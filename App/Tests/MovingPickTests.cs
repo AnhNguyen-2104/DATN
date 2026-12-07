@@ -52,6 +52,8 @@ public static class MovingPickTests
         Run("MovingPick rejects a mismatched SCARA epoch", EpochMismatchRejects);
         Run("MovingPick rejects out-of-range SCARA epochs", EpochOutOfRangeRejected);
         Run("MovingPick default epoch is 1 and observation/reset semantics stay coherent", DefaultEpochAndResetSemantics);
+        Run("MovingPick rejects Sequence=65536 without advancing LastSeq", SequenceOverflowDoesNotAdvanceGate);
+        Run("MovingPick rejects ProductId=65536 without consuming sequence", OversizedProductIdDoesNotConsumeSequence);
 
         return (passed, failed);
     }
@@ -88,9 +90,10 @@ public static class MovingPickTests
         long capturedUnixMs = FreshCaptureMs,
         double pickXmm = 0,
         double pickYmm = 0,
-        double pickThetaDeg = 0) =>
+        double pickThetaDeg = 0,
+        int productId = 7) =>
         new(PickXmm: pickXmm, PickYmm: pickYmm, PickThetaDeg: pickThetaDeg,
-            ProductId: 7, SourceTrackKey: 42, EncoderCountAtCapture: 123,
+            ProductId: productId, SourceTrackKey: 42, EncoderCountAtCapture: 123,
             CapturedUnixMs: capturedUnixMs, Sequence: sequence);
 
     static ConveyorSample Conveyor(long sampledUnixMs = NowMs, bool fault = false) =>
@@ -314,11 +317,25 @@ public static class MovingPickTests
     static void EpochOutOfRangeRejected()
     {
         var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        Assert(coordinator.ObserveScaraEpoch(0, out _) == PickRejectReason.EpochUnverified,
+            "zero epoch accepted");
         Assert(coordinator.ObserveScaraEpoch(-1, out _) == PickRejectReason.EpochUnverified,
             "negative epoch accepted");
         Assert(coordinator.ObserveScaraEpoch(PickContract.MaxEpoch + 1, out _) == PickRejectReason.EpochUnverified,
             "oversize epoch accepted");
         Assert(coordinator.LastObservedScaraEpoch is null, "invalid observation must not be stored");
+        Assert(!coordinator.TryResetTray(true, true, 0, out _), "zero epoch reset accepted");
+        Assert(!coordinator.TryResetTray(true, true, PickContract.MaxEpoch + 1, out _), "oversize epoch reset accepted");
+        Assert(coordinator.Tray.ResetEpoch == 1 && coordinator.LastObservedScaraEpoch is null,
+            "invalid reset modified epoch state");
+
+        Assert(coordinator.ObserveScaraEpoch(1, out _) == PickRejectReason.None, "epoch 1 observation failed");
+        Assert(coordinator.ObserveScaraEpoch(0, out _) == PickRejectReason.EpochUnverified,
+            "zero epoch after valid observation accepted");
+        Assert(coordinator.LastObservedScaraEpoch == 1, "invalid observation overwrote LastObservedScaraEpoch");
+        Assert(!coordinator.TryResetTray(true, true, 0, out _), "zero reset after valid observation accepted");
+        Assert(coordinator.Tray.ResetEpoch == 1 && coordinator.LastObservedScaraEpoch == 1,
+            "invalid reset overwrote valid epoch state");
     }
 
     static void DefaultEpochAndResetSemantics()
@@ -362,6 +379,46 @@ public static class MovingPickTests
         var localBlocked = coordinator.Prepare(Request(sequence: 1), NowMs, Conveyor(), runtimeAuthorized: true);
         Assert(!localBlocked.Accepted && localBlocked.Reason == PickRejectReason.EpochMismatch,
             "local reset must leave observation mismatched so Prepare stays blocked: " + localBlocked.Reason);
+    }
+
+    static void SequenceOverflowDoesNotAdvanceGate()
+    {
+        var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        ObserveLocal(coordinator);
+
+        var overflowFirst = coordinator.Prepare(Request(sequence: 65536), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(!overflowFirst.Accepted && overflowFirst.Reason == PickRejectReason.SequenceNotIncreasing,
+            "expected SequenceNotIncreasing, got " + overflowFirst.Reason);
+        Assert(coordinator.Sequence.LastSeq == 0, "overflow mutated LastSeq to " + coordinator.Sequence.LastSeq);
+
+        var validFirst = coordinator.Prepare(Request(sequence: 1), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(validFirst.Accepted, "valid seq 1 should still be accepted after 65536 rejection: " + validFirst.Reason);
+        Assert(coordinator.Sequence.LastSeq == 1, "LastSeq should be 1, was " + coordinator.Sequence.LastSeq);
+
+        var overflowAfterValid = coordinator.Prepare(Request(sequence: 65536), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(!overflowAfterValid.Accepted && overflowAfterValid.Reason == PickRejectReason.SequenceNotIncreasing,
+            "expected SequenceNotIncreasing after valid seq, got " + overflowAfterValid.Reason);
+        Assert(coordinator.Sequence.LastSeq == 1, "overflow mutated LastSeq from 1 to " + coordinator.Sequence.LastSeq);
+
+        var validSecond = coordinator.Prepare(Request(sequence: 2), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(validSecond.Accepted, "valid seq 2 should still be accepted: " + validSecond.Reason);
+    }
+
+    static void OversizedProductIdDoesNotConsumeSequence()
+    {
+        var coordinator = new MovingPickCoordinator(MakeConfig()) { Armed = true };
+        ObserveLocal(coordinator);
+
+        var bad = coordinator.Prepare(Request(sequence: 1, productId: 65536), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(!bad.Accepted && bad.Reason == PickRejectReason.ProductIdInvalid,
+            "expected ProductIdInvalid, got " + bad.Reason);
+        Assert(coordinator.Sequence.LastSeq == 0,
+            "rejected ProductId=65536 consumed sequence gate: LastSeq=" + coordinator.Sequence.LastSeq);
+        Assert(coordinator.Tray.ReservedCount == 0,
+            "rejected ProductId=65536 left tray reservation: ReservedCount=" + coordinator.Tray.ReservedCount);
+
+        var good = coordinator.Prepare(Request(sequence: 1, productId: 7), NowMs, Conveyor(), runtimeAuthorized: true);
+        Assert(good.Accepted, "valid seq 1 after ProductId=65536 rejection failed: " + good.Reason);
     }
 
     static void Assert(bool condition, string message)
