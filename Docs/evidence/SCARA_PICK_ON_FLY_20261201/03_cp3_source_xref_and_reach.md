@@ -19,15 +19,26 @@ Tổng: 198 token, 778 reference.
 
 **Giới hạn bắt buộc ghi rõ:** `MAIN`, `MAIN1`, `POU_01` chỉ tồn tại trong GX project (`projectdatalist.xml`), **không có source text** trong repo → chúng **không** được quét. Vì vậy "không có reference" ở trên KHÔNG chứng minh vùng trống trong project GX. GX cross-reference vẫn cần thiết và vẫn đang bị chặn (desktop khoá).
 
-## 2. Mô phỏng reach/catch với giới hạn 0..270° (04_reach_sim.log)
+## 2. Mô phỏng reach/catch (04_reach_sim.log) — đã sửa 2026-12-02
 
-Công cụ: `Tools/scara/reach_sim.py` (dùng model CP1d). Tất cả là **SIMULATION từ giả định**, không phải số máy.
+Công cụ: `Tools/scara/reach_sim.py`.
 
-- Lưới 10 mm góc phần tư, zero offset: chỉ **2/2209 điểm (0,1%)** nằm trong 0..270 → vì IK elbow-up cho `j3 ≈ −155°`.
-- Kịch bản offset `j3+180`: **1703/2209 (77,1%)**, min radius 0 mm.
-- Kết luận: **quy ước zero/dấu của J2/J3 CHƯA XÁC MINH**; không thể chốt "0..270 hợp lệ" cho tới khi đo. Blocker mới cho G1/G2, không phải lỗi model.
-- Catch window (quãng vật đi trong lúc phản ứng): 50 mm/s × 50/100/200 ms = 2,5/5/10 mm; 200 mm/s × 200 ms = 40 mm. Chỉ là bảng mô phỏng; `mmPerCount`, tốc độ băng, latency thật **chưa đo**.
-- Per-axis speed: 90 °/s trên trục 2 bị từ chối với limit 60 °/s → hàm chặn hoạt động; limit thật **chưa có**.
+**Thu hồi:** các số reach cũ (2/2209 và kịch bản `j3+180` = 1703/2209) dựa trên
+giả định elbow-up + offset đoán, và một lần hiểu nhầm "HOME bent 45°". Chủ xác
+nhận 2026-12-02: **không có 45°**; HOME chỉ `J1=J2=J3=0°`, `J4=0 mm`, cơ cấu
+không duỗi thẳng. Góc gập/zero-offset thực **CHƯA XÁC MINH**. Các số cũ bị xoá,
+không thay bằng góc đoán khác.
+
+- Mặc định: model từ chối (`E_KIN_UNCALIBRATED`) → log **không có số reach**.
+- `--fixture`: chỉ để kiểm tra toán, dùng góc **TUỲ Ý** (shoulder=-90, elbow=+45,
+  sign=+1), **KHÔNG phải hình học máy**; log ghi rõ nhãn này.
+- Kết luận giữ nguyên: quy ước zero/dấu J2/J3 **CHƯA XÁC MINH**; không thể chốt
+  "0..270 hợp lệ" cho tới khi đo.
+- Catch window (quãng vật đi trong lúc phản ứng): 50 mm/s × 50/100/200 ms =
+  2,5/5/10 mm; 200 mm/s × 200 ms = 40 mm. Chỉ là bảng mô phỏng; `mmPerCount`,
+  tốc độ băng, latency thật **chưa đo**.
+- Per-axis speed: 90 °/s trên trục 2 bị từ chối với limit 60 °/s → hàm chặn hoạt
+  động; limit thật **chưa có**.
 
 ## 3. Hợp đồng khởi động G1 (J3/J4 + ABS) — đề xuất, chưa code
 
