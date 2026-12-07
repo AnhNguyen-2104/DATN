@@ -379,12 +379,14 @@ class EncoderBridge:
 
     @staticmethod
     def signed_delta(now: int, previous: int) -> int:
-        delta = (now - previous) & 0xFFFFFFFF
-        return delta - 0x100000000 if delta & 0x80000000 else delta
+        """Plain signed delta: 32-bit rollover is NOT accepted."""
+        return now - previous
 
     def delta_since(self, previous: int) -> int:
         delta = self.signed_delta(self.enc_now, previous)
-        if delta < 0:
+        rollover = ((previous < 0x80000000 <= self.enc_now)
+                    or (self.enc_now < 0x80000000 <= previous))
+        if self.enc_now < previous or delta < 0 or delta > 0x7FFFFFFF or rollover:
             raise MotionRefused("E_ENCODER", f"delta={delta}")
         return delta
 
@@ -762,8 +764,8 @@ class WpfConfigBlock:
             enc_dir=_s16(buf[24]), enc_bridge_valid=buf[25],
             enc_bridge_epoch=buf[26], enc_bridge_enable=buf[27],
             enc_max_age_ms=buf[28], frame_max_age_ms=buf[29],
-            capture_to_start_ms=_s16(buf[30]),
-            latency_max_ms=_s16(buf[31]),
+            capture_to_start_ms=buf[30],
+            latency_max_ms=buf[31],
             belt_speed=pair(32), reach_min=pair(34), reach_max=pair(36),
             speed1=pair(38), speed2=pair(40),
             speed3=pair(42), speed4=pair(44),
@@ -771,12 +773,12 @@ class WpfConfigBlock:
             pitch_x=pair(48), pitch_y=pair(50),
             origin_x=pair(52), origin_y=pair(54),
             tray_angle=pair(56), tray_mode=buf[58],
-            vac_dwell_ms=_s16(buf[59]),
-            vac_fb_enable=buf[60],
-            vac_fb_timeout_ms=_s16(buf[61]),
+            vac_dwell_ms=buf[59],
+             vac_fb_enable=buf[60],
+            vac_fb_timeout_ms=buf[61],
             pick_z=pair(62), lift_z=pair(64), place_z=pair(66),
             j4_max=pair(68), ik_tol=pair(70), tray_tol=pair(72),
-            cycle_ms=_s16(buf[74]),
+            cycle_ms=buf[74],
             stage_enable=buf[75],
             clock_domain_verified=bool(buf[76]),
             reserved=buf[77],
@@ -834,8 +836,10 @@ class WpfConfigBlock:
         for z in (self.pick_z, self.lift_z, self.place_z):
             if not 0 <= z <= self.j4_max:
                 bad("z")
-        if self.ik_tol <= 0 or self.tray_tol <= 0 or self.cycle_ms <= 0:
-            bad("tolerance/cycle")
+        if self.ik_tol <= 0 or self.tray_tol <= 0:
+            bad("tolerance")
+        if self.cycle_ms <= 0:
+            raise FrameError("E_CYCLE_TIME", f"cycle_ms={self.cycle_ms}")
         if self.stage_enable not in (0, 1):
             bad("stage_enable")
         if self.vac_dwell_ms < 0:
@@ -923,6 +927,7 @@ class StageBlock:
 
 def _check_axis_speeds(cfg: WpfConfigBlock,
                        pick: tuple[int, int, int, int],
+                       lift: tuple[int, int, int, int],
                        place: tuple[int, int, int, int]) -> None:
     cycle_s = cfg.cycle_ms * 0.001
     if cycle_s <= 0:
@@ -933,7 +938,8 @@ def _check_axis_speeds(cfg: WpfConfigBlock,
         cap = caps[index] * 0.001
         if cap <= 0:
             raise MotionRefused("E_SPEED_LIMIT_UNSET", f"axis={index + 1}")
-        for value in (pick[index], place[index] - pick[index]):
+        for value in (pick[index], lift[index],
+                      lift[index] - pick[index], place[index] - lift[index]):
             speed = abs(value) / scales[index] / cycle_s
             if speed > cap:
                 raise MotionRefused("E_AXIS_SPEED",
@@ -1059,15 +1065,16 @@ class CycleController:
                 l1_mm=self.kin.l1_mm, l2_mm=self.kin.l2_mm,
                 ik_tol_mm=self.ik_tol_mm, math_verified=True)
             self._limits_ok(pj1, pj2, pj3)
-            self.tray.validate_slot(frame.place_slot, place_x, place_y,
-                                    frame.track_key, self.tray_tol_mm)
-            slot, pose = self.tray.allocate(frame.track_key)
+            pose = self.tray.validate_slot(
+                frame.place_slot, place_x, place_y,
+                frame.track_key, self.tray_tol_mm)
             self.sequence.complete(frame.seq)
             self.tray.mark_done(frame.place_slot, frame.track_key)
             self.vacuum_commanded = True
             self.state = STATE_PLACE_PLANNED
             self.events.append(
-                f"place_planned seq={frame.seq} slot={slot} pose={pose} "
+                f"place_planned seq={frame.seq} slot={frame.place_slot} "
+                f"pose={pose} "
                 f"vacuum=commanded(no_sensor)")
         except (FrameError, MotionRefused) as exc:
             self.vacuum_commanded = False
@@ -1256,10 +1263,15 @@ class Station02Fsm:
 
     def _map_fault(self, exc: Exception) -> None:
         if isinstance(exc, FrameError):
-            code = 1009 if exc.code in (
-                "E_TRAY", "E_TRAY_DUPLICATE", "E_TRAY_FULL",
-                "E_TRAY_ANGLE_UNSUPPORTED", "E_TRAY_UNCONFIGURED",
-                "E_SLOT") else 1002
+            if exc.code == "E_CYCLE_TIME":
+                code = 1013
+            elif exc.code in (
+                    "E_TRAY", "E_TRAY_DUPLICATE", "E_TRAY_FULL",
+                    "E_TRAY_ANGLE_UNSUPPORTED", "E_TRAY_UNCONFIGURED",
+                    "E_SLOT"):
+                code = 1009
+            else:
+                code = 1002
         else:
             code = _ERROR_MAP.get(getattr(exc, "code", ""), 1002)
         self._fault(code, getattr(exc, "code", ""))
@@ -1273,10 +1285,14 @@ class Station02Fsm:
         try:
             self.cfg.validate()
             valid = True
-        except FrameError:
+            cycle_bad = False
+        except FrameError as exc:
             valid = False
+            cycle_bad = exc.code == "E_CYCLE_TIME"
         if not valid:
-            self._fault(1001 if self.cfg.kin_cal != 1 else 1012)
+            self._fault(
+                1001 if self.cfg.kin_cal != 1
+                else 1013 if cycle_bad else 1012)
         elif self.cfg.cfg_epoch != self.epoch:
             self._fault(1012)
         elif not self.safety_ready:
@@ -1297,6 +1313,8 @@ class Station02Fsm:
         self._counts_elapsed = counts_elapsed
         self._counts_age_ms = counts_age_ms
         try:
+            if self.cfg is not None and self.cfg.cycle_ms <= 0:
+                raise MotionRefused("E_CYCLE_TIME")
             if not self.config_valid():
                 raise MotionRefused("E_CONFIG")
             if not self.safety_ready:
@@ -1336,7 +1354,9 @@ class Station02Fsm:
                 raise MotionRefused("E_CONFIG")
             try:
                 cfg.validate()
-            except FrameError:
+            except FrameError as exc:
+                if exc.code == "E_CYCLE_TIME":
+                    raise MotionRefused("E_CYCLE_TIME")
                 raise MotionRefused("E_CONFIG")
             if cfg.cfg_epoch != self.epoch:
                 raise MotionRefused("E_CONFIG_EPOCH")
@@ -1351,9 +1371,7 @@ class Station02Fsm:
             if self.encoder is not None:
                 enc = self.encoder
                 enc.check(cfg.enc_bridge_epoch, cfg.enc_max_age_ms)
-                if EncoderBridge.signed_delta(
-                        enc.enc_now, frame.encoder_count) < 0:
-                    raise MotionRefused("E_ENCODER", "delta<0")
+                enc.delta_since(frame.encoder_count)
                 if self._prev_enc_now is not None:
                     if (enc.enc_now == self._prev_enc_now
                             and enc.enc_seq == self._prev_enc_seq):
@@ -1400,7 +1418,7 @@ class Station02Fsm:
             self.tray.validate_slot(frame.place_slot, place_x, place_y,
                                     frame.track_key,
                                     cfg.tray_tol / 10_000.0)
-            _check_axis_speeds(cfg, pick, place)
+            _check_axis_speeds(cfg, pick, lift, place)
             if not self.math_approved:
                 raise MotionRefused("E_MATH_NOT_VERIFIED")
             if cfg.stage_enable != 1:
@@ -1435,6 +1453,13 @@ class Station02Fsm:
 
     def _motion_gate(self) -> bool:
         if not self.config_valid():
+            if self.cfg is not None and self.cfg.cycle_ms <= 0:
+                try:
+                    self.cfg.validate()
+                except FrameError as exc:
+                    if exc.code == "E_CYCLE_TIME":
+                        self._fault(1013)
+                        return False
             self._fault(1012)
             return False
         if not self.safety_ready or not self.motion_allowed():
@@ -1458,6 +1483,7 @@ class Station02Fsm:
         if not self._motion_gate():
             return self.state
         if self.state in (STATE_LIFT, STATE_TRAVERSE):
+            self.vacuum_commanded = self.vac_allowed()
             if not self._vacuum_fb_ok():
                 return self.state
         if self.state == STATE_MOVE:
@@ -1527,6 +1553,7 @@ class Station02Fsm:
                 return self.state
             if self.state in (STATE_LIFT, STATE_TRAVERSE,
                               STATE_PLACE_DESCEND):
+                self.vacuum_commanded = self.vac_allowed()
                 if not self._vacuum_fb_ok():
                     return self.state
             timeout = {
@@ -1548,6 +1575,7 @@ class Station02Fsm:
         if self.state == STATE_PLACE_DESCEND:
             if not self._motion_gate():
                 return self.state
+            self.vacuum_commanded = self.vac_allowed()
             if not self._vacuum_fb_ok():
                 return self.state
             frame = self._frame

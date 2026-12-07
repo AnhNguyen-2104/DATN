@@ -71,7 +71,7 @@ Mô hình offline (`Tools/scara/pick_on_fly_model.py`):
 | POU name (GX, ≤ 8 ký tự) | `SCARA_S2` |
 | Khai báo biến | `PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv` |
 | Encoding CSV | UTF-16LE **có BOM**, CRLF, tab-delimited (GX import) |
-| Git | `.gitignore:52` (`*.csv`) **bỏ qua file labels**; phải import thủ công/đính kèm evidence, không giả định đã commit |
+| Git | narrow `.gitignore` negation giữ `SCARA_S02_labels.csv` và `Docs/evidence/SCARA_PICK_ON_FLY_20261207/*.log`; vẫn HOLD trước import GX |
 | Model offline | `Tools/scara/pick_on_fly_model.py` (+ `test_pick_on_fly_model.py`, `reach_sim.py`) |
 | WPF producer | `App/Vision/Vision/PickContract.cs`, `TrayZigZag.cs` (worktree `E:\Orca\worktrees\wpf`) |
 
@@ -142,7 +142,8 @@ PLC dùng thêm timer liveness `iiStateTicks * 100 >= FrameMaxAgeMs`; khi `= 1`,
 
 `MotionAllow := M512 AND M513 AND M515 AND M120 AND NOT M121 AND NOT M122 AND X0 AND NOT X8..XB AND NOT XC..XF AND NOT M504`.
 `VacAllow := MotionAllow AND NOT M514`. `Y30 := VacCmd AND VacAllow AND NOT Fault`.
-Với `M514 = 1`, chu kỳ **vẫn chuyển động** nhưng `Y30` luôn OFF và không đòi `M508`.
+`biVacCmd := biVacAllow` trong state 50/60/72/74 nên `M507`/`D4035.bit3` OFF khi dry-run;
+`M508` chỉ kiểm khi `VacFbEnable = 1 AND NOT M514`.
 Không dùng `M120..M123`/`M129..M131` cho giao diện SCARA.
 
 ### 3.5 Các khối CP4 (PLC extension — **chưa có producer WPF**)
@@ -191,7 +192,8 @@ ghi `Robot_GANTRY` (`Track_Encoder`/`Track_Geometry`/`Tracking_4V_QD62`) dùng *
   age wrap-aware bằng `HostNowMs`; khi `=0`, PLC dùng `CaptureMs > 0` + timer liveness. 300 ms chỉ là
   mặc định WPF, **chưa đo**.
 - Encoder validity: `Flags.bit2=0`, bridge flags invalid/fault, epoch/age sai, hoặc encoder đứng yên
-  khi băng đang chạy → `1003`, không gắp.
+  khi băng đang chạy → `1003`, không gắp. Encoder delta là signed DINT fail-closed: âm hoặc
+  vượt ranh giới 32-bit bị từ chối; **không** chấp nhận wrap/rollover (chưa có bằng chứng hardware).
 - Reach: kiểm **cả pick và place** theo vành `ReachMin..ReachMax` **và** `|L1−L2| .. L1+L2`.
 - Không tracking nhiều vật song song: một vật/chu kỳ; `SourceTrackKey` chống xử lý trùng
   (ring 32 key gần nhất) và `aiSlotBits` chống trùng slot trên toàn bộ 1024 slot.
@@ -281,11 +283,13 @@ Mã lỗi `1001..1016`:
 6. `ABS_Home` `M120..M122` xung đột `Robot_GANTRY`: chưa giải quyết; chỉ an toàn trên CPU SCARA standalone.
 7. Tray layout cụ thể (rows/cols/pitch/origin) từ WPF/chủ: có UI nhưng chưa phải cấu hình máy đã duyệt.
 8. `D4120..D4125` hiện không có writer; PLC sẽ báo `1003` cho tới khi bridge được cấp nguồn.
-9. `SCARA_S02_labels.csv` bị `.gitignore:52` bỏ qua; cần quy trình đính kèm/import để không mất khai báo.
+9. `.gitignore` negations giữ labels/evidence, nhưng import GX và reproducibility vẫn HOLD.
 10. Worktree `_hdb` khác bản backup/main (Verifier ghi hash cụ thể): phải đối chiếu trước khi import GX.
 11. `M500..M511` từng được đề xuất; CP4 chốt `M500..M516` — cần GX xref xác nhận không đè device khác.
 12. Parity phase ST↔Python: hợp đồng phase do ST quyết định (1=MOVE pickXY@LiftZ, 2=DESCEND@PickZ,
     3=LIFT@LiftZ, 4=TRAVERSE placeXY@LiftZ, 5=PLACE_DESCEND@PlaceZ). Verifier phải so 1:1; lệch → FAIL G8.
+13. Theta `PickTheta`/`PlaceTheta` không dùng cho IK; HOME geometry/clock calibration CHƯA XÁC MINH.
+14. Epoch/sequence rollover 32-bit chưa có bằng chứng; WPF `TrayZigZag` ±45° không xoay X/Y; wire bounds WPF.
 
 ## 9. Bước tiếp (CP5 — tích hợp và kiểm chứng)
 

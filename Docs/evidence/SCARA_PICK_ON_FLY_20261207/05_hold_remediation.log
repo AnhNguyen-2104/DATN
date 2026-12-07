@@ -1,0 +1,96 @@
+SCARA HOLD REMEDIATION INDEPENDENT VERIFIER (post-Challenger fixes)
+Mon Dec  7 08:56:10 UTC 2026
+
+=== SHA256 CHANGED FILES ===
+a0b5dd02f77f24251c890b055f657f6bab5e0d2663223df8d699a834c8e2136e  .gitignore
+ae6e06ea6b340e53ee8a8904e24954347d32079fc4d7880d50e3e55d042dd262  Docs/SCARA_CP4_STATION02_20261207.md
+c8d3b2ea468036c459fcee4eff262fa5e5e04782f16493ef7f2fa05b840d4b36  Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md
+4d4def890a4a5ac5350bedd49e2b2abb0846a142ab7a553385ebfe659294782c  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02.st
+a920a244a87f6e1a5a105f21e0718544943b667ecf8268b66b7ce6da8ddd8f20  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv
+db40a673ac79e2ea3ac82dfbdac646adfecc959dcbfa504650792b84ba5e0b34  Tools/scara/pick_on_fly_model.py
+71e116d9ed0c855b14f678dd4d78dc3ceede332227aa5b6539bfa36ff06a32f9  Tools/scara/test_pick_on_fly_model.py
+
+=== UNITTEST ===
+..............................................................................................................................................
+----------------------------------------------------------------------
+Ran 142 tests in 0.047s
+
+OK
+unittest exit=0
+
+=== PY_COMPILE ===
+py_compile exit=0
+
+=== REACH SIM (must refuse E_KIN_UNCALIBRATED) ===
+HOME geometry (bend angle, zero offsets) is UNVERIFIED machine data.
+L1=L2=230 mm assumed; joint limit 0..270 deg (QD75 audit).
+No reach numbers printed without measured geometry.
+IK refuses as designed: E_KIN_UNCALIBRATED
+reach_sim exit=0
+
+=== DEVICE XREF SUMMARY ===
+  M500: DATN_LINE\Robot_SCARA\SCARA_S02.st:[62, 719]
+  M501: DATN_LINE\Robot_SCARA\SCARA_S02.st:[76, 76, 655]
+  M502: DATN_LINE\Robot_SCARA\SCARA_S02.st:[62, 720]
+  M503: DATN_LINE\Robot_SCARA\SCARA_S02.st:[62, 721]
+  M504: DATN_LINE\Robot_SCARA\SCARA_S02.st:[77, 77, 89]
+  M505: DATN_LINE\Robot_SCARA\SCARA_S02.st:[63, 722]
+  M506: DATN_LINE\Robot_SCARA\SCARA_S02.st:[78, 78]
+  M507: DATN_LINE\Robot_SCARA\SCARA_S02.st:[63, 723]
+  M508: DATN_LINE\Robot_SCARA\SCARA_S02.st:[584, 605, 621, 637]
+  M509: DATN_LINE\Robot_SCARA\SCARA_S02.st:[79, 79]
+  M510: DATN_LINE\Robot_SCARA\SCARA_S02.st:[80, 80]
+  M511: DATN_LINE\Robot_SCARA\SCARA_S02.st:[63, 724]
+
+## M120-M123
+  M120: ABS_Home.st:[78]; ABS_QD75_Restore.st:[75, 328, 368, 383, 448, 549, 650, 825, 847, 927]; DATN_LINE\Robot_SCARA\SCARA_S02.st:[84]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[81]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[77]; Track_Encoder.st:[20]; Tracking_4V_QD62.st:[91, 125]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[65, 318, 358, 373, 438, 539, 640, 815, 837, 917]; _backup_20261125_pre_merge\ABS_Home.st:[62, 285, 334, 349, 414, 558, 661, 793, 815]; _backup_20261125_pre_simplify\ABS_Home.st:[107, 353, 411, 426, 491, 603, 706, 838, 868, 949, 1292, 1783]; _backup_20261127_pre_compact\ABS_Home.st:[340, 1548]; _backup_20261127_pre_logic_align\ABS_Home.st:[340, 1548]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[77]; _backup_20261128_pre_current_origin\ABS_Home.st:[77]
+  M121: ABS_Home.st:[79, 83]; ABS_QD75_Restore.st:[76, 327, 369, 375, 384, 449, 550, 651, 826, 848, 926]; DATN_LINE\Robot_SCARA\SCARA_S02.st:[84]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[82, 86]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[78, 82]; Track_Encoder.st:[21]; Tracking_4V_QD62.st:[91, 125, 288, 294]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[66, 317, 359, 365, 374, 439, 540, 641, 816, 838, 916]; _backup_20261125_pre_merge\ABS_Home.st:[63, 284, 335, 341, 350, 415, 559, 662, 794, 814]; _backup_20261125_pre_simplify\ABS_Home.st:[108, 352, 412, 418, 427, 492, 604, 707, 839, 869, 950, 1291, 1783]; _backup_20261127_pre_compact\ABS_Home.st:[341, 348, 1548]; _backup_20261127_pre_logic_align\ABS_Home.st:[341, 348, 1548]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[78, 82]; _backup_20261128_pre_current_origin\ABS_Home.st:[78, 82]
+  M122: ABS_Home.st:[39, 77, 106]; ABS_QD75_Restore.st:[77, 116, 132, 207, 370, 382, 447, 548, 649, 827, 846, 928]; DATN_LINE\Robot_SCARA\SCARA_S02.st:[84]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[38, 76, 104]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[38, 76, 104]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[38, 76, 104]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[38, 76, 105]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[38, 80, 109]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[38, 76, 104]; Track_Geometry.st:[14, 17]; Tracking_4V_QD62.st:[91, 125]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[67, 106, 122, 197, 360, 372, 437, 538, 639, 817, 836, 918]; _backup_20261125_pre_merge\ABS_Home.st:[64, 105, 121, 164, 336, 348, 413, 557, 660, 795, 816]; _backup_20261125_pre_simplify\ABS_Home.st:[109, 173, 189, 232, 413, 425, 490, 602, 705, 840, 857, 867, 948, 1293, 1783]; _backup_20261127_pre_compact\ABS_Home.st:[116, 132, 171, 339, 795, 1548]; _backup_20261127_pre_logic_align\ABS_Home.st:[116, 132, 171, 339, 795, 1548]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[38, 76, 104]; _backup_20261128_pre_current_origin\ABS_Home.st:[38, 76, 105]
+  M123: _backup_20261125_pre_simplify\ABS_Home.st:[148, 149]; _backup_20261127_pre_compact\ABS_Home.st:[91, 95]; _backup_20261127_pre_logic_align\ABS_Home.st:[91, 95]
+
+## M129-M131
+  M129: ABS_QD75_Restore.st:[87, 90]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[77, 80]; _backup_20261125_pre_merge\ABS_Home.st:[76, 79]; _backup_20261125_pre_simplify\ABS_Home.st:[142, 145]; _backup_20261127_pre_compact\ABS_Home.st:[88, 92]; _backup_20261127_pre_logic_align\ABS_Home.st:[88, 92]
+  M130: ABS_QD75_Restore.st:[88, 91]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[78, 81]; _backup_20261125_pre_merge\ABS_Home.st:[77, 80]; _backup_20261125_pre_simplify\ABS_Home.st:[143, 146]; _backup_20261127_pre_compact\ABS_Home.st:[89, 93]; _backup_20261127_pre_logic_align\ABS_Home.st:[89, 93]
+  M131: ABS_Home.st:[37, 38]; ABS_QD75_Restore.st:[89, 92]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[36, 37]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[79, 82]; _backup_20261125_pre_merge\ABS_Home.st:[78, 81]; _backup_20261125_pre_simplify\ABS_Home.st:[144, 147]; _backup_20261127_pre_compact\ABS_Home.st:[90, 94]; _backup_20261127_pre_logic_align\ABS_Home.st:[90, 94]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[36, 37]; _backup_20261128_pre_current_origin\ABS_Home.st:[36, 37]
+
+total distinct device tokens: 131; total refs: 693
+device_xref exit=0
+
+=== CHECK-IGNORE CSV AND LOGS (negations present) ===
+.gitignore:114:!PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv	PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv
+.gitignore:115:!Docs/evidence/SCARA_PICK_ON_FLY_20261207/*.log	Docs/evidence/SCARA_PICK_ON_FLY_20261207/02_offline_tests.log
+.gitignore:115:!Docs/evidence/SCARA_PICK_ON_FLY_20261207/*.log	Docs/evidence/SCARA_PICK_ON_FLY_20261207/03_final_g3.log
+.gitignore:115:!Docs/evidence/SCARA_PICK_ON_FLY_20261207/*.log	Docs/evidence/SCARA_PICK_ON_FLY_20261207/04_final_g3.log
+.gitignore:115:!Docs/evidence/SCARA_PICK_ON_FLY_20261207/*.log	Docs/evidence/SCARA_PICK_ON_FLY_20261207/05_hold_remediation.log
+check-ignore exit=0
+
+=== STATUS AND SCOPE ===
+ M .gitignore
+ M Docs/SCARA_CP4_STATION02_20261207.md
+ M Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md
+ M PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02.st
+ M Tools/scara/pick_on_fly_model.py
+ M Tools/scara/test_pick_on_fly_model.py
+?? Docs/evidence/SCARA_PICK_ON_FLY_20261207/
+?? PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv
+forbidden changed paths (WPF/Gantry/GX/TwinCAT/ABS_Home.st/_hdb):
+none
+
+=== PROTECTED PATHS ===
+Requested paths were PLC/Mitsubishi/DATN_LINE/Robot_SCARA/ABS_Home.st and root _hdb; these do not exist. Actual tracked protected paths checked below.
+-- PLC/Mitsubishi/ABS_Home.st
+worktree sha256: ab0296b972e1f15dd077732ebc647ed0e91bbdfd34de8fffb692781ec55266ea
+HEAD     sha256: c18ffadd9b73d6279da2065d0d816a467e543ae7021b277117c397180a488911
+git hash-object(worktree): b668dd477d561a87e0a0faf2a0c8adf403fc3153
+git rev-parse HEAD:path  : b668dd477d561a87e0a0faf2a0c8adf403fc3153
+TRACKED-CONTENT MATCH: PASS
+-- PLC/Mitsubishi/DATN_LINE/Robot_SCARA/_hdb
+worktree sha256: aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3
+HEAD     sha256: aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3
+git hash-object(worktree): ded8e0442ab2741a3547debd5a8b4ac8238e8a12
+git rev-parse HEAD:path  : ded8e0442ab2741a3547debd5a8b4ac8238e8a12
+TRACKED-CONTENT MATCH: PASS
+
+=== VERDICT ===
+PASS for executed offline checks listed above (unittest, py_compile, reach refusal, xref, check-ignore, scope).
+External blockers remain HOLD / CHUA XAC MINH (WPF wire bounds/TrayZigZag +/-45, WPF producers/adapters, GX xref, HOME/clock calibration, M120..M122 ownership, encoder/epoch rollover hardware evidence, live validation).

@@ -1,0 +1,411 @@
+SUPERSEDED — artifacts changed after this run (116 tests, pre-review hashes); see 04_final_g3.log for the final 130-test evidence.
+
+# SCARA Station 02 (SCARA_S2) - CP4 offline Verifier evidence (2026-12-07)
+
+Role: G2-Verifier (QA/Auditor, read-only source; writes this evidence log only).
+Date: 2026-12-07 12:10:08
+Worktree: E:\Orca\worktrees\scara (branch bot/scara)
+Python: 3.12.7 (Windows-10-10.0.19044-SP0)
+Mode: OFFLINE + DISARMED. No GX/PLC/live writes, no Download/Run/Stop/force/servo, no Y30 energize, no QD75 buffer write, no git commit/push.
+
+## 1. Command outputs (verbatim)
+
+### 1.1 `python -m unittest Tools.scara.test_pick_on_fly_model -v`
+Exit code: 0
+```
+test_bad_length (Tools.scara.test_pick_on_fly_model.EncoderBridgeTests.test_bad_length) ... ok
+test_idle_when_moving_rejected (Tools.scara.test_pick_on_fly_model.EncoderBridgeTests.test_idle_when_moving_rejected) ... ok
+test_roundtrip_words (Tools.scara.test_pick_on_fly_model.EncoderBridgeTests.test_roundtrip_words) ... ok
+test_signed_delta_is_wrap_safe (Tools.scara.test_pick_on_fly_model.EncoderBridgeTests.test_signed_delta_is_wrap_safe) ... ok
+test_valid_flags_epoch_and_age (Tools.scara.test_pick_on_fly_model.EncoderBridgeTests.test_valid_flags_epoch_and_age) ... ok
+test_age_boundaries (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_age_boundaries) ... ok
+test_bad_capture_ts (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_bad_capture_ts) ... ok
+test_bad_product (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_bad_product) ... ok
+test_bad_seq (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_bad_seq) ... ok
+test_bad_slot (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_bad_slot) ... ok
+test_capture_ms_unsigned_high_bit (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_capture_ms_unsigned_high_bit) ... ok
+test_clock_backwards (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_clock_backwards) ... ok
+test_double_read_mixed_frames_rejected (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_double_read_mixed_frames_rejected) ... ok
+test_double_read_stable (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_double_read_stable) ... ok
+test_duplicate_seq (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_duplicate_seq) ... ok
+test_missing_flag (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_missing_flag) ... ok
+test_roundtrip_words (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_roundtrip_words) ... ok
+test_short_frame (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_short_frame) ... ok
+test_torn_checksum (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_torn_checksum) ... ok
+test_version_one_in_high_byte (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_version_one_in_high_byte) ... ok
+test_version_three_rejected (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_version_three_rejected) ... ok
+test_version_zero_normalized_to_one (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_version_zero_normalized_to_one) ... ok
+test_version_zero_wire_normalized_on_read (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_version_zero_wire_normalized_on_read) ... ok
+test_wire_freshness_future_clock (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_wire_freshness_future_clock) ... ok
+test_wire_freshness_wraps (Tools.scara.test_pick_on_fly_model.G3FrameTests.test_wire_freshness_wraps) ... ok
+test_boundary_inclusive (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_boundary_inclusive) ... ok
+test_counts_age_is_required (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_counts_age_is_required) ... ok
+test_counts_age_none_or_negative (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_counts_age_none_or_negative) ... ok
+test_direction_right_to_left (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_direction_right_to_left) ... ok
+test_encoder_age (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_encoder_age) ... ok
+test_invalid_direction (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_invalid_direction) ... ok
+test_latency_budget (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_latency_budget) ... ok
+test_outside_reach (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_outside_reach) ... ok
+test_radial_reach_helper (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_radial_reach_helper) ... ok
+test_reach_unset_until_configured (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_reach_unset_until_configured) ... ok
+test_unconfigured_refuses (Tools.scara.test_pick_on_fly_model.G4EnvelopeTests.test_unconfigured_refuses) ... ok
+test_partner_axis_over_limit (Tools.scara.test_pick_on_fly_model.G4SpeedTests.test_partner_axis_over_limit) ... ok
+test_within_limits (Tools.scara.test_pick_on_fly_model.G4SpeedTests.test_within_limits) ... ok
+test_zero_cycle_and_unset_limit (Tools.scara.test_pick_on_fly_model.G4SpeedTests.test_zero_cycle_and_unset_limit) ... ok
+test_duplicate_after_reconnect (Tools.scara.test_pick_on_fly_model.G5SequenceTests.test_duplicate_after_reconnect) ... ok
+test_monotonic_ack_done (Tools.scara.test_pick_on_fly_model.G5SequenceTests.test_monotonic_ack_done) ... ok
+test_monotonic_before_complete (Tools.scara.test_pick_on_fly_model.G5SequenceTests.test_monotonic_before_complete) ... ok
+test_out_of_order_complete (Tools.scara.test_pick_on_fly_model.G5SequenceTests.test_out_of_order_complete) ... ok
+test_restart_epoch_resync (Tools.scara.test_pick_on_fly_model.G5SequenceTests.test_restart_epoch_resync) ... ok
+test_stale_epoch_rejected (Tools.scara.test_pick_on_fly_model.G5SequenceTests.test_stale_epoch_rejected) ... ok
+test_angle_must_be_zero (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_angle_must_be_zero) ... ok
+test_duplicate_key_rejected (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_duplicate_key_rejected) ... ok
+test_epoch_invalidates_pending_slots (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_epoch_invalidates_pending_slots) ... ok
+test_full_then_reset (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_full_then_reset) ... ok
+test_unconfigured_refuses (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_unconfigured_refuses) ... ok
+test_validate_slot_accepts_serpentine_pose (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_validate_slot_accepts_serpentine_pose) ... ok
+test_validate_slot_tracks_duplicates (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_validate_slot_tracks_duplicates) ... ok
+test_zigzag_order (Tools.scara.test_pick_on_fly_model.G6TrayTests.test_zigzag_order) ... ok
+test_disarmed_by_default (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_disarmed_by_default) ... ok
+test_happy_path_no_pick_success_claim (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_happy_path_no_pick_success_claim) ... ok
+test_ik_reach_far (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_ik_reach_far) ... ok
+test_joint_limit (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_joint_limit) ... ok
+test_offsets_required (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_offsets_required) ... ok
+test_place_out_of_reach (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_place_out_of_reach) ... ok
+test_place_pose_must_match_tray (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_place_pose_must_match_tray) ... ok
+test_place_slot_capacity (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_place_slot_capacity) ... ok
+test_runtime_approval_required (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_runtime_approval_required) ... ok
+test_vacuum_cleared_when_faulting (Tools.scara.test_pick_on_fly_model.G7CycleTests.test_vacuum_cleared_when_faulting) ... ok
+test_cp4_states_accepted (Tools.scara.test_pick_on_fly_model.G8StatusBlockTests.test_cp4_states_accepted) ... ok
+test_error_codes (Tools.scara.test_pick_on_fly_model.G8StatusBlockTests.test_error_codes) ... ok
+test_fault_and_vacuum_are_explicit (Tools.scara.test_pick_on_fly_model.G8StatusBlockTests.test_fault_and_vacuum_are_explicit) ... ok
+test_length_and_word_range (Tools.scara.test_pick_on_fly_model.G8StatusBlockTests.test_length_and_word_range) ... ok
+test_roundtrip (Tools.scara.test_pick_on_fly_model.G8StatusBlockTests.test_roundtrip) ... ok
+test_sequence_order (Tools.scara.test_pick_on_fly_model.G8StatusBlockTests.test_sequence_order) ... ok
+test_unknown_state_refused (Tools.scara.test_pick_on_fly_model.G8StatusBlockTests.test_unknown_state_refused) ... ok
+test_calibrated_but_geometry_unset (Tools.scara.test_pick_on_fly_model.KinematicsTests.test_calibrated_but_geometry_unset) ... ok
+test_calibrated_but_sign_unset (Tools.scara.test_pick_on_fly_model.KinematicsTests.test_calibrated_but_sign_unset) ... ok
+test_home_roundtrip (Tools.scara.test_pick_on_fly_model.KinematicsTests.test_home_roundtrip) ... ok
+test_roundtrip_grid (Tools.scara.test_pick_on_fly_model.KinematicsTests.test_roundtrip_grid) ... ok
+test_uncalibrated_refuses_fk_and_ik (Tools.scara.test_pick_on_fly_model.KinematicsTests.test_uncalibrated_refuses_fk_and_ik) ... ok
+test_matches_fixture_fk (Tools.scara.test_pick_on_fly_model.PlcIkTests.test_matches_fixture_fk) ... ok
+test_math_gate (Tools.scara.test_pick_on_fly_model.PlcIkTests.test_math_gate) ... ok
+test_reach_far (Tools.scara.test_pick_on_fly_model.PlcIkTests.test_reach_far) ... ok
+test_checksum_tamper (Tools.scara.test_pick_on_fly_model.StageBlockTests.test_checksum_tamper) ... ok
+test_phase_range (Tools.scara.test_pick_on_fly_model.StageBlockTests.test_phase_range) ... ok
+test_roundtrip_negative_values (Tools.scara.test_pick_on_fly_model.StageBlockTests.test_roundtrip_negative_values) ... ok
+test_signed_split_matches_plc_floor (Tools.scara.test_pick_on_fly_model.StageBlockTests.test_signed_split_matches_plc_floor) ... ok
+test_abort (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_abort) ... ok
+test_abort_does_not_override_fault (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_abort_does_not_override_fault) ... ok
+test_axis_speed_gate (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_axis_speed_gate) ... ok
+test_clock_domain_freshness (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_clock_domain_freshness) ... ok
+test_clock_domain_requires_host_now (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_clock_domain_requires_host_now) ... ok
+test_clock_domain_wrap_freshness (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_clock_domain_wrap_freshness) ... ok
+test_duplicate_sequence_faults (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_duplicate_sequence_faults) ... ok
+test_force_tray_reset_is_unsafe_primitive (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_force_tray_reset_is_unsafe_primitive) ... ok
+test_frame_epoch_mismatch (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_frame_epoch_mismatch) ... ok
+test_full_sequence (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_full_sequence) ... ok
+test_math_gate (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_math_gate) ... ok
+test_move_timeout (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_move_timeout) ... ok
+test_ready_and_busy_flags (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_ready_and_busy_flags) ... ok
+test_receive_frame_liveness_expiry (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_receive_frame_liveness_expiry) ... ok
+test_receive_frame_liveness_fails_closed (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_receive_frame_liveness_fails_closed) ... ok
+test_recovery_to_fault_and_safe_reset (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_recovery_to_fault_and_safe_reset) ... ok
+test_reset_refused_without_safety (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_reset_refused_without_safety) ... ok
+test_stage_disabled_gate (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_stage_disabled_gate) ... ok
+test_start_requires_safety_and_config (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_start_requires_safety_and_config) ... ok
+test_timeout_constants_match_st (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_timeout_constants_match_st) ... ok
+test_tray_angle_config_rejected (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_tray_angle_config_rejected) ... ok
+test_tray_reset_epoch_bump (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_tray_reset_epoch_bump) ... ok
+test_tray_reset_gated_by_idle_and_safety (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_tray_reset_gated_by_idle_and_safety) ... ok
+test_vacuum_absent_without_feedback_is_ok (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_vacuum_absent_without_feedback_is_ok) ... ok
+test_vacuum_feedback_present (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_vacuum_feedback_present) ... ok
+test_vacuum_feedback_timeout (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_vacuum_feedback_timeout) ... ok
+test_checksum_tamper (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_checksum_tamper) ... ok
+test_clock_domain_default_false (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_clock_domain_default_false) ... ok
+test_clock_domain_raw_two_rejected (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_clock_domain_raw_two_rejected) ... ok
+test_epoch_mismatch (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_epoch_mismatch) ... ok
+test_j4_max_cap (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_j4_max_cap) ... ok
+test_mm_per_count_nm_conversion (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_mm_per_count_nm_conversion) ... ok
+test_roundtrip_words_and_checksum (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_roundtrip_words_and_checksum) ... ok
+test_tray_angle_must_be_zero (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_tray_angle_must_be_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 116 tests in 0.034s
+
+OK
+```
+
+### 1.2 `python Tools/scara/reach_sim.py`
+Exit code: 0
+```
+HOME geometry (bend angle, zero offsets) is UNVERIFIED machine data.
+L1=L2=230 mm assumed; joint limit 0..270 deg (QD75 audit).
+No reach numbers printed without measured geometry.
+IK refuses as designed: E_KIN_UNCALIBRATED
+```
+
+### 1.3 `python Tools/scara/device_xref.py PLC/Mitsubishi`
+Exit code: 0
+```
+scanned 32 files under PLC/Mitsubishi
+
+## D4000-D4023
+  (no source references)
+
+## D4030-D4036
+  D4030: DATN_LINE\Robot_SCARA\SCARA_S02.st:[59, 693]
+  D4031: DATN_LINE\Robot_SCARA\SCARA_S02.st:[59, 693]
+  D4032: DATN_LINE\Robot_SCARA\SCARA_S02.st:[59, 695]
+  D4033: DATN_LINE\Robot_SCARA\SCARA_S02.st:[60, 697]
+  D4034: DATN_LINE\Robot_SCARA\SCARA_S02.st:[60, 699]
+  D4035: DATN_LINE\Robot_SCARA\SCARA_S02.st:[60, 708]
+  D4036: DATN_LINE\Robot_SCARA\SCARA_S02.st:[61, 700]
+
+## M500-M511
+  M500: DATN_LINE\Robot_SCARA\SCARA_S02.st:[62, 686]
+  M501: DATN_LINE\Robot_SCARA\SCARA_S02.st:[76, 76, 623]
+  M502: DATN_LINE\Robot_SCARA\SCARA_S02.st:[62, 687]
+  M503: DATN_LINE\Robot_SCARA\SCARA_S02.st:[62, 688]
+  M504: DATN_LINE\Robot_SCARA\SCARA_S02.st:[77, 77, 89]
+  M505: DATN_LINE\Robot_SCARA\SCARA_S02.st:[63, 689]
+  M506: DATN_LINE\Robot_SCARA\SCARA_S02.st:[78, 78]
+  M507: DATN_LINE\Robot_SCARA\SCARA_S02.st:[63, 690]
+  M508: DATN_LINE\Robot_SCARA\SCARA_S02.st:[552, 573, 589, 605]
+  M509: DATN_LINE\Robot_SCARA\SCARA_S02.st:[79, 79]
+  M510: DATN_LINE\Robot_SCARA\SCARA_S02.st:[80, 80]
+  M511: DATN_LINE\Robot_SCARA\SCARA_S02.st:[63, 691]
+
+## M120-M123
+  M120: ABS_Home.st:[78]; ABS_QD75_Restore.st:[75, 328, 368, 383, 448, 549, 650, 825, 847, 927]; DATN_LINE\Robot_SCARA\SCARA_S02.st:[84]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[77]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[81]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[77]; Track_Encoder.st:[20]; Tracking_4V_QD62.st:[91, 125]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[65, 318, 358, 373, 438, 539, 640, 815, 837, 917]; _backup_20261125_pre_merge\ABS_Home.st:[62, 285, 334, 349, 414, 558, 661, 793, 815]; _backup_20261125_pre_simplify\ABS_Home.st:[107, 353, 411, 426, 491, 603, 706, 838, 868, 949, 1292, 1783]; _backup_20261127_pre_compact\ABS_Home.st:[340, 1548]; _backup_20261127_pre_logic_align\ABS_Home.st:[340, 1548]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[77]; _backup_20261128_pre_current_origin\ABS_Home.st:[77]
+  M121: ABS_Home.st:[79, 83]; ABS_QD75_Restore.st:[76, 327, 369, 375, 384, 449, 550, 651, 826, 848, 926]; DATN_LINE\Robot_SCARA\SCARA_S02.st:[84]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[78, 82]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[82, 86]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[78, 82]; Track_Encoder.st:[21]; Tracking_4V_QD62.st:[91, 125, 288, 294]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[66, 317, 359, 365, 374, 439, 540, 641, 816, 838, 916]; _backup_20261125_pre_merge\ABS_Home.st:[63, 284, 335, 341, 350, 415, 559, 662, 794, 814]; _backup_20261125_pre_simplify\ABS_Home.st:[108, 352, 412, 418, 427, 492, 604, 707, 839, 869, 950, 1291, 1783]; _backup_20261127_pre_compact\ABS_Home.st:[341, 348, 1548]; _backup_20261127_pre_logic_align\ABS_Home.st:[341, 348, 1548]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[78, 82]; _backup_20261128_pre_current_origin\ABS_Home.st:[78, 82]
+  M122: ABS_Home.st:[39, 77, 106]; ABS_QD75_Restore.st:[77, 116, 132, 207, 370, 382, 447, 548, 649, 827, 846, 928]; DATN_LINE\Robot_SCARA\SCARA_S02.st:[84]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[38, 76, 104]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[38, 76, 104]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[38, 76, 104]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[38, 76, 105]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[38, 80, 109]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[38, 76, 104]; Track_Geometry.st:[14, 17]; Tracking_4V_QD62.st:[91, 125]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[67, 106, 122, 197, 360, 372, 437, 538, 639, 817, 836, 918]; _backup_20261125_pre_merge\ABS_Home.st:[64, 105, 121, 164, 336, 348, 413, 557, 660, 795, 816]; _backup_20261125_pre_simplify\ABS_Home.st:[109, 173, 189, 232, 413, 425, 490, 602, 705, 840, 857, 867, 948, 1293, 1783]; _backup_20261127_pre_compact\ABS_Home.st:[116, 132, 171, 339, 795, 1548]; _backup_20261127_pre_logic_align\ABS_Home.st:[116, 132, 171, 339, 795, 1548]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[38, 76, 104]; _backup_20261128_pre_current_origin\ABS_Home.st:[38, 76, 105]
+  M123: _backup_20261125_pre_simplify\ABS_Home.st:[148, 149]; _backup_20261127_pre_compact\ABS_Home.st:[91, 95]; _backup_20261127_pre_logic_align\ABS_Home.st:[91, 95]
+
+## M129-M131
+  M129: ABS_QD75_Restore.st:[87, 90]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[77, 80]; _backup_20261125_pre_merge\ABS_Home.st:[76, 79]; _backup_20261125_pre_simplify\ABS_Home.st:[142, 145]; _backup_20261127_pre_compact\ABS_Home.st:[88, 92]; _backup_20261127_pre_logic_align\ABS_Home.st:[88, 92]
+  M130: ABS_QD75_Restore.st:[88, 91]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[78, 81]; _backup_20261125_pre_merge\ABS_Home.st:[77, 80]; _backup_20261125_pre_simplify\ABS_Home.st:[143, 146]; _backup_20261127_pre_compact\ABS_Home.st:[89, 93]; _backup_20261127_pre_logic_align\ABS_Home.st:[89, 93]
+  M131: ABS_Home.st:[37, 38]; ABS_QD75_Restore.st:[89, 92]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_901_diagnostic.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.GX_diagnostic_review.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.from_GX.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.original.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\ABS_Home.review_only.st:[36, 37]; Offline_SCARA_J1J2_review_20261128\GX_native_before.st:[36, 37]; _backup_20261123_pre_sethome\ABS_QD75_Restore.st:[79, 82]; _backup_20261125_pre_merge\ABS_Home.st:[78, 81]; _backup_20261125_pre_simplify\ABS_Home.st:[144, 147]; _backup_20261127_pre_compact\ABS_Home.st:[90, 94]; _backup_20261127_pre_logic_align\ABS_Home.st:[90, 94]; _backup_20261128_pre_axismax_interlock\ABS_Home.st:[36, 37]; _backup_20261128_pre_current_origin\ABS_Home.st:[36, 37]
+
+total distinct device tokens: 131; total refs: 693
+```
+Note: `D4000-D4023 (no source references)` is expected source-token behavior: the frame is the labeled array `aiFrame` declared `AT D4000`, so the literal token D4000 does not appear in the POU body. `D4030..D4036`, `M500..M511`, and `M120..M122` references are shown. This is source-level only, NOT a GX cross-reference.
+
+## 2. SHA-256 of modified/created files
+
+```
+4d99df350c34dce5e598c4c6c3f9391f31ac92e9d193168f3eaaf89a7aec8d6c  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02.st  [created (untracked)]
+917506faa9b82bd6bc9649f1bd6a26c16f034ef4b689eb2c5c33a1312c20f7d7  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv  [created (gitignored *.csv)]
+f1cb503169c6d8c0a4239692ee667b08d026ab3f47345ba42b7a6e0aef65203a  Tools/scara/pick_on_fly_model.py  [modified]
+6e2c6b13317caba62d81e745f73ccd9bf8add5d7326efe4757756f5707b0b21c  Tools/scara/test_pick_on_fly_model.py  [modified]
+eb8b9059e874d14599f867a8cfdf0692047736bc248e9b1e4a47c500606d837e  Tools/scara/reach_sim.py  [modified]
+fd450bf75089227497004bb70a13425f670a16f073c94cf589456ebd08e2357d  Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md  [modified]
+55fefa8dc000bccc51fc31250e2a707089230d3e97a6eeda46b72c98c21ba24e  Docs/SCARA_CP4_STATION02_20261207.md  [created (untracked)]
+c9b7e42d1b1ac8b2fe237e9e93f45c88a52688c899a0b8886469958bd7a65482  Docs/SCARA_HOME_GEOMETRY_MEASURE_20261202.md  [pre-existing untracked (Round 1)]
+c5d298dc5f99f4850c54a108c8d60e3e9575945c62300b3e5e7e261e17e82c24  Docs/evidence/SCARA_PICK_ON_FLY_20261201/03_cp3_source_xref_and_reach.md  [modified (Round 1 evidence)]
+```
+
+Key artifacts:
+- SCARA_S02.st: `4d99df350c34dce5e598c4c6c3f9391f31ac92e9d193168f3eaaf89a7aec8d6c` (708 lines)
+- SCARA_S02_labels.csv: `917506faa9b82bd6bc9649f1bd6a26c16f034ef4b689eb2c5c33a1312c20f7d7` (227 VAR rows, UTF-16LE BOM, CRLF, tab-delimited)
+- pick_on_fly_model.py: `f1cb503169c6d8c0a4239692ee667b08d026ab3f47345ba42b7a6e0aef65203a`
+- test_pick_on_fly_model.py: `6e2c6b13317caba62d81e745f73ccd9bf8add5d7326efe4757756f5707b0b21c`
+- reach_sim.py: `eb8b9059e874d14599f867a8cfdf0692047736bc248e9b1e4a47c500606d837e`
+- Expected final hashes supplied by Lead/Builder: MATCH.
+- Test result observed by Verifier: **116 tests, OK**.
+
+`SCARA_S02_labels.csv` does not appear in `git status` because `.gitignore:52` matches `*.csv`; it is untracked/ignored and must be force-added (`git add -f`) or attached as evidence before GX import.
+
+## 3. Protected files unchanged
+
+```
+aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/_hdb
+ab0296b972e1f15dd077732ebc647ed0e91bbdfd34de8fffb692781ec55266ea  PLC/Mitsubishi/ABS_Home.st
+```
+- `_hdb` SHA-256 = `aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3` (matches frozen aa9cb470...).
+- `ABS_Home.st` SHA-256 = `ab0296b972e1f15dd077732ebc647ed0e91bbdfd34de8fffb692781ec55266ea`; git blob object `b668dd477d561a87e0a0faf2a0c8adf403fc3153` equals HEAD blob `b668dd477d561a87e0a0faf2a0c8adf403fc3153` = YES; `git diff --quiet` return code = 0 (0 = unchanged); `git status` for ABS_Home/_hdb = `empty (unchanged)`.
+
+## 4. Git scope
+
+`git status --short`:
+```
+ M Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md
+ M Docs/evidence/SCARA_PICK_ON_FLY_20261201/03_cp3_source_xref_and_reach.md
+ M Tools/scara/pick_on_fly_model.py
+ M Tools/scara/reach_sim.py
+ M Tools/scara/test_pick_on_fly_model.py
+?? Docs/SCARA_CP4_STATION02_20261207.md
+?? Docs/SCARA_HOME_GEOMETRY_MEASURE_20261202.md
+?? PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02.st
+```
+
+`git diff --stat`:
+```
+warning: in the working copy of 'Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Docs/evidence/SCARA_PICK_ON_FLY_20261201/03_cp3_source_xref_and_reach.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tools/scara/pick_on_fly_model.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tools/scara/reach_sim.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Tools/scara/test_pick_on_fly_model.py', LF will be replaced by CRLF the next time Git touches it
+ Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md        |  360 ++++--
+ .../03_cp3_source_xref_and_reach.md                |   29 +-
+ Tools/scara/pick_on_fly_model.py                   | 1263 +++++++++++++++++++-
+ Tools/scara/reach_sim.py                           |   53 +-
+ Tools/scara/test_pick_on_fly_model.py              |  794 +++++++++++-
+ 5 files changed, 2302 insertions(+), 197 deletions(-)
+```
+
+Scope assertion: zero changes under `Robot_GANTRY`, `App/Vision`, or `PLC/TwinCAT`. Only SCARA slice, SCARA evidence/docs, and Round-1 SCARA evidence/doc are present. `Docs/SCARA_HOME_GEOMETRY_MEASURE_20261202.md` was untracked before Round 2 and was not modified by this group.
+
+## 5. Independent static / parity checks
+
+All 76 independent static checks PASS (0 FAIL). Verbatim check list:
+```
+PASS  Labels: UTF-16LE BOM ff fe
+PASS  Labels: CRLF only, tab-delimited
+PASS  Zero undeclared identifiers (except SM402/X/Y/M/D/H)
+PASS  Zero unused labels
+PASS  aiSlotBits ARRAY[0..68] (15 bits x 69 = 1035 >= 1024)
+PASS  aiBitMask ARRAY[0..14] (1..16384, no -32768)
+PASS  aiCfgBlk ARRAY[0..77] at D4040
+PASS  aiFrame ARRAY[0..23] at D4000
+PASS  aiStage ARRAY[0..23] at D4200
+PASS  Balanced IF/FOR/CASE
+PASS  Zero 45-deg literal (aiCfgB[45] index excluded)
+PASS  Zero TO/DTO instruction calls
+PASS  Zero U\G tokens
+PASS  Zero D140 reads (no Gantry encoder)
+PASS  Y30 single-writer, gated NOT biFault
+PASS  Frame 24w: checksum 0..22 + HostNow D4024..D4025
+PASS  Frame version 0->1, !=1 rejected
+PASS  Frame u16 unsigned Product/Seq/Slot/Epoch
+PASS  Config 78w double-read + checksum idx 3..77
+PASS  Config Ver=1 / Magic=H5A02 / CfgEpoch=D4036
+PASS  Config 0 < J4Max <= 2300000
+PASS  Config ClockDomainVerified idx76 in {0,1}
+PASS  Config Reserved idx77 = 0 enforced
+PASS  Config StageEnable in {0,1}
+PASS  Config TrayAngle fail-closed =0
+PASS  Encoder bridge D4120..D4125 6w
+PASS  Encoder u16 Seq/Epoch/BridgeEpoch unsigned
+PASS  Encoder prev bookkeeping inside IF biTickQ
+PASS  Stage DINT->INT split safe (>=32768 corrected)
+PASS  Stage checksum 0..22 / Valid=1 / Epoch
+PASS  Stage phases 1..5
+PASS  States exactly {0,10,20,30,32,40,50,60,72,74,82,90,99}
+PASS  biConfigValid re-check states 32/40/50/60/72/74
+PASS  WAIT_POSE seq/epoch/fresh faults gated by biFrameGood
+PASS  Clock-aware freshness: HostNow wrap / liveness
+PASS  biSafetyReady includes NOT M504
+PASS  Radial reach pick ReachMin^2..ReachMax^2
+PASS  Radial reach place ReachMin^2..ReachMax^2
+PASS  No Cartesian X reach bound on pick/place
+PASS  M516 -> biMathVerified -> M511
+PASS  M510 edge clears bits/seq and increments iiPlcEpoch
+PASS  1024-slot bitmap test+set via / and MOD 2
+PASS  Errors 1001..1016 defined
+PASS  POU name SCARA_S2 (8 chars)
+PASS  Python STATES parity
+PASS  Python ERROR_CODES 1001..1016
+PASS  Python word counts 24/7/78/6/24
+PASS  Python register map D4000/4030/4040/4120/4200
+PASS  Python CONFIG_MAGIC 0x5A02
+PASS  Python Frame version normalize 0->1 / reject !=1
+PASS  Python CaptureMs unsigned _u32
+PASS  Python check_fresh_wire u32 wrap-aware
+PASS  Python SeqTracker monotonic last_seq
+PASS  Python envelope counts_age required (no default)
+PASS  Python EncoderBridge 6w
+PASS  Python TrayAllocator rejects angle != 0
+PASS  Python 1024-slot validate_slot
+PASS  Python vacuum cleared on entry+fault
+PASS  Python Status.is_fault includes 90/99/error/flags
+PASS  Python CP4 blocks WpfConfig/Stage/plc_ik_2r
+PASS  Python plc_ik_2r math_verified default False (fail-closed)
+PASS  Python timeouts MOVE/DESCEND/LIFT/PLACE 3000, TRAVERSE 5000
+PASS  Python receive_frame freshness/liveness inputs
+PASS  Python config checksum idx 3..77
+PASS  Python J4 caps 2300000 / 230.0 mm
+PASS  Python stage phases 1..5
+PASS  No 45/-90 numeric fixture literal in model/tests/reach
+PASS  Parity states ST==Python
+PASS  Parity errors ST 1001..1016 == Python
+PASS  Parity Frame 24w
+PASS  Parity Status 7w
+PASS  Parity Config 78w
+PASS  Parity Encoder 6w
+PASS  Parity Stage 24w
+PASS  Parity J4Max 2300000 (0.1um) / 230.0 mm
+PASS  Parity mmPerCount 1e-6 mm/count
+```
+Coverage summary:
+- Labels: UTF-16LE BOM ff fe; CRLF; tab-delimited; 227 VAR rows; zero undeclared identifiers (only SM402/X/Y/M/D/H devices); zero unused labels.
+- Arrays/addresses: aiFrame[0..23]@D4000, aiCfgBlk[0..77]@D4040, aiStage[0..23]@D4200, aiSlotBits[0..68] (15-bit, 1035 bits), aiBitMask[0..14] (1..16384, no -32768).
+- Syntax: balanced IF/FOR/CASE; zero 45-deg literal (aiCfgB[45] index excluded); zero TO/DTO/U\G; zero D140.
+- Frame/config/encoder/stage/states/errors/M-bits/Y30/reach/freshness/epoch/1024-slot checks as named above.
+- Python parity checks as named above; no 45/-90 numeric fixture literals.
+
+## 6. Check 28-item resolution status (20 Check + 8 WPF)
+
+| # | Check / WPF finding | Resolution |
+|---|---|---|
+| C1 | Labels declare all identifiers; no unused | FIXED (227 VAR rows, 0 undeclared, 0 unused) |
+| C2 | M516 Math gate read/output | FIXED (biMathVerified := M516; M511 := biMathVerified) |
+| C3 | Encoder idle ticks only on biTickQ | FIXED |
+| C4 | DINT->INT split overflow at >=32768 | FIXED (diLo correction before DINT_TO_INT) |
+| C5 | Python version normalize/reject | FIXED (0->1; E_VERSION; 3<<8 rejected) |
+| C6 | Python vacuum fail-closed | FIXED (cleared on entry and fault) |
+| C7 | Python validates place slot/pose/IK/reach/limits | FIXED |
+| C8 | biConfigValid re-check 32/40/50/60/72/74 | FIXED |
+| C9 | M504 abort in biSafetyReady | FIXED |
+| C10 | Radial reach envelope on pick AND place | FIXED |
+| C11 | Python SeqTracker monotonic before complete | FIXED |
+| C12 | Python CaptureMs signed -> unsigned | FIXED (_u32) |
+| C13 | Python encoder age default 0 | FIXED (required, reject None/<0) |
+| C14 | Python tray angle ignored | FIXED (E_TRAY_ANGLE_UNSUPPORTED) |
+| C15 | Python encoder/config/stage model parity | FIXED offline (EncoderBridge/WpfConfigBlock/StageBlock) |
+| C16 | Clock drift / CaptureMs freshness | FIXED offline (HostNow wrap-aware; ClockDomainVerified default 0) |
+| C17 | Status.is_fault misses state 90 | FIXED (90/99/error/flags) |
+| C18 | Test fixtures contain 45/-90 | FIXED (0 numeric literals) |
+| C19 | Docs drift (POU/path/maps/counts) | FIXED (Lead CP4 docs, no fabricated counts) |
+| C20 | J4 bound inconsistently 230 vs 500 mm | FIXED (PLC <=2300000; WPF 500 is UI cap only) |
+| W1 | Config/encoder/stage/M509/M512..M516 no WPF counterpart | CHUA XAC MINH (documented; no producer) |
+| W2 | PLC ignores CaptureMs | FIXED (u32 + HostNow/liveness) |
+| W3 | Epoch ownership/reset conflict | FIXED (D4036=iiPlcEpoch; M510 edge bumps) |
+| W4 | WPF tunables not wired to PLC IK | CHUA XAC MINH (documented; offline) |
+| W5 | PLC duplicate ring only 32 vs 1024 slots | FIXED (aiSlotBits 1035 bits) |
+| W6 | WAIT_POSE stale/torn race | FIXED (faults gated by biFrameGood) |
+| W7 | Signed INT vs WPF ushort fields | FIXED (all u16 unsigned decode into DINT) |
+| W8 | Encoder D4120 no writer / unit mismatch | CHUA XAC MINH (documented; no writer; units config 1e-6 mm/count) |
+
+Summary: 25 of 28 findings FIXED offline; 3 remain CHUA XAC MINH by design (WPF producer, tunables wiring, encoder writer), documented fail-closed.
+
+## 7. Acceptance gates G1..G9
+
+| Gate | Status | Evidence / reason |
+|---|---|---|
+| G1 Axis coverage | FAIL (OPEN) | ABS_Home.st:13 `AxisMax := 2`; J3/J4 config not present; requires GX/live readback |
+| G2 CPU identity & 904 | CHUA XAC MINH | No live Q06UDEH/904 readback permitted in this offline job |
+| G3 Frame/freshness | PASS offline | 116 tests include torn/short/version/capture-u32/age/double-read/clocks |
+| G4 Latency/catch envelope | PASS logic offline; physical params CHUA XAC MINH | Envelope/speed tests pass; mmPerCount/belt/latency unmeasured |
+| G5 ProductId/sequence | PASS offline | SeqTracker monotonic/duplicate/out-of-order/epoch resync tests |
+| G6 Tray reset idle/restart | PASS logic offline | Zig-zag/duplicate/full-reset/epoch + 1024-slot bitmap tests; WPF flow still open |
+| G7 Vacuum no sensor | PASS offline | 82=PLACE_PLANNED, vacuum commanded only, no pick-success claim |
+| G8 Check review | PASS offline Round 2 | 76/76 static checks + 116 tests; 3 WPF end-to-end items CHUA XAC MINH |
+| G9 End-to-end integration | CHUA XAC MINH | No WPF config producer, encoder writer, stage/QD75 adapter, or GX xref |
+
+## 8. CHUA XAC MINH (must not be read as PASS)
+
+1. GX cross-reference for D4000..D4023, D4030..D4036, D4040..D4117, D4120..D4125, D4200..D4223, M500..M516 (MAIN/MAIN1/POU_01 are binary-only).
+2. No WPF producer for config D4040..D4117, encoder bridge D4120..D4125, stage D4200..D4223, M509, M512..M516.
+3. No stage->QD75 adapter; 1006, M509 pulse, mixed degree+mm interpolation, per-axis limits on adapter side unverified.
+4. WPF MovingPickTunables not wired into job/frame; WPF TrayZigZag ignores AngleDeg (PLC fail-closes TrayAngle=0).
+5. Physical geometry: shoulder/elbow HOME angle, elbow sign, zero1..4, L1/L2, mmPerCount, encoder direction, belt speed, capture->start latency, WPF<->PLC clock skew.
+6. CPU identity Q06UDEH, running program, 904 cause: no live readback.
+7. label CSV is gitignored (*.csv) and untracked; import/add -f needed before GX.
+8. `_hdb` worktree hash aa9cb470... differs from main/backup 5d9ea9c2...; reconcile before GX import.
+9. Tray layout/product-conveyor correlation values not measured/approved.
+
+## 9. Verdict
+
+- Offline source/model gates: PASS. 116/116 unit tests OK; reach_sim refuses `E_KIN_UNCALIBRATED`; 76/76 static checks PASS; ST/Python register/state/error/word-count parity PASS; protected files unchanged; git scope clean.
+- Not ready for live: G1 FAIL (AxisMax=2), G2/G9 CHUA XAC MINH, and the end-to-end WPF/adapter/GX items above remain open. No claim of physical pick success, calibration, or PLC integration is made.

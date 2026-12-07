@@ -110,3 +110,6 @@ secrets.*
 /Docs/evidence/GX_EVIDENCE_20261112/help/
 /Docs/evidence/GX_EVIDENCE_20261112/help_html/
 /Docs/evidence/ADS_ARRAY_READ_FIX_20261107/app_bin/
+# SCARA CP4 labels and evidence logs
+!PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv
+!Docs/evidence/SCARA_PICK_ON_FLY_20261207/*.log

@@ -330,7 +330,9 @@ CASE iiState OF
         iiError := 1003; iiState := 90; iiStateTicks := 0;
     ELSE
         diEncDelta := diEncNow - diEncCapture;
-        IF diEncDelta < 0 THEN
+        IF (diEncNow < diEncCapture) OR (diEncDelta < 0)
+            OR ((diEncNow < 0) AND (diEncCapture >= 0))
+            OR ((diEncNow >= 0) AND (diEncCapture < 0)) THEN
             iiError := 1003; iiState := 90; iiStateTicks := 0;
         ELSE
             riMMPerCount := DINT_TO_REAL(diCfgMMPerCount) * 0.000001;
@@ -576,9 +578,9 @@ CASE iiState OF
     ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSE
-        biVacCmd := TRUE;
+        biVacCmd := biVacAllow;
         IF INT_TO_DINT(iiVacTicks) * 100 >= diVacDwell THEN
-            IF iiVacFbEnable = 1 THEN
+            IF (iiVacFbEnable = 1) AND (NOT M514) THEN
                 IF M508 THEN
                     iiStagePhase := 3; diStageJ1 := diPickJ1Act; diStageJ2 := diPickJ2Act;
                     diStageJ3 := diPickJ3Act; diStageJ4 := diLiftJ4Act;
@@ -595,12 +597,12 @@ CASE iiState OF
     END_IF;
 
 60: (* LIFT phase 3; on M509 stage phase 4 (traverse) -> 72 *)
-    biVacCmd := TRUE;
+    biVacCmd := biVacAllow;
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
     ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
-    ELSIF (iiVacFbEnable = 1) AND NOT M508 THEN
+    ELSIF (iiVacFbEnable = 1) AND (NOT M514) AND NOT M508 THEN
         iiError := 1008; iiState := 90; iiStateTicks := 0;
     ELSIF biInPosEdge THEN
         iiStagePhase := 4; diStageJ1 := diPlaceJ1Act; diStageJ2 := diPlaceJ2Act;
@@ -611,12 +613,12 @@ CASE iiState OF
     END_IF;
 
 72: (* TRAVERSE phase 4; on M509 stage phase 5 (place descend) -> 74 *)
-    biVacCmd := TRUE;
+    biVacCmd := biVacAllow;
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
     ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
-    ELSIF (iiVacFbEnable = 1) AND NOT M508 THEN
+    ELSIF (iiVacFbEnable = 1) AND (NOT M514) AND NOT M508 THEN
         iiError := 1008; iiState := 90; iiStateTicks := 0;
     ELSIF biInPosEdge THEN
         iiStagePhase := 5; diStageJ1 := diPlaceJ1Act; diStageJ2 := diPlaceJ2Act;
@@ -627,12 +629,12 @@ CASE iiState OF
     END_IF;
 
 74: (* PLACE_DESCEND phase 5; on M509 -> 82 PLACE_PLANNED *)
-    biVacCmd := TRUE;
+    biVacCmd := biVacAllow;
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
     ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
-    ELSIF (iiVacFbEnable = 1) AND NOT M508 THEN
+    ELSIF (iiVacFbEnable = 1) AND (NOT M514) AND NOT M508 THEN
         iiError := 1008; iiState := 90; iiStateTicks := 0;
     ELSIF biInPosEdge THEN
         diDoneSeq := diFrameSeq; diSlotDone := diSlotReq;

@@ -134,9 +134,10 @@ không đồng thời bằng 0, và `CycleMs > 0` **không** nằm trong 1012 (n
 | D4125 | EncAgeMs | INT | tuổi sample; `0..EncMaxAgeMs` |
 
 `biEncOk` yêu cầu: bridge valid/enable, `bit0=1`, `bit1=0`, epoch khớp, age hợp lệ.
-`EncDelta = EncNow - EncoderCountAtCapture` phải `>= 0`; nếu băng đang chạy mà count/seq
-không đổi quá `EncMaxAgeMs` → `1003`.
-**Chưa có writer cho khối này** → PLC sẽ từ chối gắp (`1003`) cho tới khi bridge được cấp nguồn.
+Encoder dùng chính sách **fail-closed**: `EncDelta = EncNow - EncoderCountAtCapture`
+được tính như signed DINT; backward count, delta âm, hoặc hai endpoint straddle
+`0x80000000` đều bị từ chối (`1003`). Không chấp nhận wrap/rollover vì chưa có bằng chứng
+hardware. Nếu băng đang chạy mà count/seq không đổi quá `EncMaxAgeMs` → `1003`.
 
 ## 5. `D4200..D4223` — Stage block (24 words) & adapter 5 phase
 
@@ -185,7 +186,7 @@ QD75 không ready `X0` hoặc lỗi trục `X8..XB` → **PLC phát `1006` tại
 | M504 | Abort | I | edge → 1015/90; `NOT M504` nằm trong `biSafetyReady` |
 | M505 | Fault | O | 90/99 hoặc error ≠ 0 |
 | M506 | Reset | I | edge reset 90/99 → 0 (safety+config) |
-| M507 | VacCmdEcho | O | echo lệnh vacuum |
+| M507 | VacCmdEcho | O | echo lệnh vacuum hiệu dụng (`biVacCmd`); dry-run luôn OFF |
 | M508 | VacFb | I | feedback vacuum tuỳ chọn |
 | M509 | AdapterPhaseDone | I | xung hoàn tất phase (1..5) |
 | M510 | TrayReset | I | xung reset tray + tăng epoch |
@@ -197,7 +198,10 @@ QD75 không ready `X0` hoặc lỗi trục `X8..XB` → **PLC phát `1006` tại
 | M516 | MathApproved | I | commissioning; 0 → 1016 |
 
 `MotionAllow := M512 AND M513 AND M515 AND M120 AND NOT M121 AND NOT M122 AND X0 AND NOT X8..XB AND NOT XC..XF AND NOT M504`.
-`VacAllow := MotionAllow AND NOT M514`; `Y30 := VacCmd AND VacAllow AND NOT Fault`.
+`VacAllow := MotionAllow AND NOT M514`; `biOutY30 := biVacCmd AND biVacAllow AND NOT biFault`;
+`Y30 := biOutY30`. Trong state 50/60/72/74, ST đặt lệnh vacuum hiệu dụng
+`biVacCmd := biVacAllow`; `M507` (echo thuần `M507 := biVacCmd`) và `D4035.bit3` cùng OFF khi
+dry-run. `M508` chỉ được kiểm khi `iiVacFbEnable = 1 AND NOT M514`.
 Với `M514 = 1`, chu kỳ **vẫn chuyển động** với vacuum bị cấm và không yêu cầu `M508`.
 `M120..M122` chỉ đúng trên CPU SCARA standalone (`ABS_Home`); xung đột `Robot_GANTRY` chưa giải quyết.
 
@@ -254,12 +258,22 @@ Mã lỗi: `1001` chưa hiệu chuẩn; `1002` frame/stale/seq/epoch/version; `1
 7. `MmPerCount`, chiều encoder, `EncoderCountAtCapture`, clock domain WPF↔PLC, latency: chưa đo.
 8. Không có sensor vacuum → không thể tuyên bố "đã gắp"; `82` chỉ là kế hoạch đặt.
 9. CPU identity `Q06UDEH`, chương trình đang chạy, lỗi 904: chưa readback.
-10. `SCARA_S02_labels.csv` bị `.gitignore:52` (`*.csv`) bỏ qua; cần quy trình import/evidence.
+10. WPF wire bounds (PickContract ±45° theta / coordinate bounds) và labels/evidence import cần
+    reproducibility; narrow `.gitignore` negations are present but GX import remains HOLD.
 11. Worktree `_hdb` khác bản main/backup (Verifier ghi hash cụ thể): phải đối chiếu trước khi import GX.
 12. `M120..M122` xung đột `Robot_GANTRY` chưa giải quyết; chỉ an toàn trên CPU SCARA standalone.
 13. Tray layout thật (rows/cols/pitch/origin/angle), mapping ProductId↔vật, pose↔conveyor correlation: chưa có.
 14. Test count/hash CP4: **chờ Verifier**; không dùng số CP1d cho CP4.
 15. Parity phase/epoch ST↔Python: hợp đồng phase do ST quyết định (bảng §5); Python đã được căn 5 phase và gate `M510` theo `state = 0` + safety. Verifier phải so từng phase/stage/epoch 1:1 và xác nhận — lệch là FAIL G8, không được coi là PASS.
+
+16. **Theta không dùng cho IK**: `PickTheta`/`PlaceTheta` (D4004–D4005, D4018–D4019) không đi vào
+    J1..J4; định hướng tool thật chưa xác minh.
+17. **Epoch/sequence rollover**: PLC `iiPlcEpoch` 1..32767 rồi về 1; chưa có bằng chứng hardware cho
+    rollover epoch/seq 32-bit; encoder rollover bị từ chối fail-closed (`1003`).
+18. **HOME/clock calibration**: `ClockDomainVerified` mặc định 0; `HostNowMs` chưa có producer;
+    HOME geometry và clock domain WPF↔PLC chưa đo.
+19. **WPF wire bounds & tray angle**: `PickContract` ±45° theta / coordinate bounds là giới hạn WPF;
+    `TrayZigZag` ±45° `AngleDeg` không xoay X/Y; PLC vẫn fail-closed `TrayAngle = 0`.
 
 ## 10. Điều kiện tiên quyết để Master/Owner duyệt chuyển sang live
 

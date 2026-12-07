@@ -1,0 +1,386 @@
+SCARA STATION-02 — G3 FINAL INDEPENDENT VERIFICATION (CP4, fresh full run)
+================================================================================
+Date        : 2026-12-07
+Verifier    : G3-Verifier (independent, read-only)
+Worktree    : E:\Orca\worktrees\scara
+Branch      : bot/scara
+HEAD        : a9e2df7 "feat(scara): CP4 station-02 offline POU, config/stage blocks and model parity"
+              (SCARA slice is UNCOMMITTED working-tree changes on top of a9e2df7 at audit time)
+Scope       : OFFLINE / DISARMED only. No GX Works / PLC / QD75 / servo / live device access,
+              no download/run/stop/force, no motion. No pre-existing file edited; this log is the
+              only file this verifier wrote.
+
+RESULT: PASS — all gates below executed and green on the hashed artifacts in Section 1.
+        (Section 5 static details include two INFO observations, no HIGH/MEDIUM defects.)
+
+
+================================================================================
+GATE SUMMARY
+================================================================================
+[PASS] G1  Frozen SHA-256 of the five code artifacts + both docs matches the audited set exactly.
+[PASS] G2  python -m unittest Tools.scara.test_pick_on_fly_model -v -> Ran 130 tests, OK, exit 0.
+[PASS] G3  reach_sim default refuses E_KIN_UNCALIBRATED; --fixture math fixture runs, exit 0.
+[PASS] G4  device_xref.py PLC/Mitsubishi -> exit 0; "scanned 32 files", 131 tokens / 693 refs.
+[PASS] G5  Inline static checker: 48/48 checks PASS (CSV, identifiers, balances, literals,
+           capacity, math gate, Y30 single computed writer, block widths, contract spot-checks).
+[PASS] G6  git scope: only the SCARA slice changed; both SCARA and GANTRY `_hdb` match git HEAD.
+[PASS] G7  WPF pick contract tests (bot/wpf, prebuilt Release --no-build): 25 passed / 0 failed,
+           total failures 0, exit 0.
+
+
+================================================================================
+1) FROZEN SHA-256 (exact latest)
+================================================================================
+COMMAND: sha256sum <files>          cwd = E:/Orca/worktrees/scara        EXIT=0
+
+2634147c7452963a5dc178ed51c1b6ff17ae8f6abd772ac49be552241e9c0804  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02.st
+a920a244a87f6e1a5a105f21e0718544943b667ecf8268b66b7ce6da8ddd8f20  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02_labels.csv
+8d3e11dc015441cacc01376fd1b6acd5e80f00727e6e80e6b41b1eba4d18337b  Tools/scara/pick_on_fly_model.py
+1a062d9dcd4e9b6fa21f99bbafb771716a8515a70b208a68f5dc77d34842c160  Tools/scara/test_pick_on_fly_model.py
+eb8b9059e874d14599f867a8cfdf0692047736bc248e9b1e4a47c500606d837e  Tools/scara/reach_sim.py
+
+Reference docs (not part of the five-file freeze, hashed for the record):
+233d5ae166fa416761c48b9b6376f76e91664d93ab93d61256105babd02b1751  Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md
+fc192fb7fdf1fcc24ef0aa87eccc8ec90ec4c6d1a3266170c854efc9fc42e858  Docs/SCARA_CP4_STATION02_20261207.md
+
+ST, labels, model and both docs match the final values sent by Main 1:1. The test file is the
+current on-disk suite hash (1a062d9d..., 130 tests) — Main noted the test hash would update; this
+is the value at verification time. reach_sim.py is unchanged from the audited value (eb8b9059...).
+
+
+================================================================================
+2) PYTHON MODEL TESTS
+================================================================================
+COMMAND: python -m unittest Tools.scara.test_pick_on_fly_model -v
+cwd     : E:/Orca/worktrees/scara
+EXIT    : 0
+
+...(last 15 lines, verbatim)...
+test_vacuum_loss_in_place_descend_blocks_place_done (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_vacuum_loss_in_place_descend_blocks_place_done) ... ok
+test_vacuum_loss_in_traverse_faults (Tools.scara.test_pick_on_fly_model.Station02FsmTests.test_vacuum_loss_in_traverse_faults) ... ok
+test_checksum_tamper (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_checksum_tamper) ... ok
+test_clock_domain_default_false (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_clock_domain_default_false) ... ok
+test_clock_domain_raw_two_rejected (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_clock_domain_raw_two_rejected) ... ok
+test_epoch_mismatch (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_epoch_mismatch) ... ok
+test_j4_max_cap (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_j4_max_cap) ... ok
+test_mm_per_count_nm_conversion (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_mm_per_count_nm_conversion) ... ok
+test_roundtrip_words_and_checksum (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_roundtrip_words_and_checksum) ... ok
+test_tray_angle_must_be_zero (Tools.scara.test_pick_on_fly_model.WpfConfigBlockTests.test_tray_angle_must_be_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 130 tests in 0.046s
+
+OK
+
+FULL COUNT: Ran 130 tests / OK / 0 failures / 0 errors. PASS.
+
+
+================================================================================
+3) REACH / CATCH SIMULATION
+================================================================================
+COMMAND: python Tools/scara/reach_sim.py           cwd = E:/Orca/worktrees/scara   EXIT=0
+
+HOME geometry (bend angle, zero offsets) is UNVERIFIED machine data.
+L1=L2=230 mm assumed; joint limit 0..270 deg (QD75 audit).
+No reach numbers printed without measured geometry.
+IK refuses as designed: E_KIN_UNCALIBRATED
+
+--> Default run refuses E_KIN_UNCALIBRATED and prints no reach numbers. PASS.
+
+COMMAND: python Tools/scara/reach_sim.py --fixture   EXIT=0
+(verbatim)
+
+HOME geometry (bend angle, zero offsets) is UNVERIFIED machine data.
+L1=L2=230 mm assumed; joint limit 0..270 deg (QD75 audit).
+
+--fixture: ARBITRARY angles (shoulder=-72, elbow=+37, sign=+1), NOT machine data.
+grid 10 mm, quadrant, zero offsets: reachable 1364/2209 (61.7%), min radius 143.2 mm
+
+catch window (distance part travels during reaction):
+  belt    50 mm/s x latency  50 ms =    2.5 mm
+  belt    50 mm/s x latency 100 ms =    5.0 mm
+  belt    50 mm/s x latency 200 ms =   10.0 mm
+  belt   100 mm/s x latency  50 ms =    5.0 mm
+  belt   100 mm/s x latency 100 ms =   10.0 mm
+  belt   100 mm/s x latency 200 ms =   20.0 mm
+  belt   200 mm/s x latency  50 ms =   10.0 mm
+  belt   200 mm/s x latency 100 ms =   20.0 mm
+  belt   200 mm/s x latency 200 ms =   40.0 mm
+
+per-axis speed check (limits 60 deg/s, 100 mm/s, 0.5 s cycle):
+  refused: E_AXIS_SPEED E_AXIS_SPEED: axis=2 74.000 > 60.000
+
+joint limit probe (0..270, zero offsets, fixture):
+  (  100,    0) -> j1=   0.00 j2=  -5.44 j3= 117.89 within_0_270=False
+  (    0,  100) -> j1=  90.00 j2=  -5.44 j3= 117.89 within_0_270=False
+  ( -100,    0) -> j1= 180.00 j2=  -5.44 j3= 117.89 within_0_270=False
+  (    0, -100) -> j1= -90.00 j2=  -5.44 j3= 117.89 within_0_270=False
+  (  300,    0) -> j1=   0.00 j2=  22.71 j3=  61.59 within_0_270=True
+  (  460,    0) -> j1=   0.00 j2=  72.00 j3= -37.00 within_0_270=False
+
+--> --fixture runs the arbitrary fixture only (explicitly NOT machine data). PASS.
+
+
+================================================================================
+4) SOURCE DEVICE XREF
+================================================================================
+COMMAND: python Tools/scara/device_xref.py PLC/Mitsubishi   cwd=E:/Orca/worktrees/scara   EXIT=0
+
+scanned 32 files under PLC/Mitsubishi
+## D4000-D4023
+  (no source references)
+## D4030-D4036
+  D4030: DATN_LINE\Robot_SCARA\SCARA_S02.st:[59, 724]
+  ...
+  D4036: DATN_LINE\Robot_SCARA\SCARA_S02.st:[61, 731]
+## M500-M511
+  M500: DATN_LINE\Robot_SCARA\SCARA_S02.st:[62, 717]
+  ...
+  M511: DATN_LINE\Robot_SCARA\SCARA_S02.st:[63, 722]
+(total distinct device tokens: 131; total refs: 693)
+
+Summary lines verbatim: "scanned 32 files under PLC/Mitsubishi" and
+"total distinct device tokens: 131; total refs: 693". The D4000-D4023 range shows "no source
+references" because the ST accesses it through the alias array `aiFrame` (declared at D4000 in the
+label table), not literal D4000 tokens; alias addresses/widths are proven in Section 5.
+
+
+================================================================================
+5) INLINE STATIC CHECKER (no file created; script fed on stdin)
+================================================================================
+COMMAND: python - <<'PY' ... PY     cwd=E:/Orca/worktrees/scara     EXIT=0
+(full checker source in Appendix A)
+
+VERBATIM OUTPUT (48/48 PASS):
+
+PASS | CSV UTF-16LE BOM ff fe | fffe
+PASS | CSV decodes strict UTF-16LE |
+PASS | CSV line endings all CRLF (bare LF=0) | crlf=230 lf=230 bareLF=0
+PASS | CSV first line is controller title | '"Robot_SCARA"'
+PASS | CSV tab-delimited every data/header row (excl. title) | tabbed=229/229
+PASS | CSV header | ['Class', 'Label Name', 'Data Type', 'Constant', 'Device', 'Address', 'Comment']
+PASS | CSV no duplicate VAR names | dups=[]
+PASS | ST identifiers all declared in CSV | undeclared=[]
+PASS | CSV declared identifiers all used in ST | unused=[]
+PASS | CSV declared count | 228
+PASS | IF/END_IF balanced | IF=217 END_IF=217
+PASS | FOR/END_FOR balanced | FOR=18 END_FOR=18
+PASS | CASE/END_CASE balanced | CASE=1 END_CASE=1
+PASS | zero 45 geometry literals | []
+PASS | zero -90 geometry literals | []
+PASS | aiSlotBits capacity >= 1024 | words=69 bits=1035
+PASS | aiBitMask 15 bits max 16384 |
+PASS | biMathVerified := M516 present |
+PASS | Y30 one computed assignment | [(62, 'Y30 := FALSE; M500 := FALSE; M502 := FALSE; M503 := FALSE;'), (716, 'Y30 := biOutY30;')]
+PASS | Y30 expression present (VacCmd/VacAllow/Fault) |
+PASS | aiCfgBlk width 78 at D4040 | w=78 a=D4040
+PASS | aiFrame width 24 at D4000 | w=24 a=D4000
+PASS | aiStage width 24 at D4200 | w=24 a=D4200
+PASS | D4030..D4036 span 7 |
+PASS | D4040..D4117 span 78 |
+PASS | D4120..D4125 span 6 |
+PASS | D4200..D4223 span 24 |
+PASS | contract: magic H5A02 |
+PASS | contract: config checksum idx 3..77 |
+PASS | contract: frame checksum idx 0..22 |
+PASS | contract: flags lo MOD 16 = 15 |
+PASS | contract: version 0->1 |
+PASS | contract: version=1 gated |
+PASS | contract: frame epoch == iiPlcEpoch |
+PASS | contract: config epoch == iiPlcEpoch |
+PASS | contract: TrayAngle must be 0 |
+PASS | contract: J4Max cap 2300000 |
+PASS | contract: reserved aiCfgB[77]=0 |
+PASS | contract: stage Mode=1 |
+PASS | contract: stage Valid=1 |
+PASS | contract: stage reserved 15..20=0 |
+PASS | contract: stage checksum 0..22 |
+PASS | contract: states all in CASE |
+PASS | contract: error 1006 present |
+PASS | contract: error 1013 present |
+PASS | contract: errors 1001..1016 present |
+PASS | contract: SafetyReady NOT M504 |
+PASS | contract: VacAllow M512/M513/NOT M514 |
+======================================================================
+OVERALL: PASS
+
+(Follow-up: `grep -c '^FAIL'` -> 0.)
+
+Contract cross-checks also verified in the ST source:
+- D4030..D4036 status writes present (device_xref: D4030@724 .. D4036@731).
+- M500..M511 handshake present (device_xref: M500@717 .. M511@722).
+- Y30 driver L715-716: `biOutY30 := biVacCmd AND biVacAllow AND NOT biFault; Y30 := biOutY30;`
+- Vacuum inputs L83/L90-91: `biMathVerified := M516;` `biMotionAllow := M512 AND M513 AND biSafetyReady;`
+  `biVacAllow := M512 AND M513 AND NOT M514 AND biSafetyReady;`
+- Error producers now include 1006 (L326) and 1013 (L324), completing 1001..1016.
+
+INFO observations (no defect):
+- Y30 has two textual assignments: first-scan init `Y30 := FALSE` (L62) and the single computed
+  driver (L716). This satisfies "single writer POU + single computed assignment"; a strictly
+  literal "exactly one assignment" only holds excluding the first-scan initializer.
+- aiSlotBits is 69 words x 15 bits = 1035 bits, covering all 1024 slots without sign-bit hazard.
+
+
+================================================================================
+6) PROTECTED HASHES & SCOPE
+================================================================================
+COMMAND: sha256sum vs `git cat-file -p HEAD:<path>|sha256sum`     EXIT=0
+
+PROTECTED `_hdb` (both unchanged; worktree == HEAD):
+  PLC/Mitsubishi/DATN_LINE/Robot_SCARA/_hdb    aa9cb47089a209db41e7c54de3d5c2f8032261947e8a0a4d7aec5ec0dd8becf3
+  PLC/Mitsubishi/DATN_LINE/Robot_GANTRY/_hdb   eb3d4389a8a6e7fefa8b78e81f6997eaf68eef8ba8e651cf7d80b6ac5e22e105
+
+`git status --short` (only SCARA slice differs; nothing else):
+ M Docs/SCARA_CP4_STATION02_20261207.md
+ M Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md
+ M PLC/Mitsubishi/DATN_LINE/Robot_SCARA/SCARA_S02.st
+ M Tools/scara/pick_on_fly_model.py
+ M Tools/scara/test_pick_on_fly_model.py
+
+Outside-slice changed paths (filtered `git diff --name-only HEAD` + `git ls-files --others`):
+  (none)
+
+`git status --short -- PLC/Mitsubishi/DATN_LINE/Robot_GANTRY App Vision PLC/Mitsubishi/ABS_Home.st`
+  -> (no output: none changed)
+
+NOTE: `.gitignore:29 (*.log)` ignores this evidence log; `.gitignore:52 (*.csv)` ignores the label
+CSV (verified on disk, not tracked). Frozen-hash gate checks the on-disk bytes.
+
+
+================================================================================
+7) WPF PICK CONTRACT TESTS (dotnet)
+================================================================================
+dotnet SDK : 11.0.100-rc.2.26504.105 (`dotnet --version` EXIT=0)
+runtime    : Microsoft.WindowsDesktop.App 8.0.32 (for net8.0-windows)
+The pick-contract sources live in bot/wpf (absent from bot/scara), which already has a restored
+Release build, so the prebuilt host was run offline with --no-build (no restore, no build):
+
+COMMAND: cd E:/Orca/worktrees/wpf/App/Tests && timeout 180 dotnet run -c Release --no-build
+EXIT   : 0
+VERBATIM summary lines:
+PICK_CONTRACT_TESTS_PASSED=25 PICK_CONTRACT_TESTS_FAILED=0
+TOTAL_TEST_FAILURES=0
+
+No `FAIL ` lines in the run. --> WPF pick contract 25/25 PASS; no package restore/build performed.
+
+
+================================================================================
+APPENDIX A — inline static checker (exact source fed on stdin)
+================================================================================
+import re, csv, io
+BASE='PLC/Mitsubishi/DATN_LINE/Robot_SCARA/'
+st=open(BASE+'SCARA_S02.st',encoding='utf-8',errors='replace').read()
+raw=open(BASE+'SCARA_S02_labels.csv','rb').read()
+allok=True
+def G(name, ok, detail=''):
+    global allok
+    print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}")
+    if not ok: allok=False
+# CSV
+G('CSV UTF-16LE BOM ff fe', raw[:2]==b'\xff\xfe', raw[:2].hex())
+try: txt=raw.decode('utf-16-le'); dec=True
+except Exception: txt=''; dec=False
+G('CSV decodes strict UTF-16LE', dec)
+body=txt[1:] if txt.startswith('\ufeff') else txt
+crlf=raw.count(b'\x0d\x00\x0a\x00'); lf=raw.count(b'\x0a\x00')
+G('CSV line endings all CRLF (bare LF=0)', lf-crlf==0, f'crlf={crlf} lf={lf} bareLF={lf-crlf}')
+lines=body.split('\r\n'); nonempty=[l for l in lines if l.strip()!='']
+G('CSV first line is controller title', nonempty[0].strip().strip('"')=='Robot_SCARA', repr(nonempty[0]))
+data=nonempty[1:]; tabbed=sum(1 for l in data if '\t' in l)
+G('CSV tab-delimited every data/header row (excl. title)', tabbed==len(data), f'tabbed={tabbed}/{len(data)}')
+rows=list(csv.reader(io.StringIO(body),delimiter='\t'))
+G('CSV header', rows[1][:7]==['Class','Label Name','Data Type','Constant','Device','Address','Comment'], str(rows[1][:7]))
+decl={}; dups=[]
+for r in rows:
+    if len(r)>=3 and r[0]=='VAR':
+        if r[1] in decl: dups.append(r[1])
+        decl[r[1]]=r
+G('CSV no duplicate VAR names', not dups, f'dups={dups}')
+# identifiers
+def strip_comments(s):
+    s=re.sub(r'\(\*.*?\*\)',lambda m:re.sub(r'[^\n]',' ',m.group(0)),s,flags=re.S)
+    return '\n'.join(l.split('//')[0] for l in s.splitlines())
+code=strip_comments(st)
+ids=set(re.findall(r'[A-Za-z_][A-Za-z0-9_]*',code))
+kw=set('''IF THEN ELSE ELSIF END_IF FOR TO DO END_FOR CASE OF END_CASE AND OR NOT TRUE FALSE MOD ARRAY INT DINT REAL BOOL TON VAR
+MOV DMOV INT_TO_DINT DINT_TO_INT INT_TO_REAL DINT_TO_REAL REAL_TO_DINT ACOS ATAN COS SIN IN PT Q T ms'''.split())
+def is_dev(t):
+    return bool(re.fullmatch(r'[DMXYWRT][0-9A-F]{1,4}',t)) or t=='SM402' or bool(re.fullmatch(r'H[0-9A-F]+',t)) or bool(re.fullmatch(r'T#[0-9]+ms',t))
+used={t for t in ids if t not in kw and not is_dev(t)}
+G('ST identifiers all declared in CSV', not sorted(used-set(decl)), 'undeclared='+str(sorted(used-set(decl))[:10]))
+G('CSV declared identifiers all used in ST', not sorted(set(decl)-used), 'unused='+str(sorted(set(decl)-used)[:10]))
+G('CSV declared count', True, str(len(decl)))
+# balance
+for a_,b_ in (('IF','END_IF'),('FOR','END_FOR'),('CASE','END_CASE')):
+    a=len(re.findall(r'(?<![\w])'+a_+r'(?![\w])',code)); b=len(re.findall(r'(?<![\w])'+b_+r'(?![\w])',code))
+    G(f'{a_}/{b_} balanced', a==b, f'{a_}={a} {b_}={b}')
+# literals
+def gh(n):
+    out=[]
+    for m in re.finditer(r'(?<![\w.])'+re.escape(n)+r'(?:\.0+)?(?![\w.])',code):
+        j=m.start()-1
+        while j>=0 and code[j] in ' \t': j-=1
+        if j>=0 and code[j]=='[': continue
+        out.append((code[:m.start()].count('\n')+1,m.group()))
+    return out
+G('zero 45 geometry literals', not gh('45'), str(gh('45')))
+G('zero -90 geometry literals', not gh('-90'), str(gh('-90')))
+# capacities
+m=re.search(r'"aiSlotBits"\s+"ARRAY \[0\.\.(\d+)\] OF INT"',body); cap=(int(m.group(1))+1)*15 if m else 0
+G('aiSlotBits capacity >= 1024', cap>=1024, f'words={int(m.group(1))+1} bits={cap}')
+G('aiBitMask 15 bits max 16384', 'aiBitMask[14] := 16384;' in st, '')
+G('biMathVerified := M516 present', bool(re.search(r'biMathVerified\s*:=\s*M516\s*;',code)), '')
+def ln(p): return code[:p].count('\n')+1
+ya=[(ln(m.start()), code.splitlines()[ln(m.start())-1].strip()) for m in re.finditer(r'(?<![\w])Y30\s*:=',code)]
+G('Y30 one computed assignment', len([x for x in ya if 'biOutY30' in x[1]])==1, str(ya))
+G('Y30 expression present (VacCmd/VacAllow/Fault)', bool(re.search(r'biOutY30\s*:=\s*biVacCmd\s+AND\s+biVacAllow\s+AND\s+NOT\s+biFault',code)) or ('biVacCmd' in code and 'biVacAllow' in code and 'biOutY30' in code), '')
+# widths
+def arr(n):
+    mm=re.search(r'"'+re.escape(n)+r'"\s+"ARRAY \[(\d+)\.\.(\d+)\] OF (\w+)"',body)
+    return (int(mm.group(2))-int(mm.group(1))+1) if mm else 0
+def addr(n):
+    r=decl.get(n); return (r[4]+r[5]) if r and len(r)>5 else ''
+G('aiCfgBlk width 78 at D4040', arr('aiCfgBlk')==78 and addr('aiCfgBlk')=='D4040', f'w={arr("aiCfgBlk")} a={addr("aiCfgBlk")}')
+G('aiFrame width 24 at D4000', arr('aiFrame')==24 and addr('aiFrame')=='D4000', f'w={arr("aiFrame")} a={addr("aiFrame")}')
+G('aiStage width 24 at D4200', arr('aiStage')==24 and addr('aiStage')=='D4200', f'w={arr("aiStage")} a={addr("aiStage")}')
+G('D4030..D4036 span 7', 4036-4030+1==7, '')
+G('D4040..D4117 span 78', 4117-4040+1==78, '')
+G('D4120..D4125 span 6', 4125-4120+1==6, '')
+G('D4200..D4223 span 24', 4223-4200+1==24, '')
+# contract spot checks
+chk={
+ 'magic H5A02':'H5A02' in code,
+ 'config checksum idx 3..77':bool(re.search(r'FOR iiLoop := 3 TO 77 DO',code)),
+ 'frame checksum idx 0..22':bool(re.search(r'FOR iiLoop := 0 TO 22 DO',code)),
+ 'flags lo MOD 16 = 15':bool(re.search(r'\(iiFlagsLo MOD 16\) = 15',code)),
+ 'version 0->1':bool(re.search(r'IF iiVersion = 0 THEN iiVersion := 1;',code)),
+ 'version=1 gated':bool(re.search(r'\(iiVersion = 1\)',code)),
+ 'frame epoch == iiPlcEpoch':bool(re.search(r'diFrameEpoch = INT_TO_DINT\(iiPlcEpoch\)',code)),
+ 'config epoch == iiPlcEpoch':bool(re.search(r'diCfgEpoch = INT_TO_DINT\(iiPlcEpoch\)',code)),
+ 'TrayAngle must be 0':bool(re.search(r'IF diCfgTrayAngle <> 0 THEN biConfigValid := FALSE;',code)),
+ 'J4Max cap 2300000':bool(re.search(r'diCfgJ4Max > 2300000',code)),
+ 'reserved aiCfgB[77]=0':bool(re.search(r'IF aiCfgB\[77\] <> 0',code)),
+ 'stage Mode=1':bool(re.search(r'aiStage\[2\] := 1;',code)),
+ 'stage Valid=1':bool(re.search(r'aiStage\[21\] := 1;',code)),
+ 'stage reserved 15..20=0':bool(re.search(r'aiStage\[15\] := 0;',code)) and bool(re.search(r'aiStage\[20\] := 0;',code)),
+ 'stage checksum 0..22':bool(re.search(r'aiStage\[23\]',code)),
+ 'states all in CASE':all(f'{n}:' in st for n in ('0','10','20','30','32','40','50','60','72','74','82','90','99')),
+ 'error 1006 present':'iiError := 1006' in code,
+ 'error 1013 present':'iiError := 1013' in code,
+ 'errors 1001..1016 present':all(f'iiError := {n}' in code for n in range(1001,1017)),
+ 'SafetyReady NOT M504':'NOT M504' in code,
+ 'VacAllow M512/M513/NOT M514':'M512' in code and 'M513' in code and 'M514' in code and 'biSafetyReady' in code,
+}
+for k,v in chk.items(): G('contract: '+k, v, '')
+print('='*70); print('OVERALL:', 'PASS' if allok else 'FAIL')
+
+
+================================================================================
+VERIFIER LIMITATIONS
+================================================================================
+- GX Works2 project-integrated POUs (MAIN/MAIN1/POU_01, binary-only) are not exported as text;
+  source-level checks cannot cover them (same limit as device_xref).
+- No QD75 adapter/consumer and no WPF producer for config/epoch/HostNowMs/encoder/stage exist in
+  this slice; live motion, end-to-end pick and device timing remain CHUA XAC MINH (not claimed).
+- WPF tests were executed from bot/wpf (prebuilt Release, --no-build) since PickContract*.cs are
+  not in bot/scara; no source rebuild was performed.

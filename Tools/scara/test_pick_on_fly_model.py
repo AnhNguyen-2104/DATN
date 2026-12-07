@@ -55,6 +55,7 @@ from pick_on_fly_model import (  # noqa: E402
     Status,
     TrayAllocator,
     WpfConfigBlock,
+    _check_axis_speeds,
     check_axis_speeds,
     ik_2r,
     Kinematics,
@@ -240,6 +241,17 @@ class G3FrameTests(unittest.TestCase):
         self.assertEqual(Frame.from_words(words), high)
         self.assertEqual(Frame.from_words(words).capture_ms, 0x80000100)
 
+    def test_product_id_and_seq_u16_bounds(self) -> None:
+        f = frame(seq=65535, product=65535, capture_ms=0xFFFFFFFF)
+        got = Frame.from_words(f.to_words())
+        self.assertEqual(got.seq, 65535)
+        self.assertEqual(got.product_id, 65535)
+        self.assertEqual(got.capture_ms, 0xFFFFFFFF)
+        with self.assertRaises(FrameError):
+            frame(product=65536)
+        with self.assertRaises(FrameError):
+            frame(seq=65536)
+
     def test_duplicate_seq(self) -> None:
         tracker = SeqTracker()
         tracker.accept(frame(seq=1))
@@ -401,11 +413,13 @@ class EncoderBridgeTests(unittest.TestCase):
             self.bridge(enc_age_ms=51).check(2, 50)
         self.assertEqual(ctx.exception.code, "E_ENCODER_STALE")
 
-    def test_signed_delta_is_wrap_safe(self) -> None:
-        self.assertEqual(EncoderBridge.signed_delta(0x00000010, 0xFFFFFFF0), 32)
-        self.assertEqual(EncoderBridge.signed_delta(0xFFFFFFF0, 0x00000010), -32)
-        moving = self.bridge(enc_now=0)
-        self.assertEqual(moving.delta_since(0xFFFFFFF0), 16)
+    def test_signed_delta_rejects_backward_and_rollover(self) -> None:
+        self.assertEqual(EncoderBridge.signed_delta(10, 4), 6)
+        for now, previous in ((4, 5), (0x80000010, 0x7FFFFFF0),
+                              (0x00000010, 0xFFFFFFF0)):
+            with self.assertRaises(MotionRefused) as ctx:
+                self.bridge(enc_now=now).delta_since(previous)
+            self.assertEqual(ctx.exception.code, "E_ENCODER")
         with self.assertRaises(MotionRefused) as ctx:
             self.bridge(enc_now=4).delta_since(5)
         self.assertEqual(ctx.exception.code, "E_ENCODER")
@@ -588,6 +602,19 @@ class WpfConfigBlockTests(unittest.TestCase):
             fsm_config().check_epoch(2)
         self.assertEqual(ctx.exception.code, "E_EPOCH")
 
+    def test_unsigned_timing_fields_preserve_high_bit(self) -> None:
+        cfg = fsm_config(capture_to_start_ms=0x8001,
+                         latency_max_ms=0xFFFE,
+                         vac_dwell_ms=0xFFFF,
+                         vac_fb_timeout_ms=0x8000,
+                         cycle_ms=0x8002)
+        got = WpfConfigBlock.from_words(cfg.to_words())
+        self.assertEqual(got.capture_to_start_ms, 0x8001)
+        self.assertEqual(got.latency_max_ms, 0xFFFE)
+        self.assertEqual(got.vac_dwell_ms, 0xFFFF)
+        self.assertEqual(got.vac_fb_timeout_ms, 0x8000)
+        self.assertEqual(got.cycle_ms, 0x8002)
+
 
 class StageBlockTests(unittest.TestCase):
     def test_roundtrip_negative_values(self) -> None:
@@ -719,6 +746,15 @@ class G7CycleTests(unittest.TestCase):
         self.assertIn("place_planned", joined)
         self.assertEqual(ctl.sequence.done_seq, 1)
 
+    def test_requested_slot_is_reported(self) -> None:
+        ctl = CycleController(kin=calibrated_kin(), runtime_approved=True,
+                              joint_offsets_deg=(0.0, 0.0, 0.0),
+                              envelope=envelope(), tray=tray())
+        self.assertEqual(ctl.step(
+            frame(slot=3, place_x=2_800_000, place_y=300_000), 0, 0),
+            STATE_PLACE_PLANNED)
+        self.assertIn("slot=3 pose=(280.0, 30.0)", ctl.events[-1])
+
     def test_ik_reach_far(self) -> None:
         with self.assertRaises(MotionRefused) as ctx:
             ik_2r(500.0, 0.0, calibrated_kin())
@@ -789,6 +825,28 @@ class G4SpeedTests(unittest.TestCase):
             check_axis_speeds((1.0, 1.0, 1.0), 0.0, 1.0,
                               AxisSpeedLimits((30.0, 30.0, 30.0), 0.0))
         self.assertEqual(ctx.exception.code, "E_SPEED_LIMIT_UNSET")
+
+    def test_internal_check_axis_speeds_four_segments_j1_to_j4(self) -> None:
+        cfg = fsm_config(speed1=10_000, speed2=10_000,
+                         speed3=10_000, speed4=10_000, cycle_ms=1000)
+        ok = (0, 0, 0, 0)
+        _check_axis_speeds(cfg, ok, ok, ok)
+        for axis in range(4):
+            step = 1_500_000 if axis < 3 else 150_000
+            pick_over = tuple(step if i == axis else 0 for i in range(4))
+            lift_over = tuple(step if i == axis else 0 for i in range(4))
+            with self.assertRaises(MotionRefused) as ctx:
+                _check_axis_speeds(cfg, pick_over, ok, ok)
+            self.assertEqual(ctx.exception.code, "E_AXIS_SPEED")
+            with self.assertRaises(MotionRefused) as ctx:
+                _check_axis_speeds(cfg, ok, lift_over, ok)
+            self.assertEqual(ctx.exception.code, "E_AXIS_SPEED")
+            with self.assertRaises(MotionRefused) as ctx:
+                _check_axis_speeds(cfg, ok, ok, lift_over)
+            self.assertEqual(ctx.exception.code, "E_AXIS_SPEED")
+            with self.assertRaises(MotionRefused) as ctx:
+                _check_axis_speeds(cfg, pick_over, lift_over, ok)
+            self.assertEqual(ctx.exception.code, "E_AXIS_SPEED")
 
 
 class G8StatusBlockTests(unittest.TestCase):
@@ -1128,6 +1186,47 @@ class Station02FsmTests(unittest.TestCase):
         self.assertEqual(fsm.in_position(), STATE_PLACE_DESCEND)
         self.assertEqual(fsm.place_done(), STATE_PLACE_PLANNED)
 
+    def test_dry_run_flags_off_across_vacuum_states(self) -> None:
+        fsm = make_fsm(vac_fb_enable=1, vac_fb_timeout_ms=500)
+        fsm.dry_run = True
+        run_to_move(fsm)
+        fsm.in_position()
+        fsm.in_position()
+        fsm.arrive()
+        self.assertEqual(fsm.state, STATE_VACUUM)
+        self.assertFalse(fsm.vacuum_commanded)
+        self.assertEqual(fsm.status().flags & ST_VACUUM_COMMANDED, 0)
+        self.assertEqual(fsm.tick(), STATE_LIFT)
+        self.assertFalse(fsm.vacuum_commanded)
+        self.assertEqual(fsm.status().flags & ST_VACUUM_COMMANDED, 0)
+        self.assertEqual(fsm.in_position(), STATE_TRAVERSE)
+        self.assertFalse(fsm.vacuum_commanded)
+        self.assertEqual(fsm.status().flags & ST_VACUUM_COMMANDED, 0)
+        self.assertEqual(fsm.in_position(), STATE_PLACE_DESCEND)
+        self.assertFalse(fsm.vacuum_commanded)
+        self.assertEqual(fsm.status().flags & ST_VACUUM_COMMANDED, 0)
+        self.assertEqual(fsm.place_done(), STATE_PLACE_PLANNED)
+        self.assertFalse(fsm.is_fault())
+
+    def test_dry_run_mid_cycle_clears_vacuum_commanded(self) -> None:
+        fsm = make_fsm(vac_fb_enable=1, vac_fb_timeout_ms=500)
+        run_to_move(fsm)
+        fsm.in_position()
+        fsm.in_position()
+        fsm.arrive()
+        fsm.vacuum_feedback = True
+        self.assertEqual(fsm.tick(), STATE_LIFT)
+        self.assertTrue(fsm.vacuum_commanded)
+        self.assertTrue(fsm.status().flags & ST_VACUUM_COMMANDED)
+        fsm.dry_run = True
+        fsm.vacuum_feedback = False
+        self.assertEqual(fsm.tick(), STATE_LIFT)
+        self.assertFalse(fsm.vacuum_commanded)
+        self.assertEqual(fsm.status().flags & ST_VACUUM_COMMANDED, 0)
+        self.assertEqual(fsm.in_position(), STATE_TRAVERSE)
+        self.assertEqual(fsm.in_position(), STATE_PLACE_DESCEND)
+        self.assertEqual(fsm.place_done(), STATE_PLACE_PLANNED)
+
     def test_vacuum_loss_in_lift_faults(self) -> None:
         fsm = make_fsm(vac_fb_enable=1, vac_fb_timeout_ms=500)
         run_to_move(fsm)
@@ -1237,6 +1336,68 @@ class Station02FsmTests(unittest.TestCase):
         fsm.abort()
         self.assertEqual(fsm.abort(), STATE_RECOVERY)
         self.assertEqual(fsm.error, 1015)
+
+    def test_lift_absolute_speed_cap_is_checked(self) -> None:
+        fsm = make_fsm(speed4=50_000, pick_z=0, lift_z=600_000,
+                       place_z=0)
+        fsm.start()
+        fsm.receive_frame(frame(), 0, 0, liveness_ticks=0)
+        self.assertEqual(fsm.plan(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1014)
+
+    def test_lift_to_place_speed_cap_is_checked(self) -> None:
+        fsm = make_fsm(speed4=50_000, pick_z=0, lift_z=0,
+                       place_z=600_000)
+        fsm.start()
+        fsm.receive_frame(frame(), 0, 0, liveness_ticks=0)
+        self.assertEqual(fsm.plan(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1014)
+
+    def test_cycle_zero_maps_to_1013_at_plan(self) -> None:
+        fsm = make_fsm(cycle_ms=0)
+        fsm.state = STATE_PLAN
+        fsm._frame = frame()
+        self.assertEqual(fsm.plan(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1013)
+
+    def test_cycle_zero_maps_to_1013_at_start(self) -> None:
+        fsm = make_fsm(cycle_ms=0)
+        self.assertEqual(fsm.start(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1013)
+
+    def test_other_invalid_config_stays_1012(self) -> None:
+        fsm = make_fsm(l1=0)
+        self.assertEqual(fsm.start(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1012)
+        plan_fsm = make_fsm(l1=0)
+        plan_fsm.state = STATE_PLAN
+        plan_fsm._frame = frame()
+        self.assertEqual(plan_fsm.plan(), STATE_RECOVERY)
+        self.assertEqual(plan_fsm.error, 1012)
+
+    def test_encoder_rollover_rejected_fail_closed(self) -> None:
+        cases = (
+            (4, 5),
+            (-2147483632, 0x7FFFFFF0),
+            (0x7FFFFFF0, -2147483632),
+        )
+        for enc_now, enc_capture in cases:
+            with self.subTest(enc_now=enc_now, enc_capture=enc_capture):
+                fsm = make_fsm()
+                fsm.encoder = EncoderBridge(
+                    enc_now=enc_now, enc_seq=1, enc_epoch=1,
+                    enc_flags=0x0001, enc_age_ms=0)
+                fsm.start()
+                f = Frame(
+                    pick_x=2_400_000, pick_y=0, pick_theta=0,
+                    product_id=7, track_key=1001, encoder_count=enc_capture,
+                    flags=ALL_FLAGS, seq=1, place_slot=0,
+                    place_x=2_000_000, place_y=0, place_theta=0,
+                    capture_ms=10_000, epoch=1)
+                self.assertEqual(
+                    fsm.receive_frame(f, 0, 0, liveness_ticks=0), STATE_PLAN)
+                self.assertEqual(fsm.plan(), STATE_RECOVERY)
+                self.assertEqual(fsm.error, 1003)
 
 
 if __name__ == "__main__":
