@@ -87,6 +87,7 @@ biAxisErr := X8 OR X9 OR XA OR XB;
 biAxisBusy := XC OR XD OR XE OR XF;
 biSafetyReady := M515 AND biAbsReady AND NOT biAbsFault AND NOT biAbsBusy
     AND biQd75Ready AND NOT biAxisErr AND NOT biAxisBusy AND NOT M504;
+biMotionAllow := M512 AND M513 AND biSafetyReady;
 biVacAllow := M512 AND M513 AND NOT M514 AND biSafetyReady;
 
 (* --- 4. TRAY RESET / PLC EPOCH AUTHORITY (M510 edge only while IDLE + SAFE) --- *)
@@ -128,7 +129,10 @@ diTmp := INT_TO_DINT(aiCfgB[23]) * 65536 + INT_TO_DINT(aiCfgB[22]); IF aiCfgB[22
 iiDir := aiCfgB[24]; iiEncBridgeValid := aiCfgB[25];
 diEncBridgeEpoch := INT_TO_DINT(aiCfgB[26]); IF aiCfgB[26] < 0 THEN diEncBridgeEpoch := diEncBridgeEpoch + 65536; END_IF;
 iiEncBridgeEnable := aiCfgB[27];
-iiEncMaxAge := aiCfgB[28]; iiFrameMaxAge := aiCfgB[29]; iiCaptureToStart := aiCfgB[30]; iiLatencyMax := aiCfgB[31];
+diTmp := INT_TO_DINT(aiCfgB[28]); IF aiCfgB[28] < 0 THEN diTmp := diTmp + 65536; END_IF; diEncMaxAge := diTmp;
+diTmp := INT_TO_DINT(aiCfgB[29]); IF aiCfgB[29] < 0 THEN diTmp := diTmp + 65536; END_IF; diFrameMaxAge := diTmp;
+diTmp := INT_TO_DINT(aiCfgB[30]); IF aiCfgB[30] < 0 THEN diTmp := diTmp + 65536; END_IF; diCaptureToStart := diTmp;
+diTmp := INT_TO_DINT(aiCfgB[31]); IF aiCfgB[31] < 0 THEN diTmp := diTmp + 65536; END_IF; diLatencyMax := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[33]) * 65536 + INT_TO_DINT(aiCfgB[32]); IF aiCfgB[32] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgBeltSpeed := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[35]) * 65536 + INT_TO_DINT(aiCfgB[34]); IF aiCfgB[34] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgReachMin := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[37]) * 65536 + INT_TO_DINT(aiCfgB[36]); IF aiCfgB[36] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgReachMax := diTmp;
@@ -142,14 +146,18 @@ diTmp := INT_TO_DINT(aiCfgB[51]) * 65536 + INT_TO_DINT(aiCfgB[50]); IF aiCfgB[50
 diTmp := INT_TO_DINT(aiCfgB[53]) * 65536 + INT_TO_DINT(aiCfgB[52]); IF aiCfgB[52] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgOriginX := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[55]) * 65536 + INT_TO_DINT(aiCfgB[54]); IF aiCfgB[54] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgOriginY := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[57]) * 65536 + INT_TO_DINT(aiCfgB[56]); IF aiCfgB[56] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgTrayAngle := diTmp;
-iiTrayMode := aiCfgB[58]; iiVacDwell := aiCfgB[59]; iiVacFbEnable := aiCfgB[60]; iiVacFbTimeout := aiCfgB[61];
+iiTrayMode := aiCfgB[58];
+diTmp := INT_TO_DINT(aiCfgB[59]); IF aiCfgB[59] < 0 THEN diTmp := diTmp + 65536; END_IF; diVacDwell := diTmp;
+iiVacFbEnable := aiCfgB[60];
+diTmp := INT_TO_DINT(aiCfgB[61]); IF aiCfgB[61] < 0 THEN diTmp := diTmp + 65536; END_IF; diVacFbTimeout := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[63]) * 65536 + INT_TO_DINT(aiCfgB[62]); IF aiCfgB[62] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgPickZ := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[65]) * 65536 + INT_TO_DINT(aiCfgB[64]); IF aiCfgB[64] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgLiftZ := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[67]) * 65536 + INT_TO_DINT(aiCfgB[66]); IF aiCfgB[66] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgPlaceZ := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[69]) * 65536 + INT_TO_DINT(aiCfgB[68]); IF aiCfgB[68] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgJ4Max := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[71]) * 65536 + INT_TO_DINT(aiCfgB[70]); IF aiCfgB[70] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgIkTol := diTmp;
 diTmp := INT_TO_DINT(aiCfgB[73]) * 65536 + INT_TO_DINT(aiCfgB[72]); IF aiCfgB[72] < 0 THEN diTmp := diTmp + 65536; END_IF; diCfgTrayTol := diTmp;
-iiCycleMs := aiCfgB[74]; iiStageEnable := aiCfgB[75]; iiClockVer := aiCfgB[76];
+diTmp := INT_TO_DINT(aiCfgB[74]); IF aiCfgB[74] < 0 THEN diTmp := diTmp + 65536; END_IF; diCycleMs := diTmp;
+iiStageEnable := aiCfgB[75]; iiClockVer := aiCfgB[76];
 
 (* --- 6. CONFIG VALIDATION (fail-closed) --- *)
 biConfigValid := biCfgStable AND (diSum = diExpSum) AND (iiCfgVersion = 1)
@@ -161,10 +169,10 @@ IF (diCfgL1 <= 0) OR (diCfgL2 <= 0) THEN biConfigValid := FALSE; END_IF;
 IF diCfgMMPerCount <= 0 THEN biConfigValid := FALSE; END_IF;
 IF (iiDir <> 1) AND (iiDir <> -1) THEN biConfigValid := FALSE; END_IF;
 IF (iiEncBridgeValid <> 1) OR (iiEncBridgeEnable <> 1) OR (diEncBridgeEpoch <= 0) THEN biConfigValid := FALSE; END_IF;
-IF iiEncMaxAge <= 0 THEN biConfigValid := FALSE; END_IF;
-IF iiFrameMaxAge <= 0 THEN biConfigValid := FALSE; END_IF;
-IF iiLatencyMax <= 0 THEN biConfigValid := FALSE; END_IF;
-IF (iiCaptureToStart < 0) OR (iiCaptureToStart > iiLatencyMax) THEN biConfigValid := FALSE; END_IF;
+IF diEncMaxAge <= 0 THEN biConfigValid := FALSE; END_IF;
+IF diFrameMaxAge <= 0 THEN biConfigValid := FALSE; END_IF;
+IF diLatencyMax <= 0 THEN biConfigValid := FALSE; END_IF;
+IF diCaptureToStart > diLatencyMax THEN biConfigValid := FALSE; END_IF;
 IF diCfgBeltSpeed < 0 THEN biConfigValid := FALSE; END_IF;
 IF (diCfgReachMin < 0) OR (diCfgReachMax <= diCfgReachMin) THEN biConfigValid := FALSE; END_IF;
 IF (diCfgSpeed1 <= 0) OR (diCfgSpeed2 <= 0) OR (diCfgSpeed3 <= 0) OR (diCfgSpeed4 <= 0) THEN biConfigValid := FALSE; END_IF;
@@ -176,10 +184,10 @@ IF (diCfgJ4Max <= 0) OR (diCfgJ4Max > 2300000) THEN biConfigValid := FALSE; END_
 IF (diCfgPickZ < 0) OR (diCfgPickZ > diCfgJ4Max) THEN biConfigValid := FALSE; END_IF;
 IF (diCfgLiftZ < 0) OR (diCfgLiftZ > diCfgJ4Max) THEN biConfigValid := FALSE; END_IF;
 IF (diCfgPlaceZ < 0) OR (diCfgPlaceZ > diCfgJ4Max) THEN biConfigValid := FALSE; END_IF;
-IF (diCfgIkTol <= 0) OR (diCfgTrayTol <= 0) OR (iiCycleMs <= 0) THEN biConfigValid := FALSE; END_IF;
-IF iiVacDwell < 0 THEN biConfigValid := FALSE; END_IF;
+IF (diCfgIkTol <= 0) OR (diCfgTrayTol <= 0) THEN biConfigValid := FALSE; END_IF;
+(* diVacDwell is decoded unsigned (u16) so it can never be negative *)
 IF (iiVacFbEnable <> 0) AND (iiVacFbEnable <> 1) THEN biConfigValid := FALSE; END_IF;
-IF (iiVacFbEnable = 1) AND (iiVacFbTimeout <= 0) THEN biConfigValid := FALSE; END_IF;
+IF (iiVacFbEnable = 1) AND (diVacFbTimeout <= 0) THEN biConfigValid := FALSE; END_IF;
 IF (iiStageEnable <> 0) AND (iiStageEnable <> 1) THEN biConfigValid := FALSE; END_IF;
 IF (iiClockVer <> 0) AND (iiClockVer <> 1) THEN biConfigValid := FALSE; END_IF;
 IF aiCfgB[77] <> 0 THEN biConfigValid := FALSE; END_IF;
@@ -194,7 +202,7 @@ diEncFlagsU16 := INT_TO_DINT(iiEncFlags); IF iiEncFlags < 0 THEN diEncFlagsU16 :
 diEncAge := INT_TO_DINT(iiEncAgeWord); IF iiEncAgeWord < 0 THEN diEncAge := diEncAge + 65536; END_IF;
 biEncOk := (iiEncBridgeValid = 1) AND (iiEncBridgeEnable = 1) AND ((diEncFlagsU16 MOD 2) = 1)
     AND (((diEncFlagsU16 / 2) MOD 2) = 0) AND (diEncEpoch = diEncBridgeEpoch)
-    AND (diEncAge <= INT_TO_DINT(iiEncMaxAge));
+    AND (diEncAge <= diEncMaxAge);
 IF biTickQ THEN
     IF (diEncNow = diEncPrev) AND (diEncSeq = diPrevEncSeq) THEN
         IF iiEncIdleTicks < 32000 THEN iiEncIdleTicks := iiEncIdleTicks + 1; END_IF;
@@ -280,11 +288,12 @@ CASE iiState OF
         IF diAgeHi < 0 THEN diAgeHi := diAgeHi + 65536; END_IF;
         IF diAgeHi = 0 THEN diAge := diAgeLo; ELSE diAge := 2147483647; END_IF;
         IF iiClockVer = 1 THEN
-            biFresh := (diAgeHi = 0) AND (diAge <= INT_TO_DINT(iiFrameMaxAge));
+            biFresh := ((diCapLo <> 0) OR (diCapHi <> 0))
+                AND (diAgeHi = 0) AND (diAge <= diFrameMaxAge);
         ELSE
             biFresh := (diCapLo <> 0) OR (diCapHi <> 0);
         END_IF;
-        biLive := (INT_TO_DINT(iiStateTicks) * 100) < INT_TO_DINT(iiFrameMaxAge);
+        biLive := (INT_TO_DINT(iiStateTicks) * 100) < diFrameMaxAge;
 
         biFrameGood := biFrameStable AND (diSum = diExpSum);
         biFrameValid := biFrameGood AND (iiVersion = 1) AND ((iiFlagsLo MOD 16) = 15)
@@ -311,9 +320,13 @@ CASE iiState OF
 20: (* PLAN: belt prediction + PLC IK (pick & place) + tray validate + limits + speeds; stage phase 1 *)
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
+    ELSIF diCycleMs <= 0 THEN
+        iiError := 1013; iiState := 90; iiStateTicks := 0;
+    ELSIF (NOT biQd75Ready) OR biAxisErr THEN
+        iiError := 1006; iiState := 90; iiStateTicks := 0;
     ELSIF NOT biSafetyReady THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biEncOk OR ((diCfgBeltSpeed > 0) AND (INT_TO_DINT(iiEncIdleTicks) * 100 > INT_TO_DINT(iiEncMaxAge))) THEN
+    ELSIF NOT biEncOk OR ((diCfgBeltSpeed > 0) AND (INT_TO_DINT(iiEncIdleTicks) * 100 > diEncMaxAge)) THEN
         iiError := 1003; iiState := 90; iiStateTicks := 0;
     ELSE
         diEncDelta := diEncNow - diEncCapture;
@@ -426,6 +439,20 @@ CASE iiState OF
                         diPlaceJ4Act := diCfgPlaceZ + diCfgZero4;
                         diLiftJ4Act := diCfgLiftZ + diCfgZero4;
 
+                        (* Place FK roundtrip check against riIkX/riIkY *)
+                        riTh1 := (riShoulderDeg + DINT_TO_REAL(diPlaceJ2Raw) * 0.00001) * riDegToRad;
+                        riTh2 := riTh1 + (riElbowDeg + DINT_TO_REAL(diPlaceJ3Raw) * 0.00001) * riDegToRad;
+                        riYaw := (DINT_TO_REAL(diPlaceJ1Raw) * 0.00001) * riDegToRad;
+                        COS(biExec, riTh1, riCos1); SIN(biExec, riTh1, riSin1);
+                        COS(biExec, riTh2, riCos2); SIN(biExec, riTh2, riSin2);
+                        COS(biExec, riYaw, riCosY); SIN(biExec, riYaw, riSinY);
+                        riPx := riL1 * riCos1 + riL2 * riCos2; riPy := riL1 * riSin1 + riL2 * riSin2;
+                        riFkX := riCosY * riPx - riSinY * riPy; riFkY := riSinY * riPx + riCosY * riPy;
+                        riErrX := riFkX - riIkX; IF riErrX < 0.0 THEN riErrX := -riErrX; END_IF;
+                        riErrY := riFkY - riIkY; IF riErrY < 0.0 THEN riErrY := -riErrY; END_IF;
+                        IF (riErrX > riTol) OR (riErrY > riTol) THEN
+                            iiError := 1004; iiState := 90; iiStateTicks := 0;
+                        ELSE
                         (* Joint bounds J1..J3 [0,270 deg], J4 [0,J4Max] *)
                         biJointLimOk := TRUE;
                         IF (diPickJ1Act < 0) OR (diPickJ1Act > 27000000) THEN biJointLimOk := FALSE; END_IF;
@@ -470,7 +497,7 @@ CASE iiState OF
                                 iiError := 1009; iiState := 90; iiStateTicks := 0;
                             ELSE
                                 (* Per-axis speed caps *)
-                                riCycleS := INT_TO_REAL(iiCycleMs) * 0.001;
+                                riCycleS := DINT_TO_REAL(diCycleMs) * 0.001;
                                 biSpeedOk := TRUE;
                                 riCap := DINT_TO_REAL(diCfgSpeed1) * 0.001;
                                 riTmp := DINT_TO_REAL(diPickJ1Act) / 100000.0 / riCycleS; IF riTmp < 0.0 THEN riTmp := -riTmp; END_IF; IF riTmp > riCap THEN biSpeedOk := FALSE; END_IF;
@@ -483,14 +510,16 @@ CASE iiState OF
                                 riTmp := DINT_TO_REAL(diPlaceJ3Act - diPickJ3Act) / 100000.0 / riCycleS; IF riTmp < 0.0 THEN riTmp := -riTmp; END_IF; IF riTmp > riCap THEN biSpeedOk := FALSE; END_IF;
                                 riCap := DINT_TO_REAL(diCfgSpeed4) * 0.001;
                                 riTmp := DINT_TO_REAL(diPickJ4Act) / 10000.0 / riCycleS; IF riTmp < 0.0 THEN riTmp := -riTmp; END_IF; IF riTmp > riCap THEN biSpeedOk := FALSE; END_IF;
-                                riTmp := DINT_TO_REAL(diPlaceJ4Act - diPickJ4Act) / 10000.0 / riCycleS; IF riTmp < 0.0 THEN riTmp := -riTmp; END_IF; IF riTmp > riCap THEN biSpeedOk := FALSE; END_IF;
+                                riTmp := DINT_TO_REAL(diLiftJ4Act) / 10000.0 / riCycleS; IF riTmp < 0.0 THEN riTmp := -riTmp; END_IF; IF riTmp > riCap THEN biSpeedOk := FALSE; END_IF;
+                                riTmp := DINT_TO_REAL(diLiftJ4Act - diPickJ4Act) / 10000.0 / riCycleS; IF riTmp < 0.0 THEN riTmp := -riTmp; END_IF; IF riTmp > riCap THEN biSpeedOk := FALSE; END_IF;
+                                riTmp := DINT_TO_REAL(diPlaceJ4Act - diLiftJ4Act) / 10000.0 / riCycleS; IF riTmp < 0.0 THEN riTmp := -riTmp; END_IF; IF riTmp > riCap THEN biSpeedOk := FALSE; END_IF;
                                 IF NOT biSpeedOk THEN
                                     iiError := 1014; iiState := 90; iiStateTicks := 0;
                                 ELSIF NOT biMathVerified THEN
                                     iiError := 1016; iiState := 90; iiStateTicks := 0;
                                 ELSIF iiStageEnable <> 1 THEN
                                     iiError := 1011; iiState := 90; iiStateTicks := 0;
-                                ELSIF NOT biVacAllow THEN
+                                ELSIF NOT biMotionAllow THEN
                                     iiError := 1010; iiState := 90; iiStateTicks := 0;
                                 ELSE
                                     diStageSeq := diFrameSeq; iiStagePhase := 1; diStageSlot := diSlotReq;
@@ -501,6 +530,7 @@ CASE iiState OF
                                 END_IF;
                             END_IF;
                         END_IF;
+                        END_IF;
                     END_IF;
                 END_IF;
             END_IF;
@@ -510,7 +540,7 @@ CASE iiState OF
 30: (* MOVE phase 1: pick XY at lift-Z; wait M509 *)
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biVacAllow THEN
+    ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSIF biInPosEdge THEN
         iiStagePhase := 2; diStageJ1 := diPickJ1Act; diStageJ2 := diPickJ2Act;
@@ -523,7 +553,7 @@ CASE iiState OF
 32: (* DESCEND phase 2: pick Z staged in 30; wait M509 *)
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biVacAllow THEN
+    ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSIF biInPosEdge THEN
         iiState := 40; iiStateTicks := 0;
@@ -534,7 +564,7 @@ CASE iiState OF
 40: (* ARRIVE -> VACUUM *)
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biVacAllow THEN
+    ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSE
         iiVacTicks := 0; iiState := 50; iiStateTicks := 0;
@@ -543,17 +573,17 @@ CASE iiState OF
 50: (* VACUUM: Y30 on dwell; optional M508 fb; stage phase 3 (lift) on advance *)
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biVacAllow THEN
+    ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSE
         biVacCmd := TRUE;
-        IF INT_TO_DINT(iiVacTicks) * 100 >= INT_TO_DINT(iiVacDwell) THEN
+        IF INT_TO_DINT(iiVacTicks) * 100 >= diVacDwell THEN
             IF iiVacFbEnable = 1 THEN
                 IF M508 THEN
                     iiStagePhase := 3; diStageJ1 := diPickJ1Act; diStageJ2 := diPickJ2Act;
                     diStageJ3 := diPickJ3Act; diStageJ4 := diLiftJ4Act;
                     iiState := 60; iiStateTicks := 0;
-                ELSIF INT_TO_DINT(iiVacTicks) * 100 >= INT_TO_DINT(iiVacFbTimeout) THEN
+                ELSIF INT_TO_DINT(iiVacTicks) * 100 >= diVacFbTimeout THEN
                     iiError := 1008; iiState := 90; iiStateTicks := 0;
                 END_IF;
             ELSE
@@ -568,7 +598,7 @@ CASE iiState OF
     biVacCmd := TRUE;
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biVacAllow THEN
+    ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSIF (iiVacFbEnable = 1) AND NOT M508 THEN
         iiError := 1008; iiState := 90; iiStateTicks := 0;
@@ -584,7 +614,7 @@ CASE iiState OF
     biVacCmd := TRUE;
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biVacAllow THEN
+    ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSIF (iiVacFbEnable = 1) AND NOT M508 THEN
         iiError := 1008; iiState := 90; iiStateTicks := 0;
@@ -600,7 +630,7 @@ CASE iiState OF
     biVacCmd := TRUE;
     IF NOT biConfigValid THEN
         iiError := 1012; iiState := 90; iiStateTicks := 0;
-    ELSIF NOT biVacAllow THEN
+    ELSIF NOT biMotionAllow THEN
         iiError := 1010; iiState := 90; iiStateTicks := 0;
     ELSIF (iiVacFbEnable = 1) AND NOT M508 THEN
         iiError := 1008; iiState := 90; iiStateTicks := 0;
@@ -665,7 +695,8 @@ IF (iiStagePhase >= 1) AND (iiStagePhase <= 5) AND (diStageSeq > 0) THEN
     IF diLo < 0 THEN diTmp := diTmp - 1; diLo := diStagePredX - diTmp * 65536; END_IF;
     IF diLo >= 32768 THEN diLo := diLo - 65536; END_IF;
     aiStage[12] := DINT_TO_INT(diLo); aiStage[13] := DINT_TO_INT(diTmp);
-    aiStage[14] := iiCycleMs; aiStage[15] := 0; aiStage[16] := 0; aiStage[17] := 0;
+    IF diCycleMs > 32767 THEN aiStage[14] := DINT_TO_INT(diCycleMs - 65536); ELSE aiStage[14] := DINT_TO_INT(diCycleMs); END_IF;
+    aiStage[15] := 0; aiStage[16] := 0; aiStage[17] := 0;
     aiStage[18] := 0; aiStage[19] := 0; aiStage[20] := 0; aiStage[21] := 1;
     IF diFrameEpoch > 32767 THEN aiStage[22] := DINT_TO_INT(diFrameEpoch - 65536); ELSE aiStage[22] := DINT_TO_INT(diFrameEpoch); END_IF;
     diSum := 0;

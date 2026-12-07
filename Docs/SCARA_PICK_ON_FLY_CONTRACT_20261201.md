@@ -91,7 +91,7 @@ Mô hình offline (`Tools/scara/pick_on_fly_model.py`):
 | D4014–D4015 | PlaceX | DINT | 0.1 µm |
 | D4016–D4017 | PlaceY | DINT | 0.1 µm |
 | D4018–D4019 | PlaceTheta | DINT | 1e-5 deg |
-| D4020–D4021 | CaptureMs | u32 | **unsigned low-32** của capture clock; **> 0**; đọc đúng cả giá trị ≥ 2^31 |
+| D4020–D4021 | CaptureMs | u32 | **unsigned low-32** capture clock; **> 0 bắt buộc ở cả hai chế độ clock**; đọc đúng cả giá trị ≥ 2^31 |
 | D4022 | Epoch | u16 | **phải = `iiPlcEpoch` (D4036)** |
 | D4023 | Checksum | u16 | `sum(D4000..D4022) mod 65536` |
 | D4024–D4025 | HostNowMs | u32 | **tuỳ chọn**; chỉ dùng khi `ClockDomainVerified = 1` để tính age wrap-aware 32-bit |
@@ -99,8 +99,9 @@ Mô hình offline (`Tools/scara/pick_on_fly_model.py`):
 Double-read: PLC đọc hai lần `D4000..D4023` và chỉ chấp nhận khi hai ảnh giống nhau **và**
 checksum/version/product/seq/epoch hợp lệ. Frame torn/không ổn định **không** được biến thành
 fault seq/epoch; PLC chờ frame kế tiếp hoặc hết `FrameMaxAgeMs` mới `1002`.
-Khi `ClockDomainVerified = 0` (mặc định), PLC yêu cầu `CaptureMs != 0` và dùng timer liveness
-`iiStateTicks * 100 >= FrameMaxAgeMs`.
+`CaptureMs > 0` là điều kiện **bắt buộc ở cả hai chế độ clock**: khi `ClockDomainVerified = 0` (mặc định),
+PLC dùng thêm timer liveness `iiStateTicks * 100 >= FrameMaxAgeMs`; khi `= 1`, PLC **vẫn** yêu cầu
+`CaptureMs > 0` và kiểm thêm age wrap-aware `HostNowMs - CaptureMs (mod 2^32) <= FrameMaxAgeMs`.
 
 ### 3.3 Khối PLC → WPF/Master `D4030..D4036` (7 words)
 
@@ -135,11 +136,13 @@ Khi `ClockDomainVerified = 0` (mặc định), PLC yêu cầu `CaptureMs != 0` v
 | M511 | MathVerified | O | = `M516` (echo gate toán) |
 | M512 | RuntimeApproved | I | duyệt runtime (commissioning/WPF, không phải config) |
 | M513 | ArmMotion | I | cho phép chuyển động thật |
-| M514 | DryRun | I | `1` thì cấm vacuum (`NOT M514`) |
+| M514 | DryRun | I | `1` **chỉ buộc vacuum OFF** (`Y30`), **không** chặn chuyển động; `M508` không bắt buộc |
 | M515 | SafetyPerm | I | cho phép an toàn tổng |
 | M516 | MathApproved | I | commissioning: duyệt toán; `0` → `1016` |
 
-`Y30 := VacCmd AND RuntimeApproved AND ArmMotion AND NOT DryRun AND SafetyReady AND NOT Fault`.
+`MotionAllow := M512 AND M513 AND M515 AND M120 AND NOT M121 AND NOT M122 AND X0 AND NOT X8..XB AND NOT XC..XF AND NOT M504`.
+`VacAllow := MotionAllow AND NOT M514`. `Y30 := VacCmd AND VacAllow AND NOT Fault`.
+Với `M514 = 1`, chu kỳ **vẫn chuyển động** nhưng `Y30` luôn OFF và không đòi `M508`.
 Không dùng `M120..M123`/`M129..M131` cho giao diện SCARA.
 
 ### 3.5 Các khối CP4 (PLC extension — **chưa có producer WPF**)
@@ -151,7 +154,7 @@ Không dùng `M120..M123`/`M129..M131` cho giao diện SCARA.
 | Stage | `D4200..D4223` (24 words) | PLC ghi; **chưa có adapter/QD75 consumer** → chuyển động thật CHƯA XÁC MINH |
 | HostNowMs | `D4024..D4025` (2 words, tuỳ chọn) | **WPF chưa ghi**; chỉ dùng khi `ClockDomainVerified=1` |
 | `M509` | AdapterPhaseDone | **chưa có writer** (adapter ngoài) |
-| `M512..M516` | commissioning/interlock | **chưa có writer WPF**; phải do người vận hành/commissioning đặt |
+| `M512..M516` | commissioning/interlock | **chưa có writer WPF**; phải do người vận hành/commissioning đặt; `M514=1` vẫn cho chạy nhưng cấm vacuum |
 
 Bản đồ đầy đủ từng word: `Docs/SCARA_CP4_STATION02_20261207.md`.
 
@@ -184,8 +187,9 @@ ghi `Robot_GANTRY` (`Track_Encoder`/`Track_Geometry`/`Tracking_4V_QD62`) dùng *
   `X_pick = X_cam + (Count_now − Count_capture) × mmPerCount × dir` (`dir = −1` vì băng phải→trái).
 - `mmPerCount` (1e-6 mm/count) và chiều encoder: **CHƯA ĐO** → cấu hình; `<= 0` thì config invalid.
 - Freshness: chỉ nhận pose khi `Seq` mới và `Flags.bit0=1`; quá `FrameMaxAgeMs` (cấu hình) thì bỏ.
-  `CaptureMs` là u32; khi `ClockDomainVerified=1` dùng `HostNowMs` wrap-aware, ngược lại dùng
-  `CaptureMs != 0` + timer PLC. 300 ms chỉ là mặc định WPF, **chưa đo**.
+  `CaptureMs` là u32 và **phải > 0 trong mọi chế độ**. Khi `ClockDomainVerified=1`, PLC kiểm thêm
+  age wrap-aware bằng `HostNowMs`; khi `=0`, PLC dùng `CaptureMs > 0` + timer liveness. 300 ms chỉ là
+  mặc định WPF, **chưa đo**.
 - Encoder validity: `Flags.bit2=0`, bridge flags invalid/fault, epoch/age sai, hoặc encoder đứng yên
   khi băng đang chạy → `1003`, không gắp.
 - Reach: kiểm **cả pick và place** theo vành `ReachMin..ReachMax` **và** `|L1−L2| .. L1+L2`.
@@ -206,9 +210,11 @@ Kế hoạch cho SCARA (chưa thực thi, chưa ghi module):
 - 4-axis linear interpolation dùng `Da.2 = 1AH` (ABS4) hoặc `1BH` (INC4), `Pr.20 = 1` (reference-axis speed), `Da.29 = 0` (dùng Pr.20).
 - Trộn degree (J1–J3) + mm (J4): **CHƯA XÁC MINH**; không tự chốt. Không chọn fallback 3-axis + J4 riêng cho tới khi mô phỏng và Check review (quyết định Master 2026-12-01).
 - Reference axis: với SCARA, "major axis" không có nghĩa khi đơn vị khác nhau; phải mô phỏng và chặn tốc độ từng trục (G4 mở rộng).
-- Không nhầm: QD75 nội suy tuyến tính theo **không gian khớp** → tool đi cung, không thẳng Cartesian. Muốn thẳng: IK-hoá nhiều điểm nhỏ (chưa làm; cần quyết định sai số cho phép).
-- PLC CP4 **không** trực tiếp ghi buffer QD75: nó stage `D4200..D4223` và chờ `M509`. Việc map stage → QD75
-  (và lỗi `1006`) thuộc adapter ngoài, **CHƯA XÁC MINH**.
+- Không nhầm: QD75 nội suy tuyến tính theo **không gian khớp** → tool đi cung, không thẳng Cartesian.
+  Muốn thẳng: IK-hoá nhiều điểm nhỏ (chưa làm; cần quyết định sai số cho phép).
+- PLC CP4 **không** trực tiếp ghi buffer QD75: nó stage `D4200..D4223` và chờ `M509`. Tại PLAN,
+  PLC kiểm QD75 ready `X0` và lỗi trục `X8..XB`; vi phạm → **PLC phát `1006`**. Adapter ngoài chịu
+  trách nhiệm chạy stage và pulse `M509`; việc map stage → QD75 thật vẫn **CHƯA XÁC MINH**.
 
 ## 6. State machine & fail-closed
 
@@ -224,7 +230,7 @@ Từ chối/abort (fail-closed) khi:
 2. IK ngoài tầm với hoặc ngoài vành reach, **pick hoặc place** (`1004`); J1..J3 ngoài 0..270° hoặc J4 ngoài 0..J4Max (`1005`).
 3. `Seq` không mới, frame quá hạn, epoch lệch, version `!= 1`, low nibble flags `!= 15` (`1002`).
 4. Encoder bridge invalid/fault/age/epoch/đứng yên khi băng chạy (`1003`).
-5. QD75 error `X8..XB`, không ready `X0`, hoặc start không hoàn tất trong timeout (`1006`/`1007` — adapter ngoài).
+5. QD75 không ready `X0` hoặc lỗi trục `X8..XB` → **PLC phát `1006` tại PLAN**; start/phase không hoàn tất trong timeout → `1007` (adapter/phase).
 6. Vacuum: `Y30` **không có sensor** → chỉ bật và ghi "commanded"; `VacFbEnable=1` mà `M508` không lên
    trong `VacFbTimeout` → `1008`; không có bit "pick success".
 7. Tray full/slot trùng/khóa trùng/pose tray lệch hoặc `TrayAngle != 0` (`1009`).
@@ -240,14 +246,14 @@ Mã lỗi `1001..1016`:
 | 1003 | Encoder bridge / chiều / tuổi / đứng yên |
 | 1004 | Reach/IK (pick hoặc place) |
 | 1005 | Vượt giới hạn khớp (J1..J3 0..270°, J4 0..J4Max) |
-| 1006 | QD75 (adapter ngoài) |
+| 1006 | QD75 không ready `X0` / lỗi trục `X8..XB` (PLC phát tại PLAN) |
 | 1007 | Timeout chuyển động/phase |
 | 1008 | Vacuum feedback (`M508`) |
 | 1009 | Tray (slot/trùng/pose/angle) |
 | 1010 | Chưa duyệt runtime/safety |
 | 1011 | Stage disabled |
 | 1012 | Config/epoch không hợp lệ |
-| 1013 | Cycle time |
+| 1013 | Cycle time không hợp lệ (`CycleMs <= 0`, phát tại PLAN; **không** gộp vào 1012) |
 | 1014 | Tốc độ trục |
 | 1015 | Abort |
 | 1016 | Math chưa duyệt (`M516`/`M511`) |
@@ -271,7 +277,7 @@ Mã lỗi `1001..1016`:
    `D4120..D4125`, stage `D4200..D4223`, `M509`, `M512..M516`. WPF `MovingPickTunables` chưa nối vào job;
    `MaxPlaceHeightMm = 500` chỉ là trần UI, phải kẹp `≤ J4Max ≤ 230 mm` khi nối.
    `TrayZigZag.cs` nhận `AngleDeg` nhưng **không xoay** toạ độ slot; PLC fail-closed `TrayAngle = 0`.
-5. **Không có consumer/adapter** cho stage block → QD75 thật, lỗi `1006`, `M509` pulse: CHƯA XÁC MINH.
+5. **Không có consumer/adapter** cho stage block → chạy QD75 thật và `M509` pulse: CHƯA XÁC MINH; PLC chỉ phát `1006` theo `X0`/`X8..XB`.
 6. `ABS_Home` `M120..M122` xung đột `Robot_GANTRY`: chưa giải quyết; chỉ an toàn trên CPU SCARA standalone.
 7. Tray layout cụ thể (rows/cols/pitch/origin) từ WPF/chủ: có UI nhưng chưa phải cấu hình máy đã duyệt.
 8. `D4120..D4125` hiện không có writer; PLC sẽ báo `1003` cho tới khi bridge được cấp nguồn.
@@ -287,7 +293,7 @@ Mã lỗi `1001..1016`:
    số liệu CP1d cho CP4.
 2. GX offline (khi được phép): import `SCARA_S02.st` + labels, Rebuild All 0/0/0, readback/hash,
    cross-reference toàn bộ vùng device ở §8.1. Không match → HOLD.
-3. Viết adapter stage → QD75 (phase 1..5, `M509`, `1006`), encoder bridge writer, config producer WPF,
+3. Viết adapter stage → QD75 (phase 1..5, `M509`; PLC phát `1006` theo `X0`/`X8..XB`), encoder bridge writer, config producer WPF,
    và nối `ObserveScaraEpoch`/`TryResetTray` với `D4036`. Tất cả vẫn offline/disarmed.
 4. Đo hình học, `mmPerCount`, chiều encoder, clock domain; cập nhật config mẫu và tài liệu.
 5. Chỉ sau đó mới xin live slot; chạy dry-run không vacuum, rồi mới vacuum khi có người tại máy.

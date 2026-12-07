@@ -6,9 +6,12 @@ Fixtures are fictional values, not machine calibration.
 
 from __future__ import annotations
 
+from dataclasses import replace
+from unittest import mock
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -65,7 +68,7 @@ MAX_AGE_MS = 300
 
 
 def frame(seq: int = 1, product: int = 7, key: int = 1001,
-          pick_x: int = 2_000_000, pick_y: int = 0,
+          pick_x: int = 2_400_000, pick_y: int = 0,
           slot: int = 0, flags: int = ALL_FLAGS,
           capture_ms: int = 10_000, epoch: int = 1,
           place_x: int = 2_000_000, place_y: int = 0) -> Frame:
@@ -332,8 +335,19 @@ class G4EnvelopeTests(unittest.TestCase):
         env = envelope()
         env.reach_max_mm = 150.0
         with self.assertRaises(MotionRefused) as ctx:
-            env.check(200.0, 0, 0)
+            env.check_reach(200.0, 0.0)
         self.assertEqual(ctx.exception.code, "E_OUT_OF_ENVELOPE")
+
+    def test_x_outside_window_accepted_by_annulus(self) -> None:
+        env = envelope()
+        env.reach_min_mm = 100.0
+        env.reach_max_mm = 400.0
+        self.assertAlmostEqual(env.check(-50.0, 0, 0), -50.0)
+
+    def test_negative_count_delta_rejected(self) -> None:
+        with self.assertRaises(MotionRefused) as ctx:
+            envelope().check(200.0, -1, 0)
+        self.assertEqual(ctx.exception.code, "E_ENCODER")
 
     def test_radial_reach_helper(self) -> None:
         env = envelope()
@@ -347,7 +361,7 @@ class G4EnvelopeTests(unittest.TestCase):
     def test_boundary_inclusive(self) -> None:
         env = envelope()
         env.reach_max_mm = 200.0
-        self.assertAlmostEqual(env.check(200.0, 0, 0), 200.0)
+        self.assertAlmostEqual(env.check_reach(200.0, 0.0), 200.0)
 
     def test_invalid_direction(self) -> None:
         env = envelope()
@@ -832,21 +846,32 @@ class Station02FsmTests(unittest.TestCase):
     def test_full_sequence(self) -> None:
         fsm = make_fsm()
         run_to_move(fsm)
-        phases = [fsm.stage.phase]
+        stages = [fsm.stage]
         self.assertEqual(fsm.in_position(), STATE_DESCEND)
-        phases.append(fsm.stage.phase)
+        stages.append(fsm.stage)
         self.assertEqual(fsm.in_position(), STATE_ARRIVE)
         self.assertEqual(fsm.arrive(), STATE_VACUUM)
         self.assertEqual(fsm.tick(), STATE_LIFT)
-        phases.append(fsm.stage.phase)
+        stages.append(fsm.stage)
         self.assertEqual(fsm.in_position(), STATE_TRAVERSE)
-        phases.append(fsm.stage.phase)
+        stages.append(fsm.stage)
         self.assertEqual(fsm.in_position(), STATE_PLACE_DESCEND)
-        phases.append(fsm.stage.phase)
+        stages.append(fsm.stage)
         self.assertEqual(fsm.place_done(), STATE_PLACE_PLANNED)
         self.assertIsNone(fsm.stage)
         self.assertEqual(fsm.tick(), STATE_IDLE)
-        self.assertEqual(phases, [1, 2, 3, 4, 5])
+        self.assertEqual([s.phase for s in stages], [1, 2, 3, 4, 5])
+        self.assertEqual(
+            [s.j4 for s in stages],
+            [fsm._lift_act[3], fsm._pick_act[3], fsm._lift_act[3],
+             fsm._place_lift_act[3], fsm._place_act[3]])
+        self.assertNotEqual(fsm._pick_act[:3], fsm._place_act[:3])
+        for stage in stages[:3]:
+            self.assertEqual((stage.j1, stage.j2, stage.j3),
+                             fsm._pick_act[:3])
+        for stage in stages[3:]:
+            self.assertEqual((stage.j1, stage.j2, stage.j3),
+                             fsm._place_act[:3])
         self.assertEqual(fsm.done_seq, 1)
         self.assertEqual(fsm.slot_done, 0)
         self.assertFalse(fsm.vacuum_commanded)
@@ -1053,7 +1078,151 @@ class Station02FsmTests(unittest.TestCase):
         fsm = make_fsm()
         run_to_move(fsm)
         self.assertEqual(fsm.force_tray_reset(), 2)
-        self.assertEqual(fsm.epoch, 2)
+
+    def test_epoch_wrap(self) -> None:
+        fsm = make_fsm()
+        fsm.epoch = 32767
+        self.assertEqual(fsm.force_tray_reset(), 1)
+        self.assertEqual(fsm.epoch, 1)
+        self.assertEqual(fsm.cfg.cfg_epoch, 1)
+
+    def test_config_epoch_must_match_plc_start(self) -> None:
+        fsm = make_fsm(cfg_epoch=7)
+        self.assertEqual(fsm.epoch, 1)
+        self.assertEqual(fsm.start(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1012)
+
+    def test_motion_gate_blocks_when_safety_lost(self) -> None:
+        fsm = make_fsm()
+        run_to_move(fsm)
+        fsm.safety_ready = False
+        self.assertEqual(fsm.in_position(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1010)
+
+    def test_motion_gate_blocks_on_epoch_divergence(self) -> None:
+        fsm = make_fsm()
+        run_to_move(fsm)
+        fsm.epoch = 2
+        self.assertEqual(fsm.in_position(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1012)
+
+    def test_motion_gate_blocks_on_config_invalid(self) -> None:
+        fsm = make_fsm()
+        run_to_move(fsm)
+        fsm.cfg = WpfConfigBlock(**{**fsm.cfg.__dict__, "tray_angle": 1})
+        self.assertEqual(fsm.in_position(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1012)
+
+    def test_dry_run_moves_without_vacuum_or_feedback(self) -> None:
+        fsm = make_fsm(vac_fb_enable=1, vac_fb_timeout_ms=500)
+        fsm.dry_run = True
+        run_to_move(fsm)
+        self.assertEqual(fsm.in_position(), STATE_DESCEND)
+        self.assertEqual(fsm.in_position(), STATE_ARRIVE)
+        self.assertEqual(fsm.arrive(), STATE_VACUUM)
+        for _ in range(5):
+            self.assertEqual(fsm.tick(), STATE_LIFT)
+        self.assertFalse(fsm.vacuum_commanded)
+        self.assertFalse(fsm.vacuum_feedback)
+        self.assertEqual(fsm.in_position(), STATE_TRAVERSE)
+        self.assertEqual(fsm.in_position(), STATE_PLACE_DESCEND)
+        self.assertEqual(fsm.place_done(), STATE_PLACE_PLANNED)
+
+    def test_vacuum_loss_in_lift_faults(self) -> None:
+        fsm = make_fsm(vac_fb_enable=1, vac_fb_timeout_ms=500)
+        run_to_move(fsm)
+        fsm.in_position()
+        fsm.in_position()
+        fsm.arrive()
+        fsm.vacuum_feedback = True
+        self.assertEqual(fsm.tick(), STATE_LIFT)
+        fsm.vacuum_feedback = False
+        self.assertEqual(fsm.tick(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1008)
+        self.assertFalse(fsm.vacuum_commanded)
+
+    def test_vacuum_loss_in_traverse_faults(self) -> None:
+        fsm = make_fsm(vac_fb_enable=1, vac_fb_timeout_ms=500)
+        run_to_move(fsm)
+        fsm.in_position()
+        fsm.in_position()
+        fsm.arrive()
+        fsm.vacuum_feedback = True
+        fsm.tick()
+        self.assertEqual(fsm.in_position(), STATE_TRAVERSE)
+        fsm.vacuum_feedback = False
+        self.assertEqual(fsm.in_position(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1008)
+
+    def test_vacuum_loss_in_place_descend_blocks_place_done(self) -> None:
+        fsm = make_fsm(vac_fb_enable=1, vac_fb_timeout_ms=500)
+        run_to_move(fsm)
+        fsm.in_position()
+        fsm.in_position()
+        fsm.arrive()
+        fsm.vacuum_feedback = True
+        fsm.tick()
+        fsm.in_position()
+        self.assertEqual(fsm.in_position(), STATE_PLACE_DESCEND)
+        fsm.vacuum_feedback = False
+        self.assertEqual(fsm.place_done(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1008)
+        self.assertEqual(fsm.slot_done, 0)
+        self.assertFalse(fsm.tray._done_slots)
+
+    def test_per_phase_timeouts(self) -> None:
+        cases = (
+            (STATE_MOVE, 30),
+            (STATE_DESCEND, 30),
+            (STATE_LIFT, 30),
+            (STATE_TRAVERSE, 50),
+            (STATE_PLACE_DESCEND, 30),
+        )
+        for state, ticks in cases:
+            with self.subTest(state=state):
+                fsm = make_fsm()
+                run_to_move(fsm)
+                fsm.state = state
+                fsm.state_ticks = 0
+                for _ in range(ticks - 1):
+                    self.assertNotEqual(fsm.tick(), STATE_RECOVERY)
+                self.assertEqual(fsm.tick(), STATE_RECOVERY)
+                self.assertEqual(fsm.error, 1007)
+
+    def test_place_ik_roundtrip_faults(self) -> None:
+        import pick_on_fly_model as m
+        fsm = make_fsm()
+        run_to_move(fsm)
+        fsm.state = STATE_PLAN
+        real = m.plc_ik_2r
+        calls = {"n": 0}
+
+        def stub(*args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise MotionRefused("E_IK", "injected place roundtrip failure")
+            return real(*args, **kwargs)
+
+        with mock.patch.object(m, "plc_ik_2r", side_effect=stub):
+            self.assertEqual(fsm.plan(), STATE_RECOVERY)
+        self.assertEqual(fsm.error, 1004)
+
+    def test_hold_start_keeps_place_planned(self) -> None:
+        fsm = make_fsm()
+        run_to_move(fsm)
+        fsm.in_position()
+        fsm.in_position()
+        fsm.arrive()
+        fsm.tick()
+        fsm.in_position()
+        fsm.in_position()
+        fsm.place_done()
+        fsm.start_level = True
+        for _ in range(5):
+            self.assertEqual(fsm.tick(), STATE_PLACE_PLANNED)
+        fsm.start_level = False
+        self.assertEqual(fsm.tick(), STATE_IDLE)
+        self.assertEqual(fsm.epoch, 1)
 
     def test_ready_and_busy_flags(self) -> None:
         fsm = make_fsm()

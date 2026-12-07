@@ -36,15 +36,15 @@ Tham chiếu hợp đồng chính: `Docs/SCARA_PICK_ON_FLY_CONTRACT_20261201.md`
 | D4014–D4015 | PlaceX | DINT | 0.1 µm |
 | D4016–D4017 | PlaceY | DINT | 0.1 µm |
 | D4018–D4019 | PlaceTheta | DINT | 1e-5 deg |
-| D4020–D4021 | CaptureMs | u32 | low-32 capture clock, **> 0**, unsigned đầy đủ |
+| D4020–D4021 | CaptureMs | u32 | low-32 capture clock, **> 0 bắt buộc ở cả hai chế độ clock**, unsigned đầy đủ |
 | D4022 | Epoch | u16 | phải = `iiPlcEpoch` |
 | D4023 | Checksum | u16 | `sum(D4000..D4022) mod 65536` |
 | D4024–D4025 | HostNowMs | u32 | tuỳ chọn; dùng khi `ClockDomainVerified = 1` |
 
 Kiểm tra nhận frame: double-read hai ảnh phải giống nhau **và** checksum/version/flags/
 `ProductId > 0`/`Seq > 0`/`Epoch == D4036` hợp lệ. Frame torn **không** tạo fault seq/epoch.
-Khi `ClockDomainVerified = 0`: yêu cầu `CaptureMs != 0` + timer liveness `FrameMaxAgeMs`.
-Khi `= 1`: age wrap-aware `HostNowMs - CaptureMs (mod 2^32)` phải `<= FrameMaxAgeMs`.
+Khi `ClockDomainVerified = 0`: yêu cầu `CaptureMs > 0` + timer liveness `FrameMaxAgeMs`.
+Khi `= 1`: **vẫn** yêu cầu `CaptureMs > 0`, và kiểm thêm age wrap-aware `HostNowMs - CaptureMs (mod 2^32) <= FrameMaxAgeMs`.
 `Seq <= prev`, epoch lệch hoặc quá hạn trên frame **đã ổn định** → `1002`.
 
 ## 2. `D4030..D4036` — Status PLC → WPF (7 words)
@@ -65,7 +65,9 @@ WPF đọc `D4036` qua `MovingPickCoordinator.ObserveScaraEpoch`; so với `Tray
 ## 3. `D4040..D4117` — Config SCARA (78 words)
 
 Checksum = `sum(index 3..77) mod 65536`. Config chỉ hợp lệ khi double-read ổn định, `Ver=1`,
-`Magic=H5A02`, checksum đúng, `CfgEpoch == iiPlcEpoch`. **Chưa có producer WPF.**
+`Magic=H5A02`, checksum đúng, `CfgEpoch == iiPlcEpoch` (vi phạm → `1012`), `ShoulderHome`/`ElbowHome`
+không đồng thời bằng 0, và `CycleMs > 0` **không** nằm trong 1012 (nếu sai → `1013` tại PLAN).
+**Chưa có producer WPF.**
 
 | Idx | Địa chỉ | Trường | Đơn vị / điều kiện |
 |---|---|---|---|
@@ -76,7 +78,7 @@ Checksum = `sum(index 3..77) mod 65536`. Config chỉ hợp lệ khi double-read
 | 4 | D4044 | KinCal | = 1 (nếu ≠1 → 1001) |
 | 5 | D4045 | ElbowSign | −1 hoặc +1 |
 | 6–7 | D4046–4047 | ShoulderHome | 1e-5 deg |
-| 8–9 | D4048–4049 | ElbowHome | 1e-5 deg |
+| 8–9 | D4048–4049 | ElbowHome | 1e-5 deg; **reject nếu ShoulderHome = 0 AND ElbowHome = 0** |
 | 10–11 | D4050–4051 | L1 | 0.1 µm (> 0) |
 | 12–13 | D4052–4053 | L2 | 0.1 µm (> 0) |
 | 14–15 | D4054–4055 | Zero1 | 1e-5 deg |
@@ -116,7 +118,7 @@ Checksum = `sum(index 3..77) mod 65536`. Config chỉ hợp lệ khi double-read
 | 68–69 | D4108–4109 | J4Max | 0.1 µm, `0 < J4Max ≤ 2300000` (230 mm) |
 | 70–71 | D4110–4111 | IkTol | 0.1 µm (> 0) |
 | 72–73 | D4112–4113 | TrayTol | 0.1 µm (> 0) |
-| 74 | D4114 | CycleMs | > 0 |
+| 74 | D4114 | CycleMs | > 0; sai → `1013` tại PLAN (không phải 1012) |
 | 75 | D4115 | StageEnable | 0 hoặc 1; ≠1 → 1011 |
 | 76 | D4116 | ClockDomainVerified | 0 hoặc 1; mặc định 0 (CHƯA XÁC MINH) |
 | 77 | D4117 | Reserved | = 0 |
@@ -166,10 +168,11 @@ sau khi hoàn tất từng phase. PLC chờ edge `M509`; quá timeout → `1007`
 | 4 | 72 TRAVERSE | J1..J3 = IK place; J4 = `LiftZ` |
 | 5 | 74 PLACE_DESCEND | J1..J3 = IK place; J4 = `PlaceZ` |
 
+Phase 1 được **chốt trong state 20 (PLAN)** và **thực thi trong state 30 (MOVE)** tại `LiftZ`.
 Adapter phải chạy **đúng** pose PLC đã stage, không tự lập lại kế hoạch; sai `Valid`/`Epoch`/checksum/
 `Mode`/`Phase` thì dừng. `50 VACUUM` nằm giữa phase 2 và 3; `82 PLACE_PLANNED` sau phase 5.
 Nếu cần cao độ tiếp cận pick khác `LiftZ`, phải bổ sung trường config — hiện **không có**.
-QD75 error `X8..XB`/không ready `X0` → `1006` (adapter), PLC chỉ thấy timeout `1007`.
+QD75 không ready `X0` hoặc lỗi trục `X8..XB` → **PLC phát `1006` tại PLAN**; phase không hoàn tất trong timeout → `1007` (adapter/phase).
 
 ## 6. `M500..M516` — handshake & permissive
 
@@ -189,12 +192,13 @@ QD75 error `X8..XB`/không ready `X0` → `1006` (adapter), PLC chỉ thấy tim
 | M511 | MathVerified | O | = M516 |
 | M512 | RuntimeApproved | I | duyệt runtime |
 | M513 | ArmMotion | I | cho phép chuyển động |
-| M514 | DryRun | I | 1 = cấm vacuum |
+| M514 | DryRun | I | `1` **chỉ buộc vacuum OFF**, **không** chặn chuyển động; không đòi `M508` |
 | M515 | SafetyPerm | I | cho phép an toàn |
 | M516 | MathApproved | I | commissioning; 0 → 1016 |
 
-`Y30 := VacCmd AND M512 AND M513 AND NOT M514 AND SafetyReady AND NOT Fault`.
-`SafetyReady := M515 AND M120 AND NOT M121 AND NOT M122 AND X0 AND NOT X8..XB AND NOT XC..XF AND NOT M504`.
+`MotionAllow := M512 AND M513 AND M515 AND M120 AND NOT M121 AND NOT M122 AND X0 AND NOT X8..XB AND NOT XC..XF AND NOT M504`.
+`VacAllow := MotionAllow AND NOT M514`; `Y30 := VacCmd AND VacAllow AND NOT Fault`.
+Với `M514 = 1`, chu kỳ **vẫn chuyển động** với vacuum bị cấm và không yêu cầu `M508`.
 `M120..M122` chỉ đúng trên CPU SCARA standalone (`ABS_Home`); xung đột `Robot_GANTRY` chưa giải quyết.
 
 ## 7. State & error
@@ -205,8 +209,8 @@ Trạng thái hợp lệ: `{0, 10, 20, 30, 32, 40, 50, 60, 72, 74, 82, 90, 99}`.
 |---|---|---|
 | 0 | IDLE | chờ `M501` |
 | 10 | WAIT_POSE | đọc/validate frame |
-| 20 | PLAN | dự đoán băng, IK pick+place, tray, limit, speed; stage phase 1 |
-| 30 | MOVE | phase 1 |
+| 20 | PLAN | dự đoán băng, IK pick+place, tray, limit, speed; **chốt stage phase 1 tại `LiftZ`** |
+| 30 | MOVE | **thực thi phase 1** tại `LiftZ` |
 | 32 | DESCEND | phase 2 |
 | 40 | ARRIVE | chuyển sang vacuum |
 | 50 | VACUUM | dwell + `M508` nếu bật |
@@ -218,9 +222,10 @@ Trạng thái hợp lệ: `{0, 10, 20, 30, 32, 40, 50, 60, 72, 74, 82, 90, 99}`.
 | 99 | FAULT | reset bằng `M506` |
 
 Mã lỗi: `1001` chưa hiệu chuẩn; `1002` frame/stale/seq/epoch/version; `1003` encoder;
-`1004` reach/IK; `1005` joint limit; `1006` QD75 (adapter); `1007` timeout; `1008` vacuum fb;
-`1009` tray; `1010` not approved/safety; `1011` stage disabled; `1012` config/epoch;
-`1013` cycle time; `1014` axis speed; `1015` abort; `1016` math not verified.
+`1004` reach/IK; `1005` joint limit; `1006` QD75 không ready `X0` / lỗi trục `X8..XB` (PLC phát tại PLAN);
+`1007` timeout; `1008` vacuum fb; `1009` tray; `1010` not approved/safety; `1011` stage disabled;
+`1012` config/epoch không hợp lệ; `1013` cycle time không hợp lệ (`CycleMs <= 0`, phát tại PLAN; **không** gộp 1012);
+`1014` axis speed; `1015` abort; `1016` math not verified.
 `D4035.bit2` = 1 khi `state ∈ {90,99}` hoặc `error != 0`.
 
 ## 8. Epoch authority & handshake
@@ -234,13 +239,14 @@ Mã lỗi: `1001` chưa hiệu chuẩn; `1002` frame/stale/seq/epoch/version; `1
    yêu cầu zero reservation + operator-asserted idle. Hiện **chưa có reader D4036** và nút reset
    từ chối vì epoch chưa đọc được.
 6. Tray reset không dùng `M131`; không suy epoch từ `D4022` thay cho `D4036`.
+7. Model Python mirror: epoch khởi tạo **1**, wrap `32767 → 1`; config mang `CfgEpoch` khác epoch PLC bị từ chối `1012` (khớp ST).
 
 ## 9. CHƯA XÁC MINH (bắt buộc đọc trước khi tin bất kỳ "PASS" nào)
 
 1. **GX cross-reference** các vùng `D4000..D4023`, `D4030..D4036`, `D4040..D4117`, `D4120..D4125`,
    `D4200..D4223`, `M500..M516`; `MAIN/MAIN1/POU_01` binary-only chưa quét.
 2. **Không có producer WPF** cho config, `HostNowMs` (`D4024..D4025`), encoder bridge, stage, `M509`, `M512..M516`.
-3. **Không có adapter** stage → QD75; `1006`, `M509`, tốc độ/đơn vị hỗn hợp degree+mm chưa kiểm.
+3. **Không có adapter** stage → QD75; việc chạy stage/`M509` và đơn vị hỗn hợp degree+mm chưa kiểm; PLC chỉ phát `1006` theo `X0`/`X8..XB`.
 4. WPF `MovingPickTunables` chưa nối vào job/frame; `MaxPlaceHeightMm = 500` chỉ là trần UI,
    không phải giới hạn J4 (J4 thật ≤ 230 mm).
 5. WPF `TrayZigZag.cs` nhận `AngleDeg` nhưng **không xoay** toạ độ; PLC fail-closed `TrayAngle = 0`.

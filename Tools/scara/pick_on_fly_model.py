@@ -13,6 +13,7 @@ stage D4200..D4223 (24 words).
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import dataclass, field, replace
 from typing import Callable, Iterable
 
@@ -53,6 +54,7 @@ STATE_FAULT = 99
 STATES = frozenset({0, 10, 20, 30, 32, 40, 50, 60, 72, 74, 82, 90, 99})
 STAGE_PHASES = frozenset({1, 2, 3, 4, 5})
 ERROR_CODES = frozenset(range(1001, 1017))
+PLC_EPOCH_START = 1
 
 ST_READY = 0x0001
 ST_BUSY = 0x0002
@@ -312,14 +314,14 @@ class ConveyorEnvelope:
             raise MotionRefused("E_UNCONFIGURED_ENVELOPE")
         if counts_age_ms is None or counts_age_ms < 0:
             raise MotionRefused("E_ENCODER_STALE", f"age={counts_age_ms}")
+        if counts_elapsed < 0:
+            raise MotionRefused("E_ENCODER", f"delta={counts_elapsed}")
         if self.capture_to_start_s > self.max_latency_s:
             raise MotionRefused("E_LATENCY",
                                 f"{self.capture_to_start_s:.3f}s > {self.max_latency_s:.3f}s")
         if counts_age_ms > self.encoder_max_age_ms:
             raise MotionRefused("E_ENCODER_STALE", f"{counts_age_ms}ms")
         predicted = self.predict_pick_x(pick_x_mm, counts_elapsed)
-        if not self.reach_min_mm <= predicted <= self.reach_max_mm:
-            raise MotionRefused("E_OUT_OF_ENVELOPE", f"x={predicted:.3f}")
         return predicted
 
     def check_reach(self, x_mm: float, y_mm: float) -> float:
@@ -406,7 +408,7 @@ class TrayAllocator:
     angle_deg: float = 0.0
     _next: int = 0
     _by_key: dict[int, int] = field(default_factory=dict)
-    _done_keys: set[int] = field(default_factory=set)
+    _done_keys: deque[int] = field(default_factory=lambda: deque(maxlen=32))
     _done_slots: set[int] = field(default_factory=set)
     _epoch: int = 0
 
@@ -484,7 +486,7 @@ class TrayAllocator:
         if slot_index in self._done_slots:
             raise MotionRefused("E_TRAY_DUPLICATE", f"slot={slot_index}")
         if track_key != 0:
-            self._done_keys.add(track_key)
+            self._done_keys.append(track_key)
         self._done_slots.add(slot_index)
 
 
@@ -640,8 +642,8 @@ class WpfConfigBlock:
     ver: int = 1
     magic: int = CONFIG_MAGIC
     cfg_epoch: int = 1
-    kin_cal: int = 1
-    elbow_sign: int = 1
+    kin_cal: int = 0
+    elbow_sign: int | None = None
     shoulder_home: int = 0
     elbow_home: int = 0
     l1: int = 0
@@ -652,9 +654,9 @@ class WpfConfigBlock:
     zero4: int = 0
     mm_per_count_nm: int = 0
     enc_dir: int = -1
-    enc_bridge_valid: int = 1
+    enc_bridge_valid: int = 0
     enc_bridge_epoch: int = 1
-    enc_bridge_enable: int = 1
+    enc_bridge_enable: int = 0
     enc_max_age_ms: int = 50
     frame_max_age_ms: int = 300
     capture_to_start_ms: int = 50
@@ -1001,6 +1003,7 @@ class CycleController:
     lift_z_mm: float = 0.0
     place_z_mm: float = 0.0
     tray_tol_mm: float = 1.0
+    ik_tol_mm: float = 0.001
 
     def _limits_ok(self, j1: float, j2: float, j3: float) -> None:
         ox, oy, oz = self.joint_offsets_deg  # type: ignore[misc]
@@ -1037,8 +1040,12 @@ class CycleController:
                                             counts_elapsed, counts_age_ms)
             pick_y = frame.pick_y / 10_000.0
             self.envelope.check_reach(predicted, pick_y)
-            j1, j2, j3 = self.kin.ik(predicted, pick_y,
-                                     math.degrees(math.atan2(pick_y, predicted)))
+            shoulder, elbow, sign = self.kin._require()
+            j1, j2, j3 = plc_ik_2r(
+                predicted, pick_y, shoulder_home_deg=shoulder,
+                elbow_home_deg=elbow, elbow_sign=sign,
+                l1_mm=self.kin.l1_mm, l2_mm=self.kin.l2_mm,
+                ik_tol_mm=self.ik_tol_mm, math_verified=True)
             self._limits_ok(j1, j2, j3)
             place_x = frame.place_x / 10_000.0
             place_y = frame.place_y / 10_000.0
@@ -1046,8 +1053,11 @@ class CycleController:
             if not 0 <= frame.place_slot < capacity:
                 raise MotionRefused("E_SLOT", f"slot={frame.place_slot}")
             self.envelope.check_reach(place_x, place_y)
-            pj1, pj2, pj3 = self.kin.ik(place_x, place_y,
-                                       math.degrees(math.atan2(place_y, place_x)))
+            pj1, pj2, pj3 = plc_ik_2r(
+                place_x, place_y, shoulder_home_deg=shoulder,
+                elbow_home_deg=elbow, elbow_sign=sign,
+                l1_mm=self.kin.l1_mm, l2_mm=self.kin.l2_mm,
+                ik_tol_mm=self.ik_tol_mm, math_verified=True)
             self._limits_ok(pj1, pj2, pj3)
             self.tray.validate_slot(frame.place_slot, place_x, place_y,
                                     frame.track_key, self.tray_tol_mm)
@@ -1135,6 +1145,7 @@ class Station02Fsm:
     kin: Kinematics | None = None
     envelope: ConveyorEnvelope | None = None
     tray: TrayAllocator | None = None
+    encoder: EncoderBridge | None = None
     sequence: SeqTracker = field(default_factory=SeqTracker)
     state: int = 0
     error: int = 0
@@ -1148,6 +1159,7 @@ class Station02Fsm:
     vacuum_feedback: bool = False
     vacuum_commanded: bool = False
     tray_reset_flag: bool = False
+    start_level: bool = False
     state_ticks: int = 0
     vac_ticks: int = 0
     ack_seq: int = 0
@@ -1163,6 +1175,9 @@ class Station02Fsm:
     _place_act: tuple[int, int, int, int] = (0, 0, 0, 0)
     _place_lift_act: tuple[int, int, int, int] = (0, 0, 0, 0)
     _pred_x: int = 0
+    _prev_enc_now: int | None = None
+    _prev_enc_seq: int = 0
+    _enc_idle_ms: int = 0
 
     MOVE_TIMEOUT_MS = 3000
     DESCEND_TIMEOUT_MS = 3000
@@ -1174,7 +1189,7 @@ class Station02Fsm:
 
     def __post_init__(self) -> None:
         if self.cfg is not None:
-            self.epoch = self.cfg.cfg_epoch
+            self.epoch = PLC_EPOCH_START
             self.sequence.epoch = self.epoch
             self._sync_config()
 
@@ -1222,9 +1237,11 @@ class Station02Fsm:
             return False
         return self.cfg.cfg_epoch == self.epoch
 
+    def motion_allowed(self) -> bool:
+        return self.runtime_approved and self.arm_motion and self.safety_ready
+
     def vac_allowed(self) -> bool:
-        return (self.runtime_approved and self.arm_motion
-                and not self.dry_run and self.safety_ready)
+        return self.motion_allowed() and not self.dry_run
 
     def is_fault(self) -> bool:
         return (self.state in (STATE_RECOVERY, STATE_FAULT)
@@ -1326,8 +1343,28 @@ class Station02Fsm:
             frame = self._frame
             if frame is None:
                 raise MotionRefused("E_FRAME_MISSING")
-            if not self.vac_allowed():
+            if not self.motion_allowed():
                 raise MotionRefused("E_NOT_APPROVED")
+
+            if self._counts_elapsed < 0:
+                raise MotionRefused("E_ENCODER", f"delta={self._counts_elapsed}")
+            if self.encoder is not None:
+                enc = self.encoder
+                enc.check(cfg.enc_bridge_epoch, cfg.enc_max_age_ms)
+                if EncoderBridge.signed_delta(
+                        enc.enc_now, frame.encoder_count) < 0:
+                    raise MotionRefused("E_ENCODER", "delta<0")
+                if self._prev_enc_now is not None:
+                    if (enc.enc_now == self._prev_enc_now
+                            and enc.enc_seq == self._prev_enc_seq):
+                        self._enc_idle_ms += self.TICK_MS
+                    else:
+                        self._enc_idle_ms = 0
+                    enc.check_moving(self._prev_enc_now, self._prev_enc_seq,
+                                     cfg.belt_speed > 0, self._enc_idle_ms,
+                                     cfg.enc_max_age_ms)
+                self._prev_enc_now = enc.enc_now
+                self._prev_enc_seq = enc.enc_seq
             predicted = self.envelope.check(frame.pick_x / 10_000.0,
                                             self._counts_elapsed,
                                             self._counts_age_ms)
@@ -1396,7 +1433,33 @@ class Station02Fsm:
             j4=pose[3], pred_x=self._pred_x, cycle_ms=self.cfg.cycle_ms,
             valid=1, epoch=self.epoch)
 
+    def _motion_gate(self) -> bool:
+        if not self.config_valid():
+            self._fault(1012)
+            return False
+        if not self.safety_ready or not self.motion_allowed():
+            self._fault(1010)
+            return False
+        return True
+
+    def _vacuum_fb_ok(self) -> bool:
+        if not self.vac_allowed():
+            return True
+        if (self.cfg is not None and self.cfg.vac_fb_enable == 1
+                and not self.vacuum_feedback):
+            self._fault(1008)
+            return False
+        return True
+
     def in_position(self) -> int:
+        if self.state not in (STATE_MOVE, STATE_DESCEND,
+                              STATE_LIFT, STATE_TRAVERSE):
+            return self.state
+        if not self._motion_gate():
+            return self.state
+        if self.state in (STATE_LIFT, STATE_TRAVERSE):
+            if not self._vacuum_fb_ok():
+                return self.state
         if self.state == STATE_MOVE:
             self.state = STATE_DESCEND
             self.state_ticks = 0
@@ -1416,6 +1479,8 @@ class Station02Fsm:
 
     def arrive(self) -> int:
         if self.state == STATE_ARRIVE:
+            if not self._motion_gate():
+                return self.state
             self.state = STATE_VACUUM
             self.state_ticks = 0
             self.vac_ticks = 0
@@ -1424,14 +1489,13 @@ class Station02Fsm:
     def _advance_vacuum(self) -> None:
         if self.state != STATE_VACUUM or self.cfg is None:
             return
-        if not self.vac_allowed():
-            self._fault(1010)
+        if not self._motion_gate():
             return
-        self.vacuum_commanded = True
+        self.vacuum_commanded = self.vac_allowed()
         elapsed = self.vac_ticks * self.TICK_MS
         if elapsed < self.cfg.vac_dwell_ms:
             return
-        if self.cfg.vac_fb_enable == 1:
+        if self.cfg.vac_fb_enable == 1 and self.vac_allowed():
             if self.vacuum_feedback:
                 self.state = STATE_LIFT
                 self.state_ticks = 0
@@ -1456,28 +1520,36 @@ class Station02Fsm:
         if self.state == STATE_VACUUM:
             self.vac_ticks += 1
             self._advance_vacuum()
-        elif self.state == STATE_MOVE:
-            if self.state_ticks * self.TICK_MS >= self.MOVE_TIMEOUT_MS:
+        elif self.state in (STATE_MOVE, STATE_DESCEND,
+                            STATE_LIFT, STATE_TRAVERSE,
+                            STATE_PLACE_DESCEND):
+            if not self._motion_gate():
+                return self.state
+            if self.state in (STATE_LIFT, STATE_TRAVERSE,
+                              STATE_PLACE_DESCEND):
+                if not self._vacuum_fb_ok():
+                    return self.state
+            timeout = {
+                STATE_MOVE: self.MOVE_TIMEOUT_MS,
+                STATE_DESCEND: self.DESCEND_TIMEOUT_MS,
+                STATE_LIFT: self.LIFT_TIMEOUT_MS,
+                STATE_TRAVERSE: self.TRAVERSE_TIMEOUT_MS,
+                STATE_PLACE_DESCEND: self.PLACE_DESCEND_TIMEOUT_MS,
+            }[self.state]
+            if self.state_ticks * self.TICK_MS >= timeout:
                 self._fault(1007)
-        elif self.state == STATE_DESCEND:
-            if self.state_ticks * self.TICK_MS >= self.DESCEND_TIMEOUT_MS:
-                self._fault(1007)
-        elif self.state == STATE_LIFT:
-            if self.state_ticks * self.TICK_MS >= self.LIFT_TIMEOUT_MS:
-                self._fault(1007)
-        elif self.state == STATE_TRAVERSE:
-            if self.state_ticks * self.TICK_MS >= self.TRAVERSE_TIMEOUT_MS:
-                self._fault(1007)
-        elif self.state == STATE_PLACE_DESCEND:
-            if self.state_ticks * self.TICK_MS >= self.PLACE_DESCEND_TIMEOUT_MS:
-                self._fault(1007)
-        elif self.state == STATE_PLACE_PLANNED and self.state_ticks >= 1:
+        elif (self.state == STATE_PLACE_PLANNED and self.state_ticks >= 1
+              and not self.start_level):
             self.state = STATE_IDLE
             self.state_ticks = 0
         return self.state
 
     def place_done(self) -> int:
         if self.state == STATE_PLACE_DESCEND:
+            if not self._motion_gate():
+                return self.state
+            if not self._vacuum_fb_ok():
+                return self.state
             frame = self._frame
             self.done_seq = frame.seq if frame else 0
             self.slot_done = frame.place_slot if frame else 0
@@ -1512,7 +1584,7 @@ class Station02Fsm:
         return self.force_tray_reset()
 
     def force_tray_reset(self) -> int:
-        self.epoch += 1
+        self.epoch = 1 if self.epoch >= 32767 else self.epoch + 1
         self.sequence.restart(epoch=self.epoch)
         if self.tray is not None:
             self.tray.reset()
