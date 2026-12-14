@@ -1,5 +1,11 @@
 # HANDOFF -> lane WPF: 2 Hikrobot GigE cameras (2026-12-15)
 
+> **Erratum 2026-12-15 (after Check review):** follow-ups in section 3 item 4 were completed on
+> `bot/wpf` `0fd166bb86` for Basler sln removal and `CameraSlotModel` parking. CAM 2 detection is
+> **not** active: CAM 2 is view-only; only CAM 1 at VIEW CAM 1 with fresh frames runs detection.
+> Camera IP controls are on the **CAMERA / SOURCE** tab, not Settings. See
+> `Docs/APP_HIK_2CAM_20261215.md` for current evidence.
+
 From: Claude (owner session, NguyenAnh). To: WPF lane (`bot/wpf`, `E:\Orca\worktrees\wpf`).
 Details of the change: `Docs/05_WPF_App/WPF_HIK_2CAM_20261215.md`.
 

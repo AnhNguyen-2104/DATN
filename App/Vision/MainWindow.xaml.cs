@@ -219,12 +219,19 @@ public partial class MainWindow : System.Windows.Window
         var ext=Path.GetExtension(dialog.FileName).ToLowerInvariant();
         if(new[]{".png",".jpg",".jpeg",".bmp"}.Contains(ext))
         {
+            using var frame=Cv2.ImRead(dialog.FileName);
+            if(frame.Empty())
+            {
+                UpdateCameraStatusUi();
+                StatusText.Text="Still image could not be decoded: "+Path.GetFileName(dialog.FileName);
+                return;
+            }
             StopTrackingForSourceChange();
             StopVideo();ResetVideoSession();
             DisposeAllCameras();
+            UpdateCameraStatusUi();
             _timer.Stop();
             _stillImageLoaded=true;
-            using var frame=Cv2.ImRead(dialog.FileName);
             PreviewOnly(frame,Path.GetFileName(dialog.FileName));
             RefreshCaptureMode();
             UpdateStationOverviewVision();

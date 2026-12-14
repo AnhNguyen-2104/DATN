@@ -22,6 +22,7 @@ public static class CameraViewPolicyTests
             Expect(!CameraViewPolicy.IsFresh(false, 5, now.AddSeconds(-1), now), "closed camera must not be fresh");
             Expect(!CameraViewPolicy.IsFresh(true, 0, now, now), "no frame yet must not be fresh");
             Expect(!CameraViewPolicy.IsFresh(true, 5, now.AddSeconds(-3.001), now), "stale frame must not be fresh");
+            Expect(!CameraViewPolicy.IsFresh(true, 5, now.AddSeconds(1), now), "future timestamp must not be fresh");
         });
 
         Run("START allowed for video, or CAM1 fresh at VIEW CAM1 only", () =>

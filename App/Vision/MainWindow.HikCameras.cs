@@ -76,7 +76,9 @@ public partial class MainWindow
 
     private string CameraLiveSummary() =>
         string.Join("  ", Enumerable.Range(0, CameraCount)
-            .Select(i => $"CAM {i + 1}: " + (_cams[i]?.IsOpen == true ? "LIVE" : "OFF")));
+            .Select(i => $"CAM {i + 1}: " + (_cams[i]?.IsOpen == true
+                ? (CameraFresh(i) ? "LIVE" : "CONNECTED / NO FRAME")
+                : "OFF")));
 
     private (TextBox ip, TextBox host, TextBlock status) CamUi(int i) =>
         i == 0 ? (Cam1IpBox, Cam1HostBox, Cam1StatusText) : (Cam2IpBox, Cam2HostBox, Cam2StatusText);
@@ -141,17 +143,32 @@ public partial class MainWindow
             if (j != i && _cams[j]?.IsOpen == true && _cams[j]!.CameraIp == cam.ToString())
                 throw new ArgumentException($"{cam} is already open as CAM {j + 1}.");
 
-        // Reconnecting the same slot to the same camera is idempotent; never drop a live slot first.
-        if (_cams[i] is { IsOpen: true } current
-            && current.CameraIp == cam.ToString() && current.HostIp == host.ToString())
+        var current = _cams[i];
+        bool sameCamera = current != null && current.CameraIp == cam.ToString();
+        // Healthy same camera+host is idempotent. Faulted/stalled or different NIC must reopen.
+        if (sameCamera && current!.HostIp == host.ToString() && current.IsHealthy && CameraFresh(i))
             return;
 
-        var next = new HikDirectIpCamera(cam.ToString(), host.ToString());
-        try { next.Open(); }
-        catch { next.Dispose(); throw; }
-        // Open the replacement before releasing the old slot: a failed reconnect keeps the old camera.
-        _cams[i]?.Dispose();
-        _cams[i] = next;
+        if (sameCamera)
+        {
+            // One control handle per camera: release the old/faulted handle before reopening.
+            current?.Dispose();
+            _cams[i] = null;
+            ClearSlotUi(i, $"CAM {i + 1} reconnecting");
+            var replacement = new HikDirectIpCamera(cam.ToString(), host.ToString());
+            try { replacement.Open(); }
+            catch { replacement.Dispose(); throw; }
+            _cams[i] = replacement;
+        }
+        else
+        {
+            // Different physical camera: open the new one before releasing the old slot.
+            var next = new HikDirectIpCamera(cam.ToString(), host.ToString());
+            try { next.Open(); }
+            catch { next.Dispose(); throw; }
+            current?.Dispose();
+            _cams[i] = next;
+        }
         _lastCamFrame[i] = 0;
         _lastCamFrameUtc[i] = default;
     }
@@ -267,12 +284,17 @@ public partial class MainWindow
         _labelPlacements.Reset();
         _overlayDetections = Array.Empty<PlateResult>();
         PlateOverlay.Children.Clear();
-        if (_video == null)
+        if (_video == null && !_stillImageLoaded)
         {
             ClearMainPreview($"CAM {next + 1} - no frame yet");
             // CAM 1 tracking is only valid while VIEW = CAM 1 is live; switching view disarms it.
             if (_viewCam != CameraViewPolicy.GantryCameraIndex || _trackingEnabled)
                 StopTrackingForSourceChange();
+        }
+        else if (_stillImageLoaded)
+        {
+            _pendingViewClear = false;
+            if (_viewCam != CameraViewPolicy.GantryCameraIndex) StopTrackingForSourceChange();
         }
         ResetDetectionHud();
         RefreshCaptureMode();

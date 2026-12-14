@@ -14,9 +14,12 @@ public static class CameraViewPolicy
     public const int ScaraCameraIndex = 1;
     public const double StaleSeconds = 3.0;
 
-    public static bool IsFresh(bool open, long frameNumber, DateTime lastFrameUtc, DateTime nowUtc, double staleSeconds = StaleSeconds) =>
-        open && frameNumber > 0 && lastFrameUtc != default &&
-        nowUtc - lastFrameUtc <= TimeSpan.FromSeconds(staleSeconds);
+    public static bool IsFresh(bool open, long frameNumber, DateTime lastFrameUtc, DateTime nowUtc, double staleSeconds = StaleSeconds)
+    {
+        if (!open || frameNumber <= 0 || lastFrameUtc == default) return false;
+        TimeSpan age = nowUtc - lastFrameUtc;
+        return age >= TimeSpan.Zero && age <= TimeSpan.FromSeconds(staleSeconds);
+    }
 
     public static bool CanStartTracking(bool videoOpen, int viewCameraIndex, bool cam1Open, bool cam1Fresh) =>
         videoOpen || (viewCameraIndex == GantryCameraIndex && cam1Open && cam1Fresh);

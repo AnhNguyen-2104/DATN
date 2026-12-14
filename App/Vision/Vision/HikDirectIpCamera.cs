@@ -45,7 +45,9 @@ public sealed class HikDirectIpCamera : IDisposable
     public string CameraIp{get;}
     public string HostIp{get;}
     public string LastError{get;private set;}="";
-    public bool IsOpen=>_opened&&_grabbing;
+    // A frame worker that faulted or exited must not look like a healthy open camera.
+    public bool IsOpen=>_opened&&_grabbing&&_worker is {IsCompleted:false};
+    public bool IsHealthy=>IsOpen&&string.IsNullOrEmpty(LastError);
     public long FrameNumber=>Interlocked.Read(ref _frameNumber);
     public HikDirectIpCamera(string cameraIp,string hostIp)
     {
@@ -119,7 +121,12 @@ public sealed class HikDirectIpCamera : IDisposable
             }
         }
         catch(Exception ex){LastError="MVS direct IP: "+ex.Message;}
-        finally{Marshal.FreeHGlobal(frameInfo);Marshal.FreeHGlobal(pixels);}
+        finally
+        {
+            // IsOpen also checks this task; record a terminal error for reconnect/status.
+            if(!ct.IsCancellationRequested&&string.IsNullOrEmpty(LastError))LastError="MVS frame worker stopped";
+            Marshal.FreeHGlobal(frameInfo);Marshal.FreeHGlobal(pixels);
+        }
     }
     public Mat? CloneLatestFrame()
     {
