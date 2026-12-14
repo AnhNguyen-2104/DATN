@@ -10,13 +10,8 @@
     <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.13.0.20260214" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Dependencies\BaslerCamera\NVKProject.DotNet.BaslerCamera.csproj"/>
-    <Compile Include="..\..\Dependencies\Devices\MyCamera.cs" Link="Devices\MyCamera.cs" />
-    <Compile Include="..\..\Dependencies\Devices\CameraVendor.cs" Link="Devices\CameraVendor.cs" />
-    <Compile Include="..\..\Dependencies\Devices\CameraInfo.cs" Link="Devices\CameraInfo.cs" />
-    <Compile Include="..\..\Dependencies\Devices\CameraTransportType.cs" Link="Devices\CameraTransportType.cs" />
-    <Compile Include="..\..\Dependencies\Devices\HikCameraService.cs" Link="Devices\HikCameraService.cs" />
-    <Compile Include="..\..\Dependencies\Devices\UnifiedCameraService.cs" Link="Devices\UnifiedCameraService.cs" />
+    <!-- 2026-12-15: USB/Basler capture and the legacy multi-vendor camera services were removed.
+         Both cameras are Hikrobot GigE opened by direct IP (Vision/HikDirectIpCamera.cs). -->
   </ItemGroup>
   <!--
     Parked 2026-11-29: these partials/controllers reference controls and APIs that no longer

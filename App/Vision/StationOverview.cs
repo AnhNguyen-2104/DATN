@@ -32,19 +32,22 @@ public partial class MainWindow
     private void UpdateStationOverviewVision()
     {
         if (_closing) return;
-        bool sourceFresh = Preview.Source != null && HasActiveSource
-            && DateTime.UtcNow - _stationLastFrameUtc <= TimeSpan.FromSeconds(3);
+        // Fixed mapping: Station 01 / Gantry = CAM 1, Station 02 / SCARA = CAM 2.
         bool sourceVideo = _video != null;
-        string source = sourceVideo ? "VIDEO TEST" :
-            (_directHik?.IsOpen == true || _sessions.Count > 0) ? "CAMERA 1" : "DISCONNECTED";
-        string freshness = sourceFresh ? "FRAME LIVE" : "NO FRAME / STALE";
-        OverviewCam1Quality.Text = source + " • " + freshness +
-            (_trackingEnabled ? " • TRACKING" : " • DETECT OFF");
-        OverviewCam1Empty.Visibility = sourceFresh ? Visibility.Collapsed : Visibility.Visible;
+        if (sourceVideo) SetStationImage(0, Preview.Source as System.Windows.Media.Imaging.BitmapSource);
+        bool cam1Fresh = sourceVideo
+            ? Preview.Source != null && DateTime.UtcNow - _stationLastFrameUtc <= TimeSpan.FromSeconds(3)
+            : CameraFresh(0);
+        string source = sourceVideo ? "VIDEO TEST" : CameraSourceText(0);
+        string freshness = cam1Fresh ? "FRAME LIVE" : "NO FRAME / STALE";
+        OverviewCam1Quality.Text = source + "  " + freshness +
+            (_trackingEnabled ? "  TRACKING" : "  DETECT OFF");
+        OverviewCam1Empty.Visibility = cam1Fresh ? Visibility.Collapsed : Visibility.Visible;
 
-        // Camera coordinates belong to the most recently evaluated detection,
-        // never to an encoder-predicted robot target or a fake SCARA source.
-        bool validPose = sourceFresh && _trackingEnabled && _last.Found &&
+        // Camera coordinates belong to the most recently evaluated detection of CAM 1
+        // (main view), never to an encoder-predicted robot target or a fake SCARA source.
+        bool poseFromCam1 = sourceVideo || _viewCam == 0;
+        bool validPose = cam1Fresh && poseFromCam1 && _trackingEnabled && _last.Found &&
             double.IsFinite(_lastBelt.Xmm) && double.IsFinite(_lastBelt.Ymm) &&
             double.IsFinite(_last.AngleDeg);
         string track = _overlayTrackIds.Count > 0
@@ -52,15 +55,26 @@ public partial class MainWindow
             : "--";
         OverviewCam1Track.Text = validPose ? "Track ID: " + track : "Track ID: --";
         OverviewCam1Pose.Text = validPose
-            ? $"X {_lastBelt.Xmm:F1}  Y {_lastBelt.Ymm:F1}  θ {_last.AngleDeg:F1}°"
-            : "X --  Y --  θ --";
+            ? $"X {_lastBelt.Xmm:F1}  Y {_lastBelt.Ymm:F1}  \u03B8 {_last.AngleDeg:F1}\u00B0"
+            : "X --  Y --  \u03B8 --";
         StationCam1Status.Text = source + " | " + freshness + (_trackingEnabled ? " | DETECT ON" : " | DETECT OFF")
-            + (sourceVideo ? " | No synchronized physical encoder" : "");
+            + (sourceVideo ? " | No synchronized physical encoder" : "")
+            + (!sourceVideo && _viewCam != 0 ? " | coordinates: select VIEW CAM 1" : "");
         StationCam1Coords.Text = validPose
-            ? $"Track {track} | X {_lastBelt.Xmm:F2} mm | Y {_lastBelt.Ymm:F2} mm | θ {_last.AngleDeg:F2}°"
-            : "Track -- | X -- / Y -- / θ --";
+            ? $"Track {track} | X {_lastBelt.Xmm:F2} mm | Y {_lastBelt.Ymm:F2} mm | \u03B8 {_last.AngleDeg:F2}\u00B0"
+            : "Track -- | X -- / Y -- / \u03B8 --";
+
+        // CAM 2 / Station 02: live view only; SCARA integration is not commissioned.
+        bool cam2Fresh = !sourceVideo && CameraFresh(1);
+        string cam2State = cam2Fresh ? "LIVE" : _cams[1] != null ? "NO FRAME" : "DISCONNECTED";
+        OverviewCam2Quality.Text = CameraSourceText(1) + "  " + (cam2Fresh ? "FRAME LIVE" : "NO FRAME / STALE");
+        OverviewCam2Empty.Visibility = cam2Fresh ? Visibility.Collapsed : Visibility.Visible;
+        OverviewCam2Io.Text = "CAMERA 2  |  " + cam2State;
+        ScaraCam2Status.Text = "Camera 2: " + cam2State
+            + (_cams[1] != null ? "  (" + _cams[1]!.CameraIp + ", view only - SCARA not integrated)" : "");
+        ScaraCam2Empty.Visibility = OverviewCam2Empty.Visibility;
         if (_events.Count > 0)
-            OverviewRecentEvent.Text = "CAMERA 1 / " + _events[0];
+            OverviewRecentEvent.Text = "CAMERA / " + _events[0];
     }
 
     private void UpdateStationOverviewIoIndicators(LineStatus? status)

@@ -14,15 +14,11 @@ using OpenCvSharp;
 using OpenCvSharp.WpfExtensions;
 using PlateVision50.Trigger;
 using PlateVision50.Vision;
-using WpfYolo_DotNet.Devices;
 
 namespace PlateVision50;
 
 public partial class MainWindow : System.Windows.Window
 {
-    private sealed record CameraSession(CameraInfo Info,UnifiedCameraService Service);
-    private readonly UnifiedCameraService _discovery=new();
-    private readonly List<CameraSession> _sessions=new();
     private readonly DispatcherTimer _timer=new() {Interval=TimeSpan.FromMilliseconds(75)};
     private readonly VisionOptions _options=new();
     private readonly Dictionary<string,MidlineTracker> _trackers=new();
@@ -31,8 +27,6 @@ public partial class MainWindow : System.Windows.Window
     private readonly Dictionary<string,TriggerAuditRow> _auditByTrack=new();
     private readonly string _auditCsv=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PlateVision50_V2","trigger_pipeline.csv");
     private readonly string _themeFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PlateVision50_V2","ui_theme.txt");
-    private HikDirectIpCamera? _directHik;
-    private long _lastHikFrame;
     private bool _trackingEnabled;
     private readonly string _csvPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PlateVision50_V2","detections.csv");
     private readonly string _triggerCsv=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PlateVision50_V2","trigger-events.csv");
@@ -71,11 +65,12 @@ public partial class MainWindow : System.Windows.Window
         RefreshVideos();
         ResetDetectionHud();
         RefreshCaptureMode();
-        StatusText.Text="Select a camera and CONNECT IP for LIVE VIEW; START enables detection | TWINCAT REMOVED.";
+        InitHikCameras();
+        StatusText.Text="Press CONNECT 2 CAMERAS for LIVE VIEW (IPs in Settings); START enables detection | TWINCAT REMOVED.";
         if(Environment.GetCommandLineArgs().Any(a=>a.Equals("--demo",StringComparison.OrdinalIgnoreCase)))
             Dispatcher.BeginInvoke(new Action(()=>OpenVideo(@"C:\Users\aml\Desktop\DEMO\1.avi")));
     }
-    private bool HasActiveSource => _video!=null || (_directHik?.IsOpen ?? false) || _sessions.Count>0;
+    private bool HasActiveSource => _video!=null || AnyCameraOpen;
 
     private void ResetDetectionHud()
     {
@@ -96,7 +91,7 @@ public partial class MainWindow : System.Windows.Window
         UpdateControlSafetyBanner();
         StartTrackingButton.IsEnabled=HasActiveSource && !_trackingEnabled;
         StopTrackingButton.IsEnabled=_trackingEnabled;
-        string src=_directHik!=null?"CAMERA LIVE":_sessions.Count>0?"CAMERA LIVE":_video!=null?"VIDEO DEMO":"NO SOURCE";
+        string src=AnyCameraOpen?CameraLiveSummary():_video!=null?"VIDEO DEMO":"NO SOURCE";
         TrackingModeText.Text=src+" | DETECTION: "+(_trackingEnabled?"ACTIVE":"OFF");
         bool dark=DarkModeBox.IsChecked==true;
         TrackingModeText.Foreground=new System.Windows.Media.SolidColorBrush(
@@ -234,7 +229,7 @@ public partial class MainWindow : System.Windows.Window
     {
         StopTrackingForSourceChange();
         StopVideo();ResetVideoSession();
-        _directHik?.Dispose();_directHik=null;_lastHikFrame=0;
+        DisposeAllCameras();
         try
         {
             _video=new VideoCapture(path);
@@ -253,127 +248,10 @@ public partial class MainWindow : System.Windows.Window
         _paused=!_paused;
         StatusText.Text=_paused?"DEMO: video paused":"DEMO: video resumed";
     }
-    private async void ScanCameras_Click(object sender,RoutedEventArgs e)
-    {
-        try
-        {
-            StatusText.Text="Scanning HIK/Basler and GVCP using host IP "+HostIpBox.Text.Trim()+"...";
-            var found=new List<CameraInfo>();
-            foreach(var transport in new[]{CameraTransportType.GigE,CameraTransportType.Usb})
-            {
-                _discovery.Enumerate(transport);
-                found.AddRange(_discovery.CameraList.Select(v=>new CameraInfo
-                {
-                    BackendIndex=v.BackendIndex,Transport=v.Transport,Vendor=v.Vendor,
-                    Name=v.Name,SerialNumber=v.SerialNumber,Index=found.Count
-                }));
-            }
-            IReadOnlyList<string> ipResults=Array.Empty<string>();
-            string gvcpError="";
-            try {
-                ipResults=await GvcpDiscovery.ScanAsync(HostIpBox.Text.Trim(),950);
-            } catch(Exception ex) {gvcpError=ex.Message;}
-            foreach(var ip in ipResults)
-            {
-                // Manual-IP device info is sentinel BackendIndex=-1, never passed to normal enumeration.
-                if(!found.Any(c=>c.Name.Contains(ip,StringComparison.OrdinalIgnoreCase)))
-                    found.Add(new CameraInfo{Vendor=CameraVendor.Hikvision,Transport=CameraTransportType.GigE,
-                        BackendIndex=-1,Index=found.Count,SerialNumber=ip,
-                        Name="HIKROBOT GigE (IP "+ip+")"});
-            }
-            CameraPicker.ItemsSource=found
-                .GroupBy(c=>c.Vendor+"|"+c.Transport+"|"+c.SerialNumber+"|"+c.BackendIndex)
-                .Select(g=>g.First()).ToList();
-            if(CameraPicker.Items.Count>0)CameraPicker.SelectedIndex=0;
-            if(ipResults.Count>0)CameraIpBox.Text=ipResults[0];
-            StatusText.Text=$"Camera: {CameraPicker.Items.Count} cameras; GVCP {ipResults.Count} IP"+(gvcpError==""?"":" | GVCP: "+gvcpError);
-        }
-        catch(Exception ex){StatusText.Text="Scan error: "+ex.Message;}
-    }
-    private void ConnectCameraIp_Click(object sender,RoutedEventArgs e)
-    {
-        try
-        {
-            string cameraIp=CameraIpBox.Text.Trim(), localIp=HostIpBox.Text.Trim();
-            if(!System.Net.IPAddress.TryParse(cameraIp,out var camAddr)
-              ||camAddr.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork
-              ||!System.Net.IPAddress.TryParse(localIp,out var hostAddr)
-              ||hostAddr.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)
-                throw new ArgumentException("Enter valid IPv4 addresses for the camera and host Ethernet adapter.");
-            bool localAssigned=System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
-                .SelectMany(n=>n.GetIPProperties().UnicastAddresses)
-                .Any(a=>a.Address.Equals(hostAddr));
-            if(!localAssigned)throw new ArgumentException("IP máy "+localIp+" is not configured on any local network adapter. Do not change IP settings automatically.");
-            StopTrackingForSourceChange();
-            _directHik?.Dispose(); _directHik=null;
-            var next=new HikDirectIpCamera(cameraIp,localIp);
-            try {next.Open();} catch {next.Dispose();throw;}
-            foreach(var session in _sessions){try{session.Service.Dispose();}catch{}}
-            _sessions.Clear();
-            _directHik=next; _lastHikFrame=0;
-            StopVideo(); _paused=false; _timer.Start();
-            ResetDetectionHud();RefreshCaptureMode();
-            MainNavigation.SelectedIndex=1;
-            StatusText.Text="Connected to HIKROBOT "+cameraIp+" — LIVE VIEW. Press START DETECTION.";
-        }
-        catch(Exception ex) {RefreshCaptureMode();StatusText.Text="IP connection failed: "+ex.Message;}
-    }
-
-    private void ConnectCamera_Click(object sender,RoutedEventArgs e)
-    {
-        if(CameraPicker.SelectedItem is CameraInfo info)
-        {
-            if(info.BackendIndex<0) {CameraIpBox.Text=info.SerialNumber;ConnectCameraIp_Click(sender,e);}
-            else Connect(info);
-        }
-        else StatusText.Text="Select a camera or enter an IP address.";
-    }
-    private void ConnectAll_Click(object sender,RoutedEventArgs e)
-    {
-        foreach(CameraInfo item in CameraPicker.Items)
-        {
-            if(item.BackendIndex<0){CameraIpBox.Text=item.SerialNumber;ConnectCameraIp_Click(sender,e);}
-            else Connect(item);
-        }
-    }
-    private void Connect(CameraInfo info)
-    {
-        if(_sessions.Any(s=>Same(s.Info,info)))return;
-        StopTrackingForSourceChange();
-        _directHik?.Dispose();_directHik=null;_lastHikFrame=0;
-        UnifiedCameraService? camera=null;
-        try
-        {
-            camera=new UnifiedCameraService();
-            camera.Enumerate(info.Transport);
-            if(!camera.Open(info))throw new Exception("Open refused by camera SDK");
-            camera.Start();
-            _sessions.Add(new(info,camera));
-            StopVideo();_paused=false;_timer.Start();
-            ResetDetectionHud();RefreshCaptureMode();
-            MainNavigation.SelectedIndex=1;
-            StatusText.Text="Connected: "+info.Name+" — LIVE VIEW. Press START DETECTION.";
-        }
-        catch(Exception ex){camera?.Dispose();RefreshCaptureMode();StatusText.Text="Camera: "+ex.Message;}
-    }
-    private static bool Same(CameraInfo a,CameraInfo b)=>a.Vendor==b.Vendor&&a.Transport==b.Transport
-        &&a.SerialNumber==b.SerialNumber&&a.BackendIndex==b.BackendIndex;
-    private void DisconnectCameras_Click(object sender,RoutedEventArgs e)
-    {
-        StopTrackingForSourceChange();
-        foreach(var s in _sessions){try{s.Service.Dispose();}catch{}}
-        _sessions.Clear();
-        _directHik?.Dispose();_directHik=null;_lastHikFrame=0;
-        if(_video==null)_timer.Stop();
-        _paused=false;
-        RefreshCaptureMode();
-        if(_video==null){Preview.Source=null;FrameInfo.Text="Camera disconnected";}
-        StatusText.Text="Camera disconnected; tracking stopped.";
-    }
     private void StopVideo()
     {
         _video?.Dispose();_video=null;
-        if(_sessions.Count==0 && _directHik==null)_timer.Stop();
+        if(!AnyCameraOpen)_timer.Stop();
     }
     private void OnTick(object? sender,EventArgs e)
     {
@@ -394,36 +272,7 @@ public partial class MainWindow : System.Windows.Window
                 if(_trackingEnabled)ProcessFrame(frame,frameLabel,true,"DEMO");
                 else PreviewOnly(frame,frameLabel);
             }
-            else if(_directHik!=null)
-            {
-                long frameId=_directHik.FrameNumber;
-                if(frameId>_lastHikFrame)
-                {
-                    using var image=_directHik.CloneLatestFrame();
-                    if(image!=null&&!image.Empty())
-                    {
-                        _lastHikFrame=frameId;
-                        string frameLabel="HIK IP "+_directHik.CameraIp+" #"+frameId;
-                        if(_trackingEnabled)ProcessFrame(image,frameLabel,true,"HIK/"+_directHik.CameraIp);
-                        else PreviewOnly(image,frameLabel);
-                    }
-                }
-                else if(!string.IsNullOrEmpty(_directHik.LastError))StatusText.Text=_directHik.LastError;
-            }
-            else if(_sessions.Count>0)
-            {
-                var chosen=CameraPicker.SelectedItem as CameraInfo;
-                foreach(var session in _sessions)
-                {
-                    using var frame=session.Service.CloneLatestFrame();
-                    if(frame==null||frame.Empty())continue;
-                    bool selected=chosen==null?ReferenceEquals(session,_sessions[0]):Same(session.Info,chosen);
-                    string sourceKey=session.Info.Vendor+"/"+session.Info.Transport+"/"+session.Info.SerialNumber+"/"+session.Info.BackendIndex;
-                    string frameLabel=session.Info.Name+" frame "+(++_frameNumber);
-                    if(_trackingEnabled)ProcessFrame(frame,frameLabel,selected,sourceKey);
-                    else if(selected)PreviewOnly(frame,frameLabel);
-                }
-            }
+            else if(AnyCameraOpen)TickCameras();
         }
         catch(Exception ex){StatusText.Text="Frame error: "+ex.Message;}
     }
@@ -655,9 +504,7 @@ public partial class MainWindow : System.Windows.Window
         _closing=true;
         _timer.Stop();_trackingEnabled=false;
         StopVideo();
-        _directHik?.Dispose();_directHik=null;
-        foreach(var s in _sessions){try{s.Service.Dispose();}catch{}}
-        _discovery.Dispose();
+        DisposeAllCameras();
         base.OnClosed(e);
     }
 }

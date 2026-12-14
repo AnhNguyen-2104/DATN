@@ -92,7 +92,9 @@ public sealed class HikDirectIpCamera : IDisposable
     }
     private void Loop(CancellationToken ct)
     {
-        const int bufferSize=1440*1080*3*2;
+        // BGR buffer for up to ~11 MP. MV-CE050-31GC (5 MP, 2448x2048) needs 15 MB;
+        // the former 9 MB buffer silently dropped every frame of that camera.
+        const int bufferSize=32*1024*1024;
         IntPtr pixels=Marshal.AllocHGlobal(bufferSize);
         IntPtr frameInfo=Marshal.AllocHGlobal(1024);
         try
@@ -107,7 +109,8 @@ public sealed class HikDirectIpCamera : IDisposable
                 }
                 int width=(ushort)Marshal.ReadInt16(frameInfo,0);
                 int height=(ushort)Marshal.ReadInt16(frameInfo,2);
-                if(width<=0||height<=0||(long)width*height*3>bufferSize)continue;
+                if(width<=0||height<=0)continue;
+                if((long)width*height*3>bufferSize){LastError=$"Frame {width}x{height} exceeds BGR buffer";continue;}
                 using var bgr=Mat.FromPixelData(height,width,MatType.CV_8UC3,pixels,(long)width*3);
                 Mat snapshot=bgr.Clone();
                 lock(_gate){Mat? previous=_last;_last=snapshot;previous?.Dispose();}

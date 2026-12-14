@@ -240,11 +240,11 @@
                   <!-- Same WPF bitmap from Camera 1 operating view, not a second camera SDK session. -->
                   <Border Height="450" Background="#071420" BorderBrush="#37556B" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
                     <Grid>
-                      <Image x:Name="OverviewCam1Image" Source="{Binding Source,ElementName=Preview}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                      <Image x:Name="OverviewCam1Image" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                       <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="#B9091A2A" Padding="7,4" Margin="8">
                         <TextBlock x:Name="OverviewCam1Quality" Text="CAMERA 1 / NO FRAME" Foreground="#DAEEF7" FontSize="11" FontWeight="SemiBold"/>
                       </Border>
-                      <TextBlock x:Name="OverviewCam1Empty" Text="Camera 1 disconnected / Open Camera Source to connect" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#A5BDCD" TextWrapping="Wrap" TextAlignment="Center" Margin="18" FontSize="12"/>
+                      <TextBlock x:Name="OverviewCam1Empty" Text="Camera 1 disconnected / press CONNECT 2 CAMERAS" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#A5BDCD" TextWrapping="Wrap" TextAlignment="Center" Margin="18" FontSize="12"/>
                     </Grid>
                   </Border>
                   <Border Background="#0A1B28" BorderBrush="#315569" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,5,0,4">
@@ -303,10 +303,13 @@
                   <Separator Background="#3D5668" Margin="0,6,0,7"/>
                   <Border Height="450" Background="#091520" BorderBrush="#37556B" BorderThickness="1" CornerRadius="4">
                     <Grid>
-                      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <Image x:Name="OverviewCam2Image" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                      <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="#B9091A2A" Padding="7,4" Margin="8">
+                        <TextBlock x:Name="OverviewCam2Quality" Text="CAMERA 2 / NO FRAME" Foreground="#DAEEF7" FontSize="11" FontWeight="SemiBold"/>
+                      </Border>
+                      <StackPanel x:Name="OverviewCam2Empty" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock Text="CAMERA 02" FontSize="18" FontWeight="Bold" Foreground="#7B96A8" HorizontalAlignment="Center"/>
-                        <TextBlock Text="NOT CONNECTED / NOT COMMISSIONED" FontSize="11" Foreground="#E4BB78" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                        <TextBlock Text="No simulated camera or pose values are shown as live data" FontSize="10" Foreground="#93A7B8" Margin="0,9,0,0" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Camera 2 disconnected / press CONNECT 2 CAMERAS" FontSize="11" Foreground="#E4BB78" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                       </StackPanel>
                     </Grid>
                   </Border>
@@ -314,7 +317,7 @@
                     <StackPanel>
                       <TextBlock Text="STATION 02  /  I/O NOT COMMISSIONED" Foreground="#DABF8B" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,5"/>
                       <UniformGrid Columns="3" Rows="2">
-                        <TextBlock Text="CAMERA 2  |  NOT INSTALLED" Foreground="#9AA9B7" FontSize="11" Margin="2,2"/>
+                        <TextBlock x:Name="OverviewCam2Io" Text="CAMERA 2  |  DISCONNECTED" Foreground="#9AA9B7" FontSize="11" Margin="2,2"/>
                         <TextBlock Text="ROBOT READY  |  UNMAPPED" Foreground="#9AA9B7" FontSize="11" Margin="2,2"/>
                         <TextBlock Text="GRIPPER  |  UNMAPPED" Foreground="#9AA9B7" FontSize="11" Margin="2,2"/>
                         <TextBlock Text="TRAY SENSOR  |  UNMAPPED" Foreground="#9AA9B7" FontSize="11" Margin="2,2"/>
@@ -418,10 +421,15 @@
           </Grid.RowDefinitions>
           <Border Background="{StaticResource Panel}" CornerRadius="0" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="8" Margin="0,2,0,10" Grid.Row="0">
             <WrapPanel VerticalAlignment="Center">
-              <Button Content="CONNECT CAMERA" Click="ConnectCameraIp_Click" Background="{DynamicResource VDTheme024}" ToolTip="Use the address selected under Camera / Source" MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
+              <Button Content="CONNECT 2 CAMERAS" Click="ConnectAllCameras_Click" Background="{DynamicResource VDTheme024}" ToolTip="Open CAM 1 and CAM 2 (Hikrobot GigE, direct IP from Settings)" MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
               <Button x:Name="StartTrackingButton" Content="START DETECTION" Click="StartTracking_Click" Background="{DynamicResource VDTheme026}" IsEnabled="False" ToolTip="Start tracking objects by ID; trigger once when the center crosses 50% FOV. No robot command." MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
               <Button x:Name="StopTrackingButton" Content="STOP DETECTION" Click="StopTracking_Click" Background="{DynamicResource VDTheme027}" IsEnabled="False" ToolTip="Stop detection and triggers, keep the camera preview." MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
               <Button Content="DISCONNECT CAMERA" Click="DisconnectCameras_Click" Background="{DynamicResource VDTheme028}" MinHeight="30" Foreground="{DynamicResource VDTheme029}" />
+              <TextBlock Text="VIEW" Foreground="{DynamicResource VDTheme030}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="10,0,4,0" />
+              <ComboBox x:Name="CameraViewPicker" Width="90" MinHeight="30" VerticalContentAlignment="Center" SelectionChanged="CameraViewPicker_SelectionChanged" ToolTip="Camera shown in the main view; the other camera is shown in the small preview">
+                <ComboBoxItem Content="CAM 1" />
+                <ComboBoxItem Content="CAM 2" />
+              </ComboBox>
               <Button Content="SETTINGS" Click="OpenSettingsPage_Click" Background="{DynamicResource VDTheme028}" MinHeight="30" Foreground="{DynamicResource VDTheme029}" />
               <TextBlock x:Name="TrackingModeText" Text="NO SOURCE | DETECTION OFF" TextWrapping="Wrap" Foreground="{DynamicResource VDTheme030}" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Margin="8,0,0,0" />
             </WrapPanel>
@@ -454,6 +462,12 @@
                   </Border>
                   <Border Background="#D0192837" BorderBrush="#648399" BorderThickness="1" Padding="7,4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,13,13" Panel.ZIndex="3">
                     <TextBlock x:Name="BeltDirectionInfo" Text="CONVEYOR ↑ (Y−)" FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold" Foreground="#F9E29B" />
+                  </Border>
+                  <Border x:Name="SecondaryPreviewPanel" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,13,13,0" Width="300" Background="#CC0B0F14" BorderBrush="#648399" BorderThickness="1" Panel.ZIndex="4">
+                    <StackPanel>
+                      <Image x:Name="SecondaryPreview" Stretch="Uniform" MaxHeight="230" />
+                      <TextBlock x:Name="SecondaryInfo" Foreground="#F9E29B" FontSize="11" Margin="6,3,6,4" TextWrapping="Wrap" />
+                    </StackPanel>
                   </Border>
                 </Grid>
               </Border>
@@ -573,22 +587,43 @@
             <TextBlock Text="Configure the camera source here, then use Operation to view and control detection." Foreground="{DynamicResource VDTheme057}" TextWrapping="Wrap" Margin="0,0,0,18" />
             <Border Background="{StaticResource Panel}" CornerRadius="0" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="12" Margin="0,0,0,14">
               <StackPanel>
-                <TextBlock Text="GigE Vision Cameras" Style="{StaticResource SectionHeading}" FontSize="14" />
-                <TextBlock Text="Use the camera network on AML-IPC. Discover via GVCP or enter the device IP; do not change the camera IP." Foreground="{DynamicResource VDTheme058}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
-                <WrapPanel Margin="0,4,0,6">
-                  <Button Content="SCAN CAMERAS" Click="ScanCameras_Click" Background="{DynamicResource VDTheme028}" MinHeight="30" Foreground="{DynamicResource VDTheme029}" />
-                  <ComboBox x:Name="CameraPicker" Width="260" DisplayMemberPath="Name" />
-                  <Button Content="CONNECT" Click="ConnectCamera_Click" MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
-                  <Button Content="CONNECT ALL" Click="ConnectAll_Click" Background="{DynamicResource VDTheme028}" MinHeight="30" Foreground="{DynamicResource VDTheme029}" />
+                <TextBlock Text="Hikrobot GigE Cameras (2)" Style="{StaticResource SectionHeading}" FontSize="14" />
+                <TextBlock Text="Each camera is opened directly by IP through the Hikrobot SDK on the selected PC network adapter (no SDK scan, so it also works while Tailscale/VPN is running). USB cameras are not supported. This app never changes camera or network IP settings." Foreground="{DynamicResource VDTheme058}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+                <Grid Margin="0,4,0,6">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="CAM 1" FontWeight="Bold" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" Margin="0,4,10,4" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="IP camera" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <TextBox x:Name="Cam1IpBox" Grid.Row="0" Grid.Column="2" Width="150" Text="192.168.102.3" Margin="0,4" ToolTip="Hikrobot GigE camera IPv4 address" />
+                  <TextBlock Grid.Row="0" Grid.Column="3" Text="IP PC" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                  <TextBox x:Name="Cam1HostBox" Grid.Row="0" Grid.Column="4" Width="150" Text="192.168.102.20" Margin="0,4" ToolTip="IPv4 of the PC network adapter wired to this camera" />
+                  <Button Grid.Row="0" Grid.Column="5" Content="CONNECT CAM 1" Click="ConnectCam1_Click" Background="{DynamicResource VDTheme060}" MinHeight="30" Margin="12,4,0,4" Foreground="{DynamicResource VDTheme025}" />
+                  <TextBlock x:Name="Cam1StatusText" Grid.Row="0" Grid.Column="6" Text="DISCONNECTED" Foreground="{DynamicResource VDTheme061}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0,0,0" />
+                  <TextBlock Grid.Row="1" Grid.Column="0" Text="CAM 2" FontWeight="Bold" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" Margin="0,4,10,4" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="IP camera" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <TextBox x:Name="Cam2IpBox" Grid.Row="1" Grid.Column="2" Width="150" Text="192.168.100.2" Margin="0,4" ToolTip="Hikrobot GigE camera IPv4 address" />
+                  <TextBlock Grid.Row="1" Grid.Column="3" Text="IP PC" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" Margin="12,0,6,0" />
+                  <TextBox x:Name="Cam2HostBox" Grid.Row="1" Grid.Column="4" Width="150" Text="192.168.100.10" Margin="0,4" ToolTip="IPv4 of the PC network adapter wired to this camera" />
+                  <Button Grid.Row="1" Grid.Column="5" Content="CONNECT CAM 2" Click="ConnectCam2_Click" Background="{DynamicResource VDTheme060}" MinHeight="30" Margin="12,4,0,4" Foreground="{DynamicResource VDTheme025}" />
+                  <TextBlock x:Name="Cam2StatusText" Grid.Row="1" Grid.Column="6" Text="DISCONNECTED" Foreground="{DynamicResource VDTheme061}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0,0,0" />
+                </Grid>
+                <WrapPanel Margin="0,6,0,6">
+                  <Button Content="SCAN (GVCP)" Click="ScanCameras_Click" Background="{DynamicResource VDTheme028}" MinHeight="30" Foreground="{DynamicResource VDTheme029}" ToolTip="Read-only GigE discovery on each PC IP above; fills the camera IP if exactly one camera answers" />
+                  <Button Content="CONNECT ALL" Click="ConnectAllCameras_Click" Background="{DynamicResource VDTheme060}" MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
+                  <Button Content="DISCONNECT ALL" Click="DisconnectCameras_Click" Background="{DynamicResource VDTheme028}" MinHeight="30" Foreground="{DynamicResource VDTheme029}" />
                 </WrapPanel>
-                <WrapPanel Margin="0,4,0,6">
-                  <TextBlock Text="IP camera" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" Margin="7,0,0,0" />
-                  <TextBox x:Name="CameraIpBox" Width="174" Text="169.254.113.1" ToolTip="Hikrobot GigE Vision IPv4 address" />
-                  <TextBlock Text="IP PC" Foreground="{DynamicResource VDTheme059}" VerticalAlignment="Center" />
-                  <TextBox x:Name="HostIpBox" Width="174" Text="169.254.113.10" ToolTip="Ethernet 2 IPv4 on the camera subnet" />
-                  <Button Content="CONNECT IP" Click="ConnectCameraIp_Click" Background="{DynamicResource VDTheme060}" ToolTip="Connect via Hikrobot SDK without MVS scanning" MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
-                </WrapPanel>
-                <TextBlock Text="Example: camera 169.254.113.1, Ethernet 2: 169.254.113.10. Connecting opens Live View only." Foreground="{DynamicResource VDTheme061}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock Text="Defaults: CAM 1 = 192.168.102.3 on Ethernet 3 (PC 192.168.102.20), CAM 2 = 192.168.100.2 on Ethernet 4 (PC 192.168.100.10). Values are saved per PC. Close MVS before connecting: a camera can be controlled by only one program at a time." Foreground="{DynamicResource VDTheme061}" TextWrapping="Wrap" Margin="0,8,0,0" />
               </StackPanel>
             </Border>
             <Border Background="{StaticResource Panel}" CornerRadius="0" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="12" Margin="0,0,0,14">
@@ -812,7 +847,7 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                 <Border Height="290" Background="#071420" BorderBrush="#37556B" BorderThickness="1">
-                  <Image Source="{Binding Source,ElementName=Preview}" Stretch="Uniform"/>
+                  <Image x:Name="GantryCam1Image" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="18,4,4,4">
                   <TextBlock Text="CAMERA 1 / TRACKING" FontSize="14" FontWeight="Bold" Foreground="#80D7E6"/>
@@ -854,16 +889,19 @@
             <Border Background="#172735" Padding="18" BorderBrush="#315164" BorderThickness="1">
               <StackPanel>
                 <TextBlock Text="SCARA Robot: NOT CONNECTED" Foreground="#EAF2F7" FontSize="14" Margin="0,4"/>
-                <TextBlock Text="Camera 2: NOT INTEGRATED" Foreground="#EAF2F7" FontSize="14" Margin="0,4"/>
+                <TextBlock x:Name="ScaraCam2Status" Text="Camera 2: DISCONNECTED" Foreground="#EAF2F7" FontSize="14" Margin="0,4"/>
                 <TextBlock Text="Queue / Product ID / tray: RESERVED" Foreground="#EAF2F7" FontSize="14" Margin="0,4"/>
                 <TextBlock Text="Uses shared conveyor encoder; tracking and acknowledgements will remain independent of Gantry." Foreground="#A9C0CF" FontSize="12" Margin="0,12,0,0" TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
-            <Border Background="#0A1825" BorderBrush="#37556B" BorderThickness="1" Height="230" Margin="0,0,0,12">
-              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="CAMERA 2 / RESERVED" FontSize="18" Foreground="#A9BBCA" FontWeight="Bold"/>
-                <TextBlock Text="No camera feed · No valid pose available" Foreground="#D5B97E" Margin="0,12,0,0"/>
-              </StackPanel>
+            <Border Background="#0A1825" BorderBrush="#37556B" BorderThickness="1" Height="320" Margin="0,0,0,12">
+              <Grid>
+                <Image x:Name="ScaraCam2Image" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <StackPanel x:Name="ScaraCam2Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Text="CAMERA 2" FontSize="18" Foreground="#A9BBCA" FontWeight="Bold" HorizontalAlignment="Center"/>
+                  <TextBlock Text="Disconnected / press CONNECT 2 CAMERAS" Foreground="#D5B97E" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Grid>
             </Border>
             <WrapPanel Margin="0,3,0,10">
               <Button Content="AUTO PICK (LOCKED)" IsEnabled="False" Margin="0,0,6,0"/>

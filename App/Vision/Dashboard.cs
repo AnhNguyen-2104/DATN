@@ -80,8 +80,8 @@ public partial class MainWindow
         DashGantryVertex.Text="TWINCAT REMOVED — no live telemetry";
         DashGantryStats.Text="TWINCAT REMOVED — no live telemetry";
         // Camera state is real local state, not PLC telemetry.
-        DashCamera1.Text=(_directHik?.IsOpen==true||_sessions.Count>0?"Camera 1: LIVE"
-                :"Camera 1: "+(_video!=null?"VIDEO TEST":"DISCONNECTED"))
+        DashCamera1.Text=(AnyCameraOpen?CameraLiveSummary()
+                :"Cameras: "+(_video!=null?"VIDEO TEST":"DISCONNECTED"))
             +(_trackingEnabled?" | DETECT ON":" | DETECT OFF");
         DashMachineMessage.Text="TWINCAT REMOVED — no live telemetry. Gantry and conveyor commands are disabled.";
         DashControlNote.Text="TWINCAT REMOVED — conveyor HMI control disabled.";

@@ -631,8 +631,8 @@ public partial class MainWindow
         CellGantryLink.Text = $"MC 3E: ONLINE ({endpoint})";
         CellGantryCycle.Text = $"FSM step D200 = {s.FsmStep} · vertex {s.Vertex}/4";
         CellGantryQueue.Text = $"Queue M141/M142={Bit(s.QueueFull)}/{Bit(s.QueueEmpty)} · slots D276={s.QueueSlots} · overflow D277={s.QueueOverflow} · D120={s.ErrorCode}";
-        CellGantryVision.Text = "Camera 1: " +
-            (_directHik?.IsOpen == true || _sessions.Count > 0 ? "LIVE"
+        CellGantryVision.Text = "Cameras: " +
+            (AnyCameraOpen ? CameraLiveSummary()
                 : _video != null ? "VIDEO TEST" : "DISCONNECTED");
     }
 
