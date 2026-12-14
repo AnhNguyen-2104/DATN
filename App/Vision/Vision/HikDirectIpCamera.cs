@@ -132,16 +132,29 @@ public sealed class HikDirectIpCamera : IDisposable
     {
         lock(_gate)return _last?.Clone();
     }
-    public void Dispose()
+    /// <summary>
+    /// Stops the worker and closes the native handle. Returns false only when the worker
+    /// is still busy: the handle stays open and the camera remains owned by this instance,
+    /// so a caller must NOT drop the slot or open a second control handle for the same camera.
+    /// </summary>
+    public bool TryDispose(TimeSpan timeout, out string error)
     {
+        error="";
         _cancel?.Cancel();
-        try{_worker?.Wait(TimeSpan.FromSeconds(2));}catch{}
-        if(_worker?.IsCompleted==false)return; // don't destroy a busy native handle
+        bool stopped=true;
+        if(_worker!=null){try{stopped=_worker.Wait(timeout);}catch{stopped=true;}}
+        if(!stopped)
+        {
+            error="Frame worker did not stop; native camera handle is still open.";
+            return false;
+        }
         try{if(_grabbing)Native.StopGrabbing(_handle);}catch{}
         try{if(_opened)Native.CloseDevice(_handle);}catch{}
         try{if(_handle!=IntPtr.Zero)Native.DestroyHandle(_handle);}catch{}
-        _handle=IntPtr.Zero;_opened=_grabbing=false;
+        _handle=IntPtr.Zero;_opened=_grabbing=false;_worker=null;
         lock(_gate){_last?.Dispose();_last=null;}
-        _cancel?.Dispose();
+        _cancel?.Dispose();_cancel=null;
+        return true;
     }
+    public void Dispose()=>TryDispose(TimeSpan.FromSeconds(2),out _);
 }

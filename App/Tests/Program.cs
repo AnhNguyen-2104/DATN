@@ -200,5 +200,8 @@ failed+=movingPick.Failed;
 var cameraPolicy=CameraViewPolicyTests.RunAll();
 Console.WriteLine($"CAMERA_VIEW_POLICY_TESTS_PASSED={cameraPolicy.Passed} CAMERA_VIEW_POLICY_TESTS_FAILED={cameraPolicy.Failed}");
 failed+=cameraPolicy.Failed;
+var cameraDispose=CameraDisposeTests.RunAll();
+Console.WriteLine($"CAMERA_DISPOSE_TESTS_PASSED={cameraDispose.Passed} CAMERA_DISPOSE_TESTS_FAILED={cameraDispose.Failed}");
+failed+=cameraDispose.Failed;
 Console.WriteLine("TOTAL_TEST_FAILURES="+failed);
 return failed==0?0:1;

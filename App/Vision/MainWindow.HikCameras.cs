@@ -131,6 +131,22 @@ public partial class MainWindow
         .SelectMany(n => n.GetIPProperties().UnicastAddresses)
         .Any(u => u.Address.Equals(a));
 
+    /// <summary>
+    /// Disposes slot i and clears it only when the worker stopped and the native handle closed.
+    /// Returns false while busy so the slot and handle stay owned (no second control handle).
+    /// </summary>
+    private bool TryDisposeSlot(int i, out string error)
+    {
+        error = "";
+        var cam = _cams[i];
+        if (cam == null) return true;
+        if (!cam.TryDispose(TimeSpan.FromSeconds(2), out error)) return false;
+        _cams[i] = null;
+        _lastCamFrame[i] = 0;
+        _lastCamFrameUtc[i] = default;
+        return true;
+    }
+
     /// <summary>Opens camera slot i (0 = CAM 1, 1 = CAM 2). Throws on failure.</summary>
     private void OpenCameraSlot(int i)
     {
@@ -151,9 +167,13 @@ public partial class MainWindow
 
         if (sameCamera)
         {
-            // One control handle per camera: release the old/faulted handle before reopening.
-            current?.Dispose();
-            _cams[i] = null;
+            // One control handle per camera: only reopen after the old worker/handle really closed.
+            if (!TryDisposeSlot(i, out var closeError))
+            {
+                ClearSlotUi(i, $"CAM {i + 1}: {closeError}");
+                throw new InvalidOperationException(
+                    $"CAM {i + 1} {closeError} Wait and retry CONNECT; keep the old slot until it stops.");
+            }
             ClearSlotUi(i, $"CAM {i + 1} reconnecting");
             var replacement = new HikDirectIpCamera(cam.ToString(), host.ToString());
             try { replacement.Open(); }
@@ -166,7 +186,13 @@ public partial class MainWindow
             var next = new HikDirectIpCamera(cam.ToString(), host.ToString());
             try { next.Open(); }
             catch { next.Dispose(); throw; }
-            current?.Dispose();
+            if (!TryDisposeSlot(i, out var closeError))
+            {
+                next.Dispose();
+                ClearSlotUi(i, $"CAM {i + 1}: {closeError}");
+                throw new InvalidOperationException(
+                    $"CAM {i + 1} old {closeError} New camera closed; retry CONNECT after it stops.");
+            }
             _cams[i] = next;
         }
         _lastCamFrame[i] = 0;
@@ -210,7 +236,7 @@ public partial class MainWindow
         }
         ResetDetectionHud(); RefreshCaptureMode(); UpdateCameraStatusUi(); UpdateStationOverviewVision();
         StatusText.Text = errors.Count == 0
-            ? $"Connected {CameraLiveSummary()} - LIVE VIEW. Press START DETECTION."
+            ? $"Camera open: {CameraLiveSummary()}. START DETECTION is enabled only when CAM 1 is selected and fresh."
             : string.Join(" | ", errors) + (AnyCameraOpen ? "   (" + CameraLiveSummary() + ")" : "");
     }
 
@@ -229,8 +255,8 @@ public partial class MainWindow
     {
         for (int i = 0; i < CameraCount; i++)
         {
-            try { _cams[i]?.Dispose(); } catch { }
-            _cams[i] = null; _lastCamFrame[i] = 0;
+            // A busy worker keeps its slot and native handle; never discard an open control handle.
+            if (!TryDisposeSlot(i, out _)) continue;
         }
         SecondaryPreview.Source = null;
         SecondaryPreviewPanel.Visibility = Visibility.Collapsed;
@@ -249,7 +275,10 @@ public partial class MainWindow
         RefreshCaptureMode(); UpdateCameraStatusUi();
         if (_video == null) { Preview.Source = null; FrameInfo.Text = "Cameras disconnected"; }
         UpdateStationOverviewVision();
-        StatusText.Text = "Cameras disconnected; tracking stopped.";
+        bool busy = _cams.Any(c => c != null);
+        StatusText.Text = busy
+            ? "Disconnect requested, but a busy camera worker kept its control handle; retry DISCONNECT or close the app."
+            : "Cameras disconnected; tracking stopped.";
     }
 
     private async void ScanCameras_Click(object sender, RoutedEventArgs e)
