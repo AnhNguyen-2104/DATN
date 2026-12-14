@@ -32,6 +32,7 @@ public partial class MainWindow : System.Windows.Window
     private readonly string _triggerCsv=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PlateVision50_V2","trigger-events.csv");
     private readonly Dictionary<string,DateTime> _lastCsvBySource=new();
     private VideoCapture? _video;
+    private bool _stillImageLoaded;
     private bool _paused;
     private bool _closing;
     private int _frameNumber;
@@ -65,8 +66,8 @@ public partial class MainWindow : System.Windows.Window
         RefreshVideos();
         ResetDetectionHud();
         RefreshCaptureMode();
-        InitHikCameras();
-        StatusText.Text="Press CONNECT 2 CAMERAS for LIVE VIEW (IPs in Settings); START enables detection | TWINCAT REMOVED.";
+        string? cameraWarning=InitHikCameras();
+        StatusText.Text=cameraWarning ?? "Press CONNECT 2 CAMERAS for LIVE VIEW (camera IPs on CAMERA / SOURCE); START enables detection | TWINCAT REMOVED.";
         if(Environment.GetCommandLineArgs().Any(a=>a.Equals("--demo",StringComparison.OrdinalIgnoreCase)))
             Dispatcher.BeginInvoke(new Action(()=>OpenVideo(@"C:\Users\aml\Desktop\DEMO\1.avi")));
     }
@@ -89,7 +90,7 @@ public partial class MainWindow : System.Windows.Window
     private void RefreshCaptureMode()
     {
         UpdateControlSafetyBanner();
-        StartTrackingButton.IsEnabled=HasActiveSource && !_trackingEnabled;
+        StartTrackingButton.IsEnabled=CanStartTracking && !_trackingEnabled;
         StopTrackingButton.IsEnabled=_trackingEnabled;
         string src=AnyCameraOpen?CameraLiveSummary():_video!=null?"VIDEO DEMO":"NO SOURCE";
         TrackingModeText.Text=src+" | DETECTION: "+(_trackingEnabled?"ACTIVE":"OFF");
@@ -128,9 +129,11 @@ public partial class MainWindow : System.Windows.Window
 
     private void StartTracking_Click(object sender,RoutedEventArgs e)
     {
-        if(!HasActiveSource)
+        if(!CanStartTracking)
         {
-            StatusText.Text="Connect a camera or open a video before START.";
+            StatusText.Text = _video==null && _viewCam!=0
+                ? "Detection is CAM 1 only: select VIEW CAM 1 and wait for a live CAM 1 frame."
+                : "Connect CAM 1 (or open a video) and wait for a live source before START.";
             return;
         }
         // Fresh identity/trigger state prevents phantom crossings from stale preview.
@@ -218,9 +221,13 @@ public partial class MainWindow : System.Windows.Window
         {
             StopTrackingForSourceChange();
             StopVideo();ResetVideoSession();
+            DisposeAllCameras();
+            _timer.Stop();
+            _stillImageLoaded=true;
             using var frame=Cv2.ImRead(dialog.FileName);
             PreviewOnly(frame,Path.GetFileName(dialog.FileName));
             RefreshCaptureMode();
+            UpdateStationOverviewVision();
             StatusText.Text="Still image loaded; motion tracking requires a camera or video.";
         }
         else OpenVideo(dialog.FileName);
@@ -230,6 +237,7 @@ public partial class MainWindow : System.Windows.Window
         StopTrackingForSourceChange();
         StopVideo();ResetVideoSession();
         DisposeAllCameras();
+        _stillImageLoaded=false;
         try
         {
             _video=new VideoCapture(path);

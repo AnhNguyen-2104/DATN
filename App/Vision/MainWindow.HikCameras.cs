@@ -26,15 +26,43 @@ public partial class MainWindow
     private readonly long[] _lastCamFrame = new long[CameraCount];
     private readonly DateTime[] _lastCamFrameUtc = new DateTime[CameraCount];
     private int _viewCam;
+    private bool _pendingViewClear;
     private readonly string _cameraConfigFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "PlateVision50_V2", "hik_cameras.txt");
 
     private bool AnyCameraOpen => _cams.Any(c => c?.IsOpen == true);
 
+    /// <summary>START is allowed only for video or fresh CAM 1 selected as the main view.</summary>
+    private bool CanStartTracking => CameraViewPolicy.CanStartTracking(
+        _video != null, _viewCam, _cams[0]?.IsOpen == true, CameraFresh(CameraViewPolicy.GantryCameraIndex));
+
     /// <summary>True when camera i delivered a frame within the last 3 s.</summary>
-    private bool CameraFresh(int i) => _cams[i]?.IsOpen == true && _lastCamFrame[i] > 0
-        && (DateTime.UtcNow - _lastCamFrameUtc[i]).TotalSeconds <= 3;
+    private bool CameraFresh(int i) => CameraViewPolicy.IsFresh(
+        _cams[i]?.IsOpen == true, _lastCamFrame[i], _lastCamFrameUtc[i], DateTime.UtcNow);
+
+    private void ClearMainPreview(string reason)
+    {
+        Preview.Source = null;
+        PlateOverlay.Children.Clear();
+        _overlayDetections = Array.Empty<PlateResult>();
+        _labelPlacements.Reset();
+        FrameInfo.Text = reason;
+    }
+
+    private void ClearSlotUi(int i, string reason)
+    {
+        _lastCamFrame[i] = 0;
+        _lastCamFrameUtc[i] = default;
+        SetStationImage(i, null);
+        if (i == _viewCam && _video == null) ClearMainPreview(reason);
+        if (i != _viewCam)
+        {
+            SecondaryPreview.Source = null;
+            SecondaryInfo.Text = string.Empty;
+            SecondaryPreviewPanel.Visibility = Visibility.Collapsed;
+        }
+    }
 
     private string CameraSourceText(int i) =>
         _cams[i] == null ? $"CAM {i + 1} DISCONNECTED" : $"CAM {i + 1}  {_cams[i]!.CameraIp}";
@@ -53,8 +81,9 @@ public partial class MainWindow
     private (TextBox ip, TextBox host, TextBlock status) CamUi(int i) =>
         i == 0 ? (Cam1IpBox, Cam1HostBox, Cam1StatusText) : (Cam2IpBox, Cam2HostBox, Cam2StatusText);
 
-    private void InitHikCameras()
+    private string? InitHikCameras()
     {
+        string? warning = null;
         try
         {
             if (File.Exists(_cameraConfigFile))
@@ -69,9 +98,10 @@ public partial class MainWindow
                 }
             }
         }
-        catch (Exception ex) { StatusText.Text = "Camera settings: " + ex.Message; }
+        catch (Exception ex) { warning = "Camera settings: " + ex.Message; }
         CameraViewPicker.SelectedIndex = 0;
         UpdateCameraStatusUi();
+        return warning;
     }
 
     private void SaveCameraConfig()
@@ -111,35 +141,67 @@ public partial class MainWindow
             if (j != i && _cams[j]?.IsOpen == true && _cams[j]!.CameraIp == cam.ToString())
                 throw new ArgumentException($"{cam} is already open as CAM {j + 1}.");
 
-        _cams[i]?.Dispose(); _cams[i] = null; _lastCamFrame[i] = 0;
+        // Reconnecting the same slot to the same camera is idempotent; never drop a live slot first.
+        if (_cams[i] is { IsOpen: true } current
+            && current.CameraIp == cam.ToString() && current.HostIp == host.ToString())
+            return;
+
         var next = new HikDirectIpCamera(cam.ToString(), host.ToString());
         try { next.Open(); }
         catch { next.Dispose(); throw; }
+        // Open the replacement before releasing the old slot: a failed reconnect keeps the old camera.
+        _cams[i]?.Dispose();
         _cams[i] = next;
+        _lastCamFrame[i] = 0;
+        _lastCamFrameUtc[i] = default;
     }
 
     private void ConnectSlots(params int[] slots)
     {
         StopTrackingForSourceChange();
         StopVideo(); _paused = false;
+        _stillImageLoaded = false;
         var errors = new List<string>();
         foreach (int i in slots)
         {
-            try { OpenCameraSlot(i); }
-            catch (Exception ex) { errors.Add($"CAM {i + 1}: " + ex.Message); }
+            try
+            {
+                OpenCameraSlot(i);
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"CAM {i + 1}: " + ex.Message);
+                if (_cams[i]?.IsOpen != true)
+                {
+                    _cams[i]?.Dispose(); _cams[i] = null;
+                    ClearSlotUi(i, $"CAM {i + 1} failed to connect");
+                }
+            }
         }
         SaveCameraConfig();
+        int resolved = ResolveViewAfterConnect();
+        if (resolved != _viewCam) CameraViewPicker.SelectedIndex = resolved;
         if (AnyCameraOpen)
         {
-            if (_cams[_viewCam]?.IsOpen != true)
-                CameraViewPicker.SelectedIndex = Array.FindIndex(_cams, c => c?.IsOpen == true);
             _timer.Start();
             MainNavigation.SelectedIndex = 1;
         }
-        ResetDetectionHud(); RefreshCaptureMode(); UpdateCameraStatusUi();
+        else
+        {
+            _timer.Stop();
+            if (_video == null) ClearMainPreview("No camera connected");
+        }
+        ResetDetectionHud(); RefreshCaptureMode(); UpdateCameraStatusUi(); UpdateStationOverviewVision();
         StatusText.Text = errors.Count == 0
             ? $"Connected {CameraLiveSummary()} - LIVE VIEW. Press START DETECTION."
             : string.Join(" | ", errors) + (AnyCameraOpen ? "   (" + CameraLiveSummary() + ")" : "");
+    }
+
+    private int ResolveViewAfterConnect()
+    {
+        var open = new bool[CameraCount];
+        for (int i = 0; i < CameraCount; i++) open[i] = _cams[i]?.IsOpen == true;
+        return CameraViewPolicy.ResolveViewAfterConnect(_viewCam, open);
     }
 
     private void ConnectAllCameras_Click(object sender, RoutedEventArgs e) => ConnectSlots(0, 1);
@@ -163,6 +225,8 @@ public partial class MainWindow
     {
         StopTrackingForSourceChange();
         DisposeAllCameras();
+        _stillImageLoaded = false;
+        _pendingViewClear = false;
         if (_video == null) _timer.Stop();
         _paused = false;
         RefreshCaptureMode(); UpdateCameraStatusUi();
@@ -198,13 +262,22 @@ public partial class MainWindow
         int next = Math.Clamp(CameraViewPicker.SelectedIndex, 0, CameraCount - 1);
         if (next == _viewCam) return;
         _viewCam = next;
-        // Overlay labels belong to the previous main camera; clear them.
+        _pendingViewClear = true;
+        // Overlay labels belong to the previous main camera; clear them and the old image.
         _labelPlacements.Reset();
         _overlayDetections = Array.Empty<PlateResult>();
         PlateOverlay.Children.Clear();
-        _lastCamFrame[_viewCam] = 0;
+        if (_video == null)
+        {
+            ClearMainPreview($"CAM {next + 1} - no frame yet");
+            // CAM 1 tracking is only valid while VIEW = CAM 1 is live; switching view disarms it.
+            if (_viewCam != CameraViewPolicy.GantryCameraIndex || _trackingEnabled)
+                StopTrackingForSourceChange();
+        }
         ResetDetectionHud();
         RefreshCaptureMode();
+        UpdateCameraStatusUi();
+        UpdateStationOverviewVision();
     }
 
     /// <summary>Called from the UI timer: main view = selected camera, the other one in the small preview.</summary>
@@ -215,7 +288,9 @@ public partial class MainWindow
         {
             var cam = _cams[i];
             if (cam == null) continue;
-            if (i != _viewCam && cam.IsOpen) showSecondary = true;
+            bool fresh = CameraFresh(i);
+            bool shouldShowSecondary = CameraViewPolicy.ShouldShowSecondary(i, _viewCam, cam.IsOpen, fresh);
+            if (shouldShowSecondary) showSecondary = true;
             long frameId = cam.FrameNumber;
             if (frameId <= _lastCamFrame[i])
             {
@@ -231,20 +306,44 @@ public partial class MainWindow
             string key = "HIK/" + cam.CameraIp;
             if (i == _viewCam)
             {
-                if (_trackingEnabled) ProcessFrame(image, label, true, key);
-                else PreviewOnly(image, label);
+                _pendingViewClear = false;
+                if (CameraViewPolicy.ShouldRunDetection(_video != null, _viewCam, _trackingEnabled, i, true))
+                    ProcessFrame(image, label, true, key);
+                else
+                {
+                    if (_trackingEnabled && i != CameraViewPolicy.GantryCameraIndex) StopTrackingForSourceChange();
+                    PreviewOnly(image, label);
+                }
                 // Main view camera: station panel shows the same (annotated) bitmap.
                 SetStationImage(i, Preview.Source as BitmapSource);
             }
             else
             {
-                if (_trackingEnabled) ProcessFrame(image, label, false, key);
+                // CAM 2 / secondary camera is view-only: no detector, tracker, trigger or audit CSV.
                 SetStationImage(i, ShowSecondary(image, label));
             }
         }
+        if (!showSecondary && _viewCam != CameraViewPolicy.GantryCameraIndex)
+        {
+            SecondaryPreview.Source = null;
+            SecondaryInfo.Text = string.Empty;
+        }
         SecondaryPreviewPanel.Visibility = showSecondary ? Visibility.Visible : Visibility.Collapsed;
+        // Fail closed when the main view has no fresh frame: clear old image, disarm tracking, block START.
+        if (_video == null && !CameraFresh(_viewCam))
+        {
+            if (_pendingViewClear || Preview.Source != null)
+            {
+                _pendingViewClear = false;
+                ClearMainPreview(_cams[_viewCam] == null
+                    ? $"CAM {_viewCam + 1} disconnected"
+                    : $"CAM {_viewCam + 1} - NO FRAME (stale)");
+            }
+            if (_trackingEnabled) StopTrackingForSourceChange();
+        }
         UpdateCameraStatusUi();
         UpdateStationOverviewVision();
+        RefreshCaptureMode();
     }
 
     private BitmapSource ShowSecondary(Mat image, string label)

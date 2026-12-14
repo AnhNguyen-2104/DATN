@@ -33,13 +33,15 @@ public partial class MainWindow
     {
         if (_closing) return;
         // Fixed mapping: Station 01 / Gantry = CAM 1, Station 02 / SCARA = CAM 2.
-        bool sourceVideo = _video != null;
+        bool still = _stillImageLoaded && Preview.Source != null;
+        bool sourceVideo = _video != null || still;
         if (sourceVideo) SetStationImage(0, Preview.Source as System.Windows.Media.Imaging.BitmapSource);
-        bool cam1Fresh = sourceVideo
+        bool cam1Fresh = still ? true : sourceVideo
             ? Preview.Source != null && DateTime.UtcNow - _stationLastFrameUtc <= TimeSpan.FromSeconds(3)
             : CameraFresh(0);
-        string source = sourceVideo ? "VIDEO TEST" : CameraSourceText(0);
-        string freshness = cam1Fresh ? "FRAME LIVE" : "NO FRAME / STALE";
+        string source = still ? "STILL IMAGE" : sourceVideo ? "VIDEO TEST" : CameraSourceText(0);
+        string freshness = still ? "IMAGE LOADED" : cam1Fresh ? "FRAME LIVE" : "NO FRAME / STALE";
+        if (!sourceVideo && !cam1Fresh) SetStationImage(0, null);
         OverviewCam1Quality.Text = source + "  " + freshness +
             (_trackingEnabled ? "  TRACKING" : "  DETECT OFF");
         OverviewCam1Empty.Visibility = cam1Fresh ? Visibility.Collapsed : Visibility.Visible;
@@ -66,6 +68,7 @@ public partial class MainWindow
 
         // CAM 2 / Station 02: live view only; SCARA integration is not commissioned.
         bool cam2Fresh = !sourceVideo && CameraFresh(1);
+        if (!sourceVideo && !cam2Fresh) SetStationImage(1, null);
         string cam2State = cam2Fresh ? "LIVE" : _cams[1] != null ? "NO FRAME" : "DISCONNECTED";
         OverviewCam2Quality.Text = CameraSourceText(1) + "  " + (cam2Fresh ? "FRAME LIVE" : "NO FRAME / STALE");
         OverviewCam2Empty.Visibility = cam2Fresh ? Visibility.Collapsed : Visibility.Visible;

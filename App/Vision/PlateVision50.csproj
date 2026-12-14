@@ -23,6 +23,7 @@
     <Compile Remove="Vision/Camera2Pipeline.cs;Vision/OfflineTrayAllocator.cs" />
     <Compile Remove="MainWindow.OfflineEval.cs;StationDashboards.cs" />
     <Compile Remove="Vision/StationCameraController.cs" />
+    <Compile Remove="Vision/CameraSlotModel.cs" />
   </ItemGroup>
   <!--
     Parked 2026-11-29: ADS mailbox removed together with TwinCAT/ADS. These types only

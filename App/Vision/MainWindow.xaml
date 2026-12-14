@@ -421,7 +421,7 @@
           </Grid.RowDefinitions>
           <Border Background="{StaticResource Panel}" CornerRadius="0" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="8" Margin="0,2,0,10" Grid.Row="0">
             <WrapPanel VerticalAlignment="Center">
-              <Button Content="CONNECT 2 CAMERAS" Click="ConnectAllCameras_Click" Background="{DynamicResource VDTheme024}" ToolTip="Open CAM 1 and CAM 2 (Hikrobot GigE, direct IP from Settings)" MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
+              <Button Content="CONNECT 2 CAMERAS" Click="ConnectAllCameras_Click" Background="{DynamicResource VDTheme024}" ToolTip="Open CAM 1 and CAM 2 (Hikrobot GigE, direct IP on the CAMERA / SOURCE tab)" MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
               <Button x:Name="StartTrackingButton" Content="START DETECTION" Click="StartTracking_Click" Background="{DynamicResource VDTheme026}" IsEnabled="False" ToolTip="Start tracking objects by ID; trigger once when the center crosses 50% FOV. No robot command." MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
               <Button x:Name="StopTrackingButton" Content="STOP DETECTION" Click="StopTracking_Click" Background="{DynamicResource VDTheme027}" IsEnabled="False" ToolTip="Stop detection and triggers, keep the camera preview." MinHeight="30" Foreground="{DynamicResource VDTheme025}" />
               <Button Content="DISCONNECT CAMERA" Click="DisconnectCameras_Click" Background="{DynamicResource VDTheme028}" MinHeight="30" Foreground="{DynamicResource VDTheme029}" />

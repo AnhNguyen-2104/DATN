@@ -28,5 +28,6 @@
     <Compile Include="..\Vision\Vision\TrayZigZag.cs" Link="TrayZigZag.cs" />
     <Compile Include="..\Vision\Vision\MovingPickConfig.cs" Link="MovingPickConfig.cs" />
     <Compile Include="..\Vision\Vision\MovingPickCoordinator.cs" Link="MovingPickCoordinator.cs" />
+    <Compile Include="..\Vision\Vision\CameraViewPolicy.cs" Link="CameraViewPolicy.cs" />
   </ItemGroup>
 </Project>

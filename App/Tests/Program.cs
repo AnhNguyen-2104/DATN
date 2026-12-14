@@ -197,5 +197,8 @@ failed+=trayZigZag.Failed;
 var movingPick=MovingPickTests.RunAll();
 Console.WriteLine($"MOVING_PICK_TESTS_PASSED={movingPick.Passed} MOVING_PICK_TESTS_FAILED={movingPick.Failed}");
 failed+=movingPick.Failed;
+var cameraPolicy=CameraViewPolicyTests.RunAll();
+Console.WriteLine($"CAMERA_VIEW_POLICY_TESTS_PASSED={cameraPolicy.Passed} CAMERA_VIEW_POLICY_TESTS_FAILED={cameraPolicy.Failed}");
+failed+=cameraPolicy.Failed;
 Console.WriteLine("TOTAL_TEST_FAILURES="+failed);
 return failed==0?0:1;
